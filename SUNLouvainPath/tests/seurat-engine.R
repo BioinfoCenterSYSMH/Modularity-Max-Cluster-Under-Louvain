@@ -57,7 +57,7 @@ stopifnot(limited$settings$effective_r_max == "1", nrow(limited$queries) == 0L,
 at_zero <- run(obj, list(resolution = c(0, "1/10"), verbose = FALSE), r_max = 0)
 stopifnot(identical(at_zero$queries$status, c("ok", "outside_r_max")),
           nrow(at_zero$intervals) == 1L)
-stopifnot(bad(run(obj, list(algorithm = 3))), bad(run(obj, list(algorithm = "leiden"))),
+stopifnot(bad(run(obj, list(algorithm = 3))), bad(run(obj, list(algorithm = "walking"))),
           bad(run(obj, list(node.sizes = 1))), bad(run(obj, list(initial.membership = c(1,1,2,2)))),
           bad(run(obj, list(unknown = 1))), bad(run(obj, list(n.iter = 0))),
           bad(run(obj, list(edge.file.name = "other.txt"))),

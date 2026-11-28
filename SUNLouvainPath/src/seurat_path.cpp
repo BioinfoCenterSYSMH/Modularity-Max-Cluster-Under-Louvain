@@ -1,6 +1,7 @@
 #include "interval_threads.h"
 #include "path_common.h"
 #include "seurat_optimizer.h"
+#include "leiden_optimizer.h"
 #include <cstdint>
 #include <tuple>
 
@@ -15,7 +16,8 @@ struct ScanResult {
 
 // Each trace uses the same seed and replays the full set of starts. Thus a
 // winning-start switch is a boundary even when no start changes its partition.
-ScanResult scan(const mml_s55::Optimizer& optimizer, Rational current,
+template <typename Optimizer>
+ScanResult scan(const Optimizer& optimizer, Rational current,
                 const std::optional<Rational>& upper, bool include_upper) {
     ScanResult result;
     PartitionIndex index;
@@ -66,6 +68,47 @@ ScanResult scan(const mml_s55::Optimizer& optimizer, Rational current,
     result.path.partitions = take_partitions(index);
     return result;
 }
+template <typename Optimizer>
+Rcpp::List scan_intervals(const Optimizer& optimizer, int n, Rcpp::CharacterVector split_points,
+                          const std::optional<Rational>& limit, int workers, const char* mode) {
+    auto starts = interior_splits(split_points, limit);
+    Rcpp::CharacterVector splits(starts.size());
+    for (std::size_t s = 0; s < starts.size(); ++s) splits[s] = starts[s].str();
+    starts.insert(starts.begin(), Rational(0));
+    const int used = static_cast<int>(std::min<std::size_t>(workers, starts.size()));
+    auto scanned = map_intervals(starts.size(), used, [&](std::size_t s) {
+        const bool last = s + 1 == starts.size();
+        const auto end = last ? limit : std::optional<Rational>(starts[s+1]);
+        return scan(optimizer, starts[s], end, last && limit.has_value());
+    });
+
+    std::vector<IntervalData> blocks;
+    blocks.reserve(scanned.size());
+    std::uint64_t exact_runs = 0, right_runs = 0;
+    for (auto& part : scanned) {
+        exact_runs += part.exact_runs;
+        right_runs += part.right_runs;
+        blocks.push_back(std::move(part.path));
+    }
+    auto path = merge_intervals(std::move(blocks));
+    Rcpp::IntegerMatrix membership(n, path.partitions.size());
+    for (std::size_t p = 0; p < path.partitions.size(); ++p) {
+        poll_path_interrupt();
+        for (int u = 0; u < n; ++u) membership(u, p) = path.partitions[p][u] + 1;
+    }
+    return Rcpp::List::create(
+        Rcpp::_["membership"] = membership,
+        Rcpp::_["intervals"] = interval_frame(path.segments),
+        Rcpp::_["search_plan"] = Rcpp::List::create(
+            Rcpp::_["mode"] = mode,
+            Rcpp::_["scan_r_max"] = limit ? limit->str() : std::string("Inf"),
+            Rcpp::_["scan_upper_closed"] = limit.has_value(),
+            Rcpp::_["scan_split_points"] = splits,
+            Rcpp::_["effective_workers"] = used,
+            Rcpp::_["exact_point_runs"] = static_cast<double>(exact_runs),
+            Rcpp::_["right_limit_runs"] = static_cast<double>(right_runs)));
+}
+
 } // namespace
 
 // [[Rcpp::export(rng = false)]]
@@ -105,40 +148,42 @@ Rcpp::List seurat_path_cpp(int n, Rcpp::IntegerVector i, Rcpp::IntegerVector j,
 
     auto limit = upper_limit(r_max);
     if (modularity_fxn == 2 && (!limit || *limit > 1)) limit = Rational(1);
-    auto starts = interior_splits(split_points, limit);
-    Rcpp::CharacterVector splits(starts.size());
-    for (std::size_t s = 0; s < starts.size(); ++s) splits[s] = starts[s].str();
-    starts.insert(starts.begin(), Rational(0));
-    const int used = static_cast<int>(std::min<std::size_t>(workers, starts.size()));
-    auto scanned = map_intervals(starts.size(), used, [&](std::size_t s) {
-        const bool last = s + 1 == starts.size();
-        const auto end = last ? limit : std::optional<Rational>(starts[s+1]);
-        return scan(optimizer, starts[s], end, last && limit.has_value());
-    });
+    return scan_intervals(optimizer, n, split_points, limit, workers, "seurat_exact_trace");
+}
 
-    std::vector<IntervalData> blocks;
-    blocks.reserve(scanned.size());
-    std::uint64_t exact_runs = 0, right_runs = 0;
-    for (auto& part : scanned) {
-        exact_runs += part.exact_runs;
-        right_runs += part.right_runs;
-        blocks.push_back(std::move(part.path));
+// [[Rcpp::export(rng = false)]]
+Rcpp::List leiden_path_cpp(int n, Rcpp::IntegerVector i, Rcpp::IntegerVector j,
+                           Rcpp::LogicalVector has_diagonal, Rcpp::CharacterVector split_points,
+                           std::string r_max, int workers, int n_iter, int random_seed,
+                           Rcpp::IntegerVector initial_membership, Rcpp::IntegerVector node_sizes) {
+    if (n < 1 || i.size() != j.size() || has_diagonal.size() != n ||
+        initial_membership.size() != n || node_sizes.size() != n)
+        Rcpp::stop("Invalid Leiden support graph or control vector dimensions.");
+    if (workers < 1 || n_iter < 1 || random_seed < 1)
+        Rcpp::stop("Leiden workers, n.iter and effective random seed must be positive.");
+    mml_leiden::Level graph(n);
+    for (int v = 0; v < n; ++v) {
+        if (has_diagonal[v] == NA_LOGICAL || node_sizes[v] < 1 ||
+            initial_membership[v] < 0 || initial_membership[v] >= n)
+            Rcpp::stop("Invalid Leiden self-loop, node size, or optimizer membership.");
+        graph.sizes[v] = node_sizes[v];
+        if (has_diagonal[v]) graph.adj[v].emplace_back(v, 1);
     }
-    auto path = merge_intervals(std::move(blocks));
-    Rcpp::IntegerMatrix membership(n, path.partitions.size());
-    for (std::size_t p = 0; p < path.partitions.size(); ++p) {
-        poll_path_interrupt();
-        for (int u = 0; u < n; ++u) membership(u, p) = path.partitions[p][u] + 1;
+    for (R_xlen_t e = 0; e < i.size(); ++e) {
+        if ((e & 16383) == 0) poll_path_interrupt();
+        if (i[e] < 1 || j[e] > n || i[e] >= j[e]) Rcpp::stop("Invalid Leiden support edge.");
+        const int a = i[e] - 1, b = j[e] - 1;
+        graph.adj[a].emplace_back(b, 1);
+        graph.adj[b].emplace_back(a, 1);
     }
-    return Rcpp::List::create(
-        Rcpp::_["membership"] = membership,
-        Rcpp::_["intervals"] = interval_frame(path.segments),
-        Rcpp::_["search_plan"] = Rcpp::List::create(
-            Rcpp::_["mode"] = "seurat_exact_trace",
-            Rcpp::_["scan_r_max"] = limit ? limit->str() : std::string("Inf"),
-            Rcpp::_["scan_upper_closed"] = limit.has_value(),
-            Rcpp::_["scan_split_points"] = splits,
-            Rcpp::_["effective_workers"] = used,
-            Rcpp::_["exact_point_runs"] = static_cast<double>(exact_runs),
-            Rcpp::_["right_limit_runs"] = static_cast<double>(right_runs)));
+    for (int v = 0; v < n; ++v) {
+        auto& row = graph.adj[v];
+        std::sort(row.begin(), row.end());
+        if (std::adjacent_find(row.begin(), row.end()) != row.end())
+            Rcpp::stop("Repeated edges in Leiden support.");
+        graph.degree[v] = static_cast<mml_leiden::Weight>(row.size());
+    }
+    mml_leiden::Optimizer optimizer(std::move(graph), Labels(initial_membership.begin(), initial_membership.end()),
+                                    n_iter, random_seed);
+    return scan_intervals(optimizer, n, split_points, upper_limit(r_max), workers, "leidenbase_exact_trace");
 }

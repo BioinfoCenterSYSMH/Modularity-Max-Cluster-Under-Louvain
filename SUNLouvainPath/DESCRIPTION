@@ -1,7 +1,7 @@
 Package: SUNLouvainPath
 Type: Package
-Title: MML Exact Enumeration of Deterministic Louvain Partitions on Seurat Graphs
-Version: 0.3.1.9004
+Title: MML Exact Louvain and Leiden Resolution Paths on Seurat Graphs
+Version: 0.3.1.9005
 Authors@R: c(
     person("Junbo", "Wang", role = c("aut", "cre"),
            email = "99457639+SYSUWangJunbo@users.noreply.github.com",
@@ -13,7 +13,10 @@ Description: Enumerates the distinct partitions produced as the resolution
     order and can prune the resolution range using a cluster count bound.
     The Seurat engine tracks exact-arithmetic versions of the two Louvain
     algorithms in 'Seurat' 5.5, including comparisons between random starts
-    at a fixed seed. Both engines can search disjoint intervals in parallel
+    at a fixed seed. It also traces the exact resolution decisions of
+    a Leiden RBConfiguration optimizer on the directed support of an SNN,
+    following the default 'leidenbase' route in 'Seurat' 5.5.
+    Both engines can search disjoint intervals in parallel
     and store the retained partitions, resolution intervals and classical
     Newman-Girvan modularity scores in a Seurat object's tools slot.
 License: GPL-3

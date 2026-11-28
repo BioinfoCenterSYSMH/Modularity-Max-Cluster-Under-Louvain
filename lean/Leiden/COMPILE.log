@@ -1,0 +1,31 @@
+Lean (version 4.19.0, x86_64-w64-windows-gnu, commit 6caaee842e94, Release)
+lean -DwarningAsError=true -o Path.olean Path.lean
+lean -DwarningAsError=true -o Enumeration.olean Enumeration.lean
+lean -DwarningAsError=true -o Graph.olean Graph.lean
+lean -DwarningAsError=true -o Jaccard.olean Jaccard.lean
+lean -DwarningAsError=true -o LocalGain.olean LocalGain.lean
+lean -DwarningAsError=true -o LeidenScore.olean LeidenScore.lean
+lean -DwarningAsError=true -o LeidenDecisions.olean LeidenDecisions.lean
+lean -DwarningAsError=true -o LeidenFlow.olean LeidenFlow.lean
+'Louvain.Leiden.leiden_enumeration_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Louvain.Leiden.queue_finishes' depends on axioms: [propext, Classical.choice, Quot.sound]
+lean -DwarningAsError=true -o LeidenTermination.olean LeidenTermination.lean
+'Louvain.Leiden.levels_finish' depends on axioms: [propext, Classical.choice, Quot.sound]
+lean -DwarningAsError=true -o LeidenBridge.olean LeidenBridge.lean
+'Louvain.Leiden.Controller.enumerate_all_halting' depends on axioms: [propext, Classical.choice, Quot.sound]
+lean -DwarningAsError=true -o LeidenCost.olean LeidenCost.lean
+'Louvain.Leiden.leiden_polynomial' depends on axioms: [propext, Classical.choice, Quot.sound]
+lean -DwarningAsError=true -o LeidenOutput.olean LeidenOutput.lean
+'Louvain.Leiden.leiden_output_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+lean -DwarningAsError=true -o LeidenGain.olean LeidenGain.lean
+lean -DwarningAsError=true -o LeidenExample.olean LeidenExample.lean
+'Louvain.Leiden.rb_move_gain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Louvain.Leiden.rb_threshold_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Louvain.Leiden.rb_move_gain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Louvain.Leiden.rb_threshold_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+PASS: one group below the exact threshold
+PASS: two groups at the threshold
+PASS: two groups above the threshold
+PASS: strict local move rejects zero gain
+PASS: weak singleton refinement accepts zero gain
+PASS: full exact path contains both partitions

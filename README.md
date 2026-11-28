@@ -1,55 +1,43 @@
-# MML Beta 4 · Exact Louvain resolution paths for Seurat
+# MML Beta 5 enumerates exact Leiden resolution paths
 
-[简体中文](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/v0.3.1.9004-beta.4/README.zh-CN.md)
+[简体中文](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/v0.3.1.9005-beta.5/README.zh-CN.md) · [Download the R package, source and Lean proof](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/tag/v0.3.1.9005-beta.5)
 
-MML enumerates the cell partitions that Louvain can return on a fixed shared nearest-neighbor (SNN) graph as resolution varies. Beta 4 adds an exact-arithmetic implementation of Seurat 5.5’s Louvain algorithms, including changes in which random start wins. Each retained partition has exact resolution boundaries, including results that occur at a single point. Classical modularity is supplied as an optional score. Users can apply their own metrics to the cell memberships.
+In Seurat mode, change `algorithm = 1L` to **`algorithm = 4L`** in `seurat.control` to switch from Louvain to Leiden. Beta 5 implements Seurat 5.5's default **leidenbase 0.1.36 / RBConfiguration** workflow with exact arithmetic. Given the SNN, seed and remaining settings, MML tracks the distinct raw partitions reached as resolution varies. Classical modularity is one optional score. Researchers can apply their own criteria to the resulting memberships.
 
-## Install version 0.3.1.9004
+## Install and run
 
-Run this in x64 R 4.6.x on Windows. A source installation on other platforms requires a C++17 toolchain and the R package `BH` in addition to the dependencies below. [Windows binary](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9004-beta.4/SUNLouvainPath_0.3.1.9004.zip) · [Source archive](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9004-beta.4/SUNLouvainPath_0.3.1.9004.tar.gz) · [SHA256 checksums](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9004-beta.4/SHA256SUMS)
+On Windows x64 with R 4.6.x, download `SUNLouvainPath_0.3.1.9005.zip` from the release. Run this example in the download directory. The required R packages are Matrix, parallelly, Rcpp, SeuratObject and withr. Source installation also requires C++17 and BH. Here `obj` is a Seurat object with an `RNA_snn` graph.
 
 ```r
-deps <- c("Matrix", "parallelly", "Rcpp", "SeuratObject", "withr")
-missing <- deps[!vapply(deps, requireNamespace, logical(1), quietly = TRUE)]
-if (length(missing)) install.packages(missing, repos = "https://cloud.r-project.org")
-
-pkg <- file.path(tempdir(), "SUNLouvainPath_0.3.1.9004.zip")
-download.file(
-  "https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9004-beta.4/SUNLouvainPath_0.3.1.9004.zip",
-  pkg, mode = "wb"
-)
-install.packages(pkg, repos = NULL, type = "win.binary")
+install.packages("SUNLouvainPath_0.3.1.9005.zip", repos = NULL, type = "win.binary")
 library(SUNLouvainPath)
-```
 
-## Enumerate a Seurat graph and query specific resolutions
-
-Given a Seurat object `obj` containing `RNA_snn`, this example enumerates the continuous interval `[0,1]` and queries two exact fractions. `queries` reports each query’s status, `query_idents` its final labels, and `raw$partitions` the optimizer assignments before singleton handling.
-
-```r
 obj <- EnumerateLouvain(
-  obj, graph = "RNA_snn", louvain_engine = "seurat", r_max = 1,
-  seurat.control = list(algorithm = 2L, n.start = 10L, random.seed = 0L,
-                        resolution = c("1/2", "4/5"))
+  obj, graph = "RNA_snn", louvain_engine = "seurat",
+  seurat.control = list(algorithm = 4L, resolution = c("1/2", "4/5"))
 )
 out <- SeuratObject::Tool(obj, slot = "SUNLouvainPath")
 out$queries
-out$query_idents
-out$intervals
-out$raw$partitions
+out$raw$intervals
+out$partitions
 ```
 
-- **Simple engine.** The default call `EnumerateLouvain(obj, graph = "RNA_snn")` uses `louvain_engine = "simple"`, `max_clusters = 101` and `r_max = Inf`. To include every cluster count, set `max_clusters = Inf`. The finite cluster cap permits graph-certified pruning. Set `workers = 1L` for a single thread.
-- **Seurat engine.** `algorithm = 1L` selects original Louvain and `2L` adds multilevel refinement. A fixed `random.seed`, `n.start` and `n.iter` define the optimizer run. Objective 1 scans the requested range, while `modularity.fxn = 2L` caps the upper resolution at 1. The cluster cap applies after singleton handling. With `group.singletons = TRUE`, MML retains individual cells when all groups are singletons. SLM and Leiden are outside this engine’s scope. [Full controls, output fields and native comparisons](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/v0.3.1.9004-beta.4/SUNLouvainPath/README.md#english)
+`resolution` adds queries at the specified points. The default `r_max = Inf` covers all nonnegative real resolutions, including isolated critical points. The default `max_clusters = 101` applies to final memberships after singleton handling. Use `Inf` to retain partitions of every size. The `out$raw` tables precede both singleton handling and filtering. Simple remains the default engine. Seurat algorithms 1 and 2 select original Louvain and Louvain with multilevel refinement. [Full controls](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/v0.3.1.9005-beta.5/SUNLouvainPath/README.md#english)
 
-## Validation and formal proof
+## The graph used for Leiden
 
-- **HESC.** On 498 cells, Simple returned 303 partitions across 312 intervals with the default cap. The unrestricted path had 975 partitions. Every retained membership, exact modularity score and resolution boundary agreed with the unrestricted reference. [HESC results](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/v0.3.1.9004-beta.4/validation/cluster-limits.tsv)
-- **Seurat 5.5.** The engine matched an independent exact reference at 1,067 probes across 14 graph and parameter configurations. On a 50-cell PBMC graph, native Seurat matched cell memberships at all 501 comparison resolutions from 0 to 5. In a separate 108-query native-double test focused on critical points, rounding changed memberships twice. [Exact reference](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/v0.3.1.9004-beta.4/validation/seurat-oracle.md) · [PBMC results](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/v0.3.1.9004-beta.4/validation/seurat-pbmc-results.tsv) · [Native differences](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/v0.3.1.9004-beta.4/validation/seurat-native-differences.tsv)
-- **Lean 4.** For the original deterministic Simple model on a fixed Jaccard SNN, the proof identifies precisely the partitions reachable at any nonnegative real resolution, including endpoint-only results. For fixed neighbor count, the formal dense enumeration and scoring algorithm has an `O(n^14)` arithmetic-operation upper bound for `n` cells. The new Seurat engine is covered by the separate validation above. [Lean proof archive](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9004-beta.4/Louvain_Lean_proof.zip)
+On the bundled ten-cell SNN, the example returns seven distinct final partitions over all nonnegative resolutions. The query at `1/2` returns two groups and the query at `4/5` returns three. Use `obj <- VerifyLouvainExample("ten_cells")` to construct this example object. [Query results](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/v0.3.1.9005-beta.5/validation/beta5/leiden-ten-cells.tsv)
 
-A separate Windows-binary check tested raw optimizer memberships on five small graphs under nine configurations, using one thread and an unlimited cluster count. At all 3,485 exact probes, precisely one output interval covered the query and its cell membership matched the independent solver. [Test results and reference code](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/tree/v0.3.1.9004-beta.4/validation/independent)
+The default Seurat 5.5 call to leidenbase represents each positive SNN matrix entry by one directed unit arc, including diagonal self-loops. Leiden optimizes on this support graph. Singleton handling and classical modularity scoring use the original weighted, off-diagonal SNN. A fixed seed controls visit ordering, and seeds below one map to one. The optimizer runs `n.iter` outer iterations. The alternative igraph backend and the CPM objective have separate semantics.
 
-## Authors
+## The formal result and the implementation
 
-Junbo Wang and Jianyou Liao developed MML with assistance from GPT-6.2 Astra. Both authors take joint responsibility for the reported results. The manuscript is in preparation. Please contact the authors before citing this work. [Junbo Wang · 1124315977@qq.com](mailto:1124315977@qq.com) · [Jianyou Liao · liaojy3@mail.sysu.edu.cn](mailto:liaojy3@mail.sysu.edu.cn)
+Fix the finite graph, initial grouping, visit and tie rules, initial random state and iteration count of the formal Leiden model. For every raw partition `P`, **`P` belongs to the enumeration if and only if the model returns `P` at some nonnegative real resolution**. The quality differences used to choose moves are affine in resolution. The proof handles the strict local-move threshold, ties in constrained refinement, graph contraction, exact boundary points and the open intervals to their right. [Lean sources and standalone build instructions](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/tree/v0.3.1.9005-beta.5/lean/Leiden)
+
+Lean verifies the exact mathematical model. Independent tests compare the R/C++ implementation against the upstream optimizer's control flow with rational fixed-resolution scoring. MML extends the native positive domain to resolution zero. For two cells joined by one edge without self-loops, the merge gain is `2 − r`. At exactly `2 − 10/2^52` the cells remain separate, and immediately to the left they merge. [Endpoint regression test](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/v0.3.1.9005-beta.5/SUNLouvainPath/tests/leiden-path.R)
+
+For a fixed number of outer iterations, Lean gives an upper bound of `O(n^21)` on the candidate-score entries examined by the formal scan for `n` cells. This is a worst-case operation count for that model. [Exact cost inequality](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/v0.3.1.9005-beta.5/lean/Leiden/LeidenCost.lean)
+
+The released Windows binary matched the independent exact reference, including raw group IDs, at **2,402 of 2,402** probes on 26 graph and parameter configurations. Native double-precision Leiden returned 2,345 results, with eight differences in cell membership. Four were explained by conversion of the input resolution to binary64. Four remained after using the same binary64 input in the exact reference. The native wrapper also rejected 31 single-cell queries, for which MML returned the unique partition. [Validation and reproduction records](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/v0.3.1.9005-beta.5/validation/beta5/leiden-verification.md)
+
+Junbo Wang and Jianyou Liao developed MML with assistance from GPT-6.2 Astra. Both authors take joint responsibility for the reported results. The manuscript is in preparation. Please contact the authors before citing. [Junbo Wang](mailto:1124315977@qq.com) · [Jianyou Liao](mailto:liaojy3@mail.sysu.edu.cn)

@@ -29,3 +29,7 @@ seurat_path_cpp <- function(n, i, j, type, values, overlap, k, split_points, r_m
     .Call(`_SUNLouvainPath_seurat_path_cpp`, n, i, j, type, values, overlap, k, split_points, r_max, workers, algorithm, modularity_fxn, n_start, n_iter, random_seed)
 }
 
+leiden_path_cpp <- function(n, i, j, has_diagonal, split_points, r_max, workers, n_iter, random_seed, initial_membership, node_sizes) {
+    .Call(`_SUNLouvainPath_leiden_path_cpp`, n, i, j, has_diagonal, split_points, r_max, workers, n_iter, random_seed, initial_membership, node_sizes)
+}
+

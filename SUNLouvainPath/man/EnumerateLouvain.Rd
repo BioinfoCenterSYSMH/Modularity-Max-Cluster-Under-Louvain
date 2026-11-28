@@ -1,6 +1,6 @@
 \name{EnumerateLouvain}
 \alias{EnumerateLouvain}
-\title{Enumerate deterministic Louvain partitions on a Seurat SNN graph}
+\title{Enumerate Louvain or Leiden resolution paths on a Seurat SNN graph}
 \usage{
 EnumerateLouvain(object, graph = NULL, k = NULL,
                  weights = c("auto", "jaccard", "stored"),
@@ -42,7 +42,7 @@ EnumerateLouvain(object, graph = NULL, k = NULL,
     for the full path over the requested resolution range.}
   \item{louvain_engine}{Select the original deterministic MML Louvain engine
     (\code{"simple"}, the default), or the exact arithmetic version of Seurat
-    5.5's seeded Louvain workflow (\code{"seurat"}).}
+    5.5's seeded Louvain or Leiden workflows (\code{"seurat"}).}
   \item{simple.control}{Named list of overrides for \code{graph}, \code{k},
     \code{weights}, \code{split_points}, \code{r_max}, \code{workers} and
     \code{max_clusters}. Only the selected engine's list is evaluated.}
@@ -58,7 +58,7 @@ Newman--Girvan modularity at scoring resolution one on the retained partitions.
 Other evaluation criteria can be applied to their cell memberships.
 }
 \details{
-The algorithm ignores diagonal entries (cell self-similarities). It uses each
+The Louvain engines and classical modularity scores ignore diagonal entries. They use each
 off-diagonal undirected edge once. For Jaccard weights, each stored double must
 equal the double resulting from rounding an overlap fraction
 \eqn{s/(2k-s)}. If \code{k} is omitted, try the smallest compatible positive
@@ -104,7 +104,7 @@ for a move from the initial partition. The scan may stop at that boundary.
 Cluster counts can decrease as resolution increases. The scan includes
 eligible partitions that reappear after an ineligible partition.
 
-The Seurat engine uses graph column order and Seurat 5.5's Java random
+Seurat Louvain uses graph column order and Seurat 5.5's Java random
 generator, permutations, tie handling and multiple starts. It traces the
 affine comparisons on each executed path and selects the best start at
 each resolution. The earliest start wins an exact tie. Crossings between
@@ -116,14 +116,18 @@ double precision, so its result can differ at rounding-sensitive decisions.
 The following entries of \code{seurat.control} map to \code{FindClusters}:
 \describe{
   \item{\code{algorithm}}{1 (default) or \code{"louvain"} for Louvain;
-    2 for Louvain with multilevel refinement. Algorithm 3 (SLM) and
-    4 (Leiden) belong to different algorithm families and raise an error.}
+    2 for Louvain with multilevel refinement; 4 or \code{"leiden"} for
+    the exact arithmetic version of the Seurat 5.5 / leidenbase 0.1.36
+    RBConfiguration workflow. Algorithm 3 (SLM) raises an error.}
   \item{\code{modularity.fxn}}{1 (default) uses weighted degrees and
     the requested domain. Objective 2 uses unit node weights and caps
-    the continuous domain at \code{min(r_max, 1)}, inclusive.}
+    the continuous domain at \code{min(r_max, 1)}, inclusive. These
+    objective choices apply to algorithms 1 and 2.}
   \item{\code{n.start}, \code{n.iter}, \code{random.seed}}{Number of
     starts (default 10), maximum outer iterations per start (10), and
-    seed for the Java random generator shared across starts (0).}
+    seed for the Java random generator shared across Louvain starts (0).
+    Leiden runs one seeded trajectory for exactly \code{n.iter} iterations.
+    Values of \code{random.seed} less than one map to one in Leiden.}
   \item{\code{group.singletons}}{With \code{TRUE} (default), each singleton
     joins the group to which it has the highest mean edge weight among groups
     initially containing at least two cells. Earlier assignments update the
@@ -140,15 +144,27 @@ The following entries of \code{seurat.control} map to \code{FindClusters}:
     agreeing with \code{graph} when both are supplied; an optional name
     per queried resolution; and a logical switch for progress feedback
     (default \code{TRUE}). Active Seurat identities are preserved.}
-  \item{Other arguments}{Non-NULL Leiden controls \code{initial.membership},
-    \code{node.sizes}, \code{leiden_method}, \code{leiden_objective_function}
-    or deprecated \code{method} raise an error. \code{temp.file.location}
+  \item{\code{initial.membership}, \code{node.sizes}}{For Leiden, supply one
+    positive integer per vertex in graph column order. Initial group labels lie
+    between 1 and the number of vertices, inclusive. Defaults are separate
+    cells with node size one.}
+  \item{\code{leiden_method}, \code{leiden_objective_function}}{Algorithm 4
+    implements \code{"leidenbase"} with \code{"modularity"} (RBConfiguration).
+    A request for the alternative igraph backend or CPM raises an error.}
+  \item{Other arguments}{Explicit Leiden controls require algorithm 4.
+    Deprecated \code{method} raises an error. \code{temp.file.location}
     accepts a path for interface compatibility. The in-memory graph input
     requires \code{edge.file.name} to be NULL or an empty string.}
 }
-On graphs without off-diagonal edges, MML defines separate raw singletons
-and then applies the selected postprocessing. The included Lean proof
-covers the Simple algorithm.
+In the default Seurat 5.5 call to leidenbase 0.1.36, each positive SNN matrix
+entry produces a directed unit arc, including diagonal self-loops. The
+Leiden optimizer uses this support graph. Classical modularity scoring and
+singleton reassignment use the off-diagonal weighted SNN. The finite
+cluster cap applies to final memberships. The Leiden trace evaluates rational
+endpoints exactly; its domain includes zero as an extension of the native
+positive-resolution interface. Exact arithmetic can change a decision near
+a native floating-point tie. For algorithm 4 the effective seed and the
+optimizer and scoring graph conventions are stored in \code{settings}.
 }
 \value{
 The returned Seurat object contains \code{object@tools[["SUNLouvainPath"]]}.

@@ -30,8 +30,8 @@ seurat_controls <- function(input) {
         else if (tolower(x$algorithm) == "leiden") x$algorithm <- 4L
     }
     x$algorithm <- integer_setting(x$algorithm, "algorithm", 1)
-    if (!x$algorithm %in% 1:2) {
-        stop("Select Louvain algorithm 1 or 2. Seurat algorithm 3 is SLM and 4 is Leiden.", call. = FALSE)
+    if (!x$algorithm %in% c(1L, 2L, 4L)) {
+        stop("Select Louvain (1 or 2) or Leiden (4). Algorithm 3 is SLM.", call. = FALSE)
     }
     x$modularity.fxn <- integer_setting(x$modularity.fxn, "modularity.fxn", 1)
     if (!x$modularity.fxn %in% 1:2) stop("modularity.fxn must be 1 or 2.", call. = FALSE)
@@ -43,8 +43,17 @@ seurat_controls <- function(input) {
     }
     leiden <- c("initial.membership", "node.sizes", "leiden_method", "leiden_objective_function")
     supplied <- leiden[!vapply(x[leiden], is.null, logical(1))]
-    if (length(supplied)) stop("Leiden-only controls: ", paste(supplied, collapse = ", "), call. = FALSE)
-    if (!is.null(x$method)) stop("method is deprecated. Select algorithm 1 or 2.", call. = FALSE)
+    if (x$algorithm == 4L) {
+        if (!is.null(x$leiden_method) && !identical(x$leiden_method, "leidenbase"))
+            stop("The exact Leiden engine supports leiden_method = 'leidenbase'.", call. = FALSE)
+        if (!is.null(x$leiden_objective_function) && !identical(x$leiden_objective_function, "modularity"))
+            stop("The exact Leiden engine uses RBConfiguration modularity.", call. = FALSE)
+        x$leiden_method <- "leidenbase"
+        x$leiden_objective_function <- "modularity"
+    } else if (length(supplied)) {
+        stop("Leiden-only controls: ", paste(supplied, collapse = ", "), call. = FALSE)
+    }
+    if (!is.null(x$method)) stop("method is deprecated. Select algorithm 1, 2 or 4.", call. = FALSE)
     if (!is.null(x$edge.file.name) && !identical(x$edge.file.name, ""))
         stop("MML enumerates the supplied SNN. edge.file.name must be NULL or empty.", call. = FALSE)
     if (!is.null(x$temp.file.location) && (!is.character(x$temp.file.location) ||
@@ -60,13 +69,32 @@ seurat_controls <- function(input) {
     x
 }
 
+leiden_vector <- function(value, default, name, upper) {
+    if (is.null(value)) return(default)
+    if (!typeof(value) %in% c("integer", "double") || is.object(value) || !is.null(dim(value)) ||
+        length(value) != length(default) || any(!is.finite(value)) ||
+        any(value < 1 | value > upper | value != floor(value))) {
+        stop(name, " must contain one positive integer per graph vertex, in graph order, at most ",
+             upper, ".", call. = FALSE)
+    }
+    as.integer(value)
+}
+
 seurat_enumeration <- function(vertices, cells, edges, values, encoding, ranges, requested,
-                               workers, cap, control, graph) {
+                               workers, cap, control, graph, has_diagonal) {
     n <- length(vertices)
     types <- match(edges$x, values)
-    raw <- seurat_path_cpp(n, edges$i, edges$j, types, values, encoding$overlap, encoding$k,
-                           ranges$split_points, ranges$r_max, workers, control$algorithm,
-                           control$modularity.fxn, control$n.start, control$n.iter, control$random.seed)
+    is_leiden <- control$algorithm == 4L
+    if (is_leiden) {
+        initial <- leiden_vector(control$initial.membership, seq_len(n), "initial.membership", n)
+        sizes <- leiden_vector(control$node.sizes, rep.int(1L, n), "node.sizes", .Machine$integer.max)
+        raw <- leiden_path_cpp(n, edges$i, edges$j, has_diagonal, ranges$split_points, ranges$r_max,
+                              workers, control$n.iter, max(1L, control$random.seed), initial - 1L, sizes)
+    } else {
+        raw <- seurat_path_cpp(n, edges$i, edges$j, types, values, encoding$overlap, encoding$k,
+                               ranges$split_points, ranges$r_max, workers, control$algorithm,
+                               control$modularity.fxn, control$n.start, control$n.iter, control$random.seed)
+    }
     # Seurat resets its seed before sampling recipients. Restore the caller's RNG and
     # pin R 4's default sampling algorithm; the C++ caller memoises draws by tie size.
     choose_recipient <- function(size) {
@@ -75,7 +103,8 @@ seurat_enumeration <- function(vertices, cells, edges, values, encoding, ranges,
     }
     path <- seurat_results_cpp(n, edges$i, edges$j, types, values, encoding$overlap, encoding$k,
                                raw$membership, raw$intervals, control$group.singletons, cap,
-                               control$resolution, requested, control$modularity.fxn, choose_recipient)
+                               control$resolution, requested, if (is_leiden) 1L else control$modularity.fxn,
+                               choose_recipient)
     raw_ids <- paste0("Raw", seq_len(ncol(raw$membership)))
     colnames(raw$membership) <- raw_ids
     row_index <- match(cells, vertices)
@@ -96,14 +125,15 @@ seurat_enumeration <- function(vertices, cells, edges, values, encoding, ranges,
     for (q in seq_len(nrow(queries))) {
         labels <- path$query_idents[row_index, q]
         levels <- sort(unique(labels[!is.na(labels)]))
-        names <- as.character(levels)
+        names <- as.character(if (is_leiden) levels + 1L else levels)
         names[levels == n] <- "singleton"
         columns[[queries$cluster_name[q]]] <- factor(labels, levels = levels, labels = names)
     }
     path$queries <- queries
     path$query_idents <- as.data.frame(columns, row.names = cells, check.names = FALSE,
                                        stringsAsFactors = FALSE)
-    if (control$verbose) message("Seurat Louvain ", control$algorithm, ": ", ncol(raw$membership),
+    if (control$verbose) message(if (is_leiden) "Seurat Leiden " else "Seurat Louvain ",
+                                 control$algorithm, ": ", ncol(raw$membership),
                                  " optimizer labelings, ", ncol(path$membership), " eligible partitions.")
     path
 }

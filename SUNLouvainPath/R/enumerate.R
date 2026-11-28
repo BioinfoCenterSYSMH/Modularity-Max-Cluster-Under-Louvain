@@ -102,7 +102,8 @@ enumerate_graph <- function(object, graph, k, weights, split_points, r_max,
     limit_text <- resolution_text(r_max, "r_max")
     ranges <- resolution_ranges_cpp(resolution_text(split_points, "split_points"), limit_text)
     requested_r_max <- ranges$r_max
-    if (!is.null(control) && control$modularity.fxn == 2L &&
+    is_leiden <- !is.null(control) && control$algorithm == 4L
+    if (!is.null(control) && !is_leiden && control$modularity.fxn == 2L &&
         length(resolution_ranges_cpp("1", requested_r_max)$split_points)) {
         ranges <- resolution_ranges_cpp(ranges$split_points, "1")
     }
@@ -142,7 +143,7 @@ enumerate_graph <- function(object, graph, k, weights, split_points, r_max,
                                              ranges$r_max, n_workers, cap)
     } else {
         path <- seurat_enumeration(vertices, cells, edges, values, encoding, ranges, requested_r_max,
-                                   n_workers, cap, control, graph)
+                                   n_workers, cap, control, graph, if (is_leiden) Matrix::diag(g) > 0)
     }
 
     membership <- path$membership[match(cells, vertices), , drop = FALSE]
@@ -175,6 +176,13 @@ enumerate_graph <- function(object, graph, k, weights, split_points, r_max,
     if (!is.null(control)) {
         result$settings$seurat.control <- control
         result$settings$effective_r_max <- ranges$r_max
+        if (is_leiden) {
+            result$settings$diagonal <- "positive entries are unit self-loops for Leiden; ignored in classical Q"
+            result$settings$optimizer_graph <- "directed unit arcs on positive SNN entries"
+            result$settings$optimizer_objective <- "RBConfiguration"
+            result$settings$effective_seed <- max(1L, control$random.seed)
+            result$settings$scoring_graph <- "weighted off-diagonal SNN"
+        }
         result$raw <- path$raw
         result$queries <- path$queries
         result$query_idents <- path$query_idents

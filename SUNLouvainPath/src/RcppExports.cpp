@@ -143,6 +143,26 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// leiden_path_cpp
+Rcpp::List leiden_path_cpp(int n, Rcpp::IntegerVector i, Rcpp::IntegerVector j, Rcpp::LogicalVector has_diagonal, Rcpp::CharacterVector split_points, std::string r_max, int workers, int n_iter, int random_seed, Rcpp::IntegerVector initial_membership, Rcpp::IntegerVector node_sizes);
+RcppExport SEXP _SUNLouvainPath_leiden_path_cpp(SEXP nSEXP, SEXP iSEXP, SEXP jSEXP, SEXP has_diagonalSEXP, SEXP split_pointsSEXP, SEXP r_maxSEXP, SEXP workersSEXP, SEXP n_iterSEXP, SEXP random_seedSEXP, SEXP initial_membershipSEXP, SEXP node_sizesSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< int >::type n(nSEXP);
+    Rcpp::traits::input_parameter< Rcpp::IntegerVector >::type i(iSEXP);
+    Rcpp::traits::input_parameter< Rcpp::IntegerVector >::type j(jSEXP);
+    Rcpp::traits::input_parameter< Rcpp::LogicalVector >::type has_diagonal(has_diagonalSEXP);
+    Rcpp::traits::input_parameter< Rcpp::CharacterVector >::type split_points(split_pointsSEXP);
+    Rcpp::traits::input_parameter< std::string >::type r_max(r_maxSEXP);
+    Rcpp::traits::input_parameter< int >::type workers(workersSEXP);
+    Rcpp::traits::input_parameter< int >::type n_iter(n_iterSEXP);
+    Rcpp::traits::input_parameter< int >::type random_seed(random_seedSEXP);
+    Rcpp::traits::input_parameter< Rcpp::IntegerVector >::type initial_membership(initial_membershipSEXP);
+    Rcpp::traits::input_parameter< Rcpp::IntegerVector >::type node_sizes(node_sizesSEXP);
+    rcpp_result_gen = Rcpp::wrap(leiden_path_cpp(n, i, j, has_diagonal, split_points, r_max, workers, n_iter, random_seed, initial_membership, node_sizes));
+    return rcpp_result_gen;
+END_RCPP
+}
 
 static const R_CallMethodDef CallEntries[] = {
     {"_SUNLouvainPath_resolution_ranges_cpp", (DL_FUNC) &_SUNLouvainPath_resolution_ranges_cpp, 2},
@@ -152,6 +172,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_SUNLouvainPath_enumerate_path_cpp", (DL_FUNC) &_SUNLouvainPath_enumerate_path_cpp, 7},
     {"_SUNLouvainPath_seurat_results_cpp", (DL_FUNC) &_SUNLouvainPath_seurat_results_cpp, 15},
     {"_SUNLouvainPath_seurat_path_cpp", (DL_FUNC) &_SUNLouvainPath_seurat_path_cpp, 15},
+    {"_SUNLouvainPath_leiden_path_cpp", (DL_FUNC) &_SUNLouvainPath_leiden_path_cpp, 11},
     {NULL, NULL, 0}
 };
 
