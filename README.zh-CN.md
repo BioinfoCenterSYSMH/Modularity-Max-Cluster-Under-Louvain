@@ -10,6 +10,12 @@
 
 [Windows 安装包（R 4.6.x，x64）](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9010-beta.10/SUNLouvainPath_0.3.1.9010.zip) · [R 源码包](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9010-beta.10/SUNLouvainPath_0.3.1.9010.tar.gz) · [Beta 10 发布说明](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/tag/v0.3.1.9010-beta.10)
 
+### Python 安装包
+
+Python 3.10 及以上可直接读取 SciPy 稀疏矩阵或 AnnData 的 SNN，在本机运行 Beta 10 的同一套 C++ 核心，无需安装 R。
+
+[Windows x64 wheel](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9010-beta.10/mml_clustering-0.3.1b10-py3-none-win_amd64.whl) · [Linux x86-64 wheel](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9010-beta.10/mml_clustering-0.3.1b10-py3-none-manylinux_2_28_x86_64.whl) · [中文安装与示例](python/README.zh-CN.md)
+
 Beta 10 用精确比较把归一化后的边权映射到最近的 Jaccard 分数，并在自动选表时精确比较各表的最大误差。Simple 引擎也加快了分辨率区间边界的搜索和经典模块度的评分。在同一张包含 1,000 个健康成纤维细胞的冻结图上，使用 4 个工作进程穷举完整路径，Beta 5 的单次记录为 215.05 秒，Beta 10 三次运行的中位数为 12.58 秒。两个版本均得到 2,796 种划分和 2,882 个区间。
 
 [Beta 版本归档](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/v0.3.1.9010-beta.10/archive/beta-releases/README.md) · [稳定版 v0.3.0](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/tag/v0.3.0) · [数学推导](docs/MATHEMATICAL_PROOF.md) · [Lean 形式化证明](lean/)

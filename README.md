@@ -10,6 +10,12 @@ Define a score for your research question and apply it to every eligible partiti
 
 [Windows binary for R 4.6.x (x64)](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9010-beta.10/SUNLouvainPath_0.3.1.9010.zip) · [R source package](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9010-beta.10/SUNLouvainPath_0.3.1.9010.tar.gz) · [Beta 10 release notes](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/tag/v0.3.1.9010-beta.10)
 
+### Python packages
+
+Python 3.10+ users can run the Beta 10 C++ kernels directly on SciPy sparse matrices or AnnData SNN graphs. The Python package runs independently of R.
+
+[Windows x64 wheel](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9010-beta.10/mml_clustering-0.3.1b10-py3-none-win_amd64.whl) · [Linux x86-64 wheel](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9010-beta.10/mml_clustering-0.3.1b10-py3-none-manylinux_2_28_x86_64.whl) · [Installation and examples](python/README.md)
+
 Beta 10 uses exact comparisons when mapping rescaled edge weights to their nearest Jaccard fraction and when choosing the table with the smallest maximum error. It also speeds up the Simple engine’s search for resolution boundaries and its classical modularity scoring. On the same frozen 1,000-cell healthy fibroblast graph with four workers, the full path took 215.05 seconds in the recorded Beta 5 run and a median of 12.58 seconds across three Beta 10 runs. Both versions found 2,796 partitions in 2,882 intervals.
 
 [Beta release archive](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/v0.3.1.9010-beta.10/archive/beta-releases/README.md) · [Stable release v0.3.0](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/tag/v0.3.0) · [Mathematical proof](docs/MATHEMATICAL_PROOF.md) · [Lean proofs](lean/)

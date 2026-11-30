@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=77", "wheel>=0.40"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mml-clustering"
+version = "0.3.1b10"
+description = "Exact Louvain and Leiden resolution paths on cell-neighbour graphs"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "GPL-3.0-only"
+license-files = ["COPYING", "NOTICE-*"]
+authors = [{name="Junbo Wang"}, {name="Guobin Li"}, {name="Jianyou Liao"}]
+dependencies = ["numpy>=1.23", "scipy>=1.9", "pandas>=1.5"]
+classifiers = ["Development Status :: 4 - Beta", "Programming Language :: Python :: 3", "Programming Language :: C++", "Topic :: Scientific/Engineering :: Bio-Informatics"]
+
+[project.optional-dependencies]
+anndata = ["anndata>=0.9"]
+
+[project.urls]
+Repository = "https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain"
+Release = "https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/tag/v0.3.1.9010-beta.10"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+mml_clustering = ["data/*.npz", "data/*.json.gz"]

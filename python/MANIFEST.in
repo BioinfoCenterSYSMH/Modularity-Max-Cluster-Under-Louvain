@@ -1,0 +1,5 @@
+include README.zh-CN.md
+recursive-include native *.h *.cpp
+recursive-include validation *.md
+recursive-include tests *.py *.json.gz
+global-exclude mml-worker mml-worker.exe
