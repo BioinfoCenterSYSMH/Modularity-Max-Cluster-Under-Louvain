@@ -6,7 +6,13 @@
 
 研究者可以根据自己的问题定义评分函数，对每个满足该指标适用条件的划分计算得分。使用同一批候选，就能比较不同指标给出的结果，或找出某个指标下得分最优的划分。经典 Newman–Girvan 模块度 $Q$ 是可选指标之一，R 包已提供它的得分。
 
-[下载 MML v0.3.0](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/tag/v0.3.0) · [数学推导](docs/MATHEMATICAL_PROOF.md) · [Lean 形式化证明](lean/)
+## 新分析推荐使用 MML Beta 10
+
+[Windows 安装包（R 4.6.x，x64）](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9010-beta.10/SUNLouvainPath_0.3.1.9010.zip) · [R 源码包](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9010-beta.10/SUNLouvainPath_0.3.1.9010.tar.gz) · [Beta 10 发布说明](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/tag/v0.3.1.9010-beta.10)
+
+Beta 10 用精确比较把归一化后的边权映射到最近的 Jaccard 分数，并在自动选表时精确比较各表的最大误差。Simple 引擎也加快了分辨率区间边界的搜索和经典模块度的评分。在同一张包含 1,000 个健康成纤维细胞的冻结图上，使用 4 个工作进程穷举完整路径，Beta 5 的单次记录为 215.05 秒，Beta 10 三次运行的中位数为 12.58 秒。两个版本均得到 2,796 种划分和 2,882 个区间。
+
+[Beta 版本归档](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/v0.3.1.9010-beta.10/archive/beta-releases/README.md) · [稳定版 v0.3.0](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/tag/v0.3.0) · [数学推导](docs/MATHEMATICAL_PROOF.md) · [Lean 形式化证明](lean/)
 
 ## MML 覆盖全部可达划分
 
@@ -61,23 +67,23 @@ ROGUE 用 recount3 的基因读数估计衡量群内表达的均一性。SCCAF �
 
 ## MML 以 R 包形式发布
 
-MML 的 R 包名为 `SUNLouvainPath`。根据本机平台选择以下一组命令，在 R 中运行。
+请在 R 中运行适用于本机平台的命令，安装 MML Beta 10（`SUNLouvainPath` 0.3.1.9010）。
 
 **64 位 x86 Windows，R 4.6.x。** 可以直接安装预编译的二进制包。
 
 ```r
-install.packages(c("Matrix", "parallelly", "Rcpp", "SeuratObject"))
-release_url <- "https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.0"
-install.packages(paste0(release_url, "/SUNLouvainPath_0.3.0.zip"),
+install.packages(c("Matrix", "parallelly", "Rcpp", "SeuratObject", "withr"))
+release_url <- "https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9010-beta.10"
+install.packages(paste0(release_url, "/SUNLouvainPath_0.3.1.9010.zip"),
                  repos = NULL, type = "win.binary")
 ```
 
 **Linux、macOS 或从源码安装的 Windows。** 源码安装需要 R ≥ 4.2 和支持 C++17 的编译工具。
 
 ```r
-install.packages(c("Matrix", "parallelly", "Rcpp", "SeuratObject", "BH"))
-release_url <- "https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.0"
-install.packages(paste0(release_url, "/SUNLouvainPath_0.3.0.tar.gz"),
+install.packages(c("Matrix", "parallelly", "Rcpp", "SeuratObject", "withr", "BH"))
+release_url <- "https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9010-beta.10"
+install.packages(paste0(release_url, "/SUNLouvainPath_0.3.1.9010.tar.gz"),
                  repos = NULL, type = "source")
 ```
 
@@ -109,7 +115,7 @@ mml$scores[mml$scores$is_max, c("partition", "n_clusters", "modularity")]
 # P6    8    0.8633487
 ```
 
-对自己的 SNN 图可使用 `EnumerateLouvain()`，默认搜索范围为 $[0,\infty)$。设置 `workers = 1L` 可用单线程运行，也可通过 `workers` 和 `split_points` 将各分辨率区间分配给多个线程。设置有限的 `r_max` 后，候选划分覆盖所选范围。[R 包与并行参数](SUNLouvainPath/)
+对自己的 SNN 图可使用 `EnumerateLouvain()`。Beta 10 默认保留群数不超过 101 的划分，设置 `max_clusters = Inf` 可保留所有群数。默认搜索范围为 $[0,\infty)$。设置 `workers = 1L` 可用单线程运行，也可通过 `workers` 和 `split_points` 将各分辨率区间分配给多个线程。设置有限的 `r_max` 后，候选划分覆盖所选范围。[R 包与并行参数](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/v0.3.1.9010-beta.10/SUNLouvainPath/README.md)
 
 ## 作者
 

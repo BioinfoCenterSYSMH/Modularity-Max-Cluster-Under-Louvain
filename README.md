@@ -6,7 +6,13 @@
 
 Define a score for your research question and apply it to every eligible partition. You can compare assignments by several criteria or select the best for a particular criterion using the same output. Classical Newman–Girvan modularity $Q$ is one optional metric. Its scores are included in the R package.
 
-[Download MML v0.3.0](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/tag/v0.3.0) · [Mathematical proof](docs/MATHEMATICAL_PROOF.md) · [Lean proofs](lean/)
+## MML Beta 10 is recommended for new analyses
+
+[Windows binary for R 4.6.x (x64)](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9010-beta.10/SUNLouvainPath_0.3.1.9010.zip) · [R source package](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9010-beta.10/SUNLouvainPath_0.3.1.9010.tar.gz) · [Beta 10 release notes](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/tag/v0.3.1.9010-beta.10)
+
+Beta 10 uses exact comparisons when mapping rescaled edge weights to their nearest Jaccard fraction and when choosing the table with the smallest maximum error. It also speeds up the Simple engine’s search for resolution boundaries and its classical modularity scoring. On the same frozen 1,000-cell healthy fibroblast graph with four workers, the full path took 215.05 seconds in the recorded Beta 5 run and a median of 12.58 seconds across three Beta 10 runs. Both versions found 2,796 partitions in 2,882 intervals.
+
+[Beta release archive](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/v0.3.1.9010-beta.10/archive/beta-releases/README.md) · [Stable release v0.3.0](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/tag/v0.3.0) · [Mathematical proof](docs/MATHEMATICAL_PROOF.md) · [Lean proofs](lean/)
 
 ## MML covers every reachable partition
 
@@ -61,23 +67,23 @@ ROGUE measures within-cluster expression homogeneity using gene read-count estim
 
 ## MML is distributed as an R package
 
-MML is distributed as the R package `SUNLouvainPath`. Run the installation block for your platform.
+Install `SUNLouvainPath` 0.3.1.9010 (MML Beta 10) in R using the commands for your platform.
 
 **64-bit x86 Windows, R 4.6.x.** Install the precompiled binary in R.
 
 ```r
-install.packages(c("Matrix", "parallelly", "Rcpp", "SeuratObject"))
-release_url <- "https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.0"
-install.packages(paste0(release_url, "/SUNLouvainPath_0.3.0.zip"),
+install.packages(c("Matrix", "parallelly", "Rcpp", "SeuratObject", "withr"))
+release_url <- "https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9010-beta.10"
+install.packages(paste0(release_url, "/SUNLouvainPath_0.3.1.9010.zip"),
                  repos = NULL, type = "win.binary")
 ```
 
 **Linux, macOS, or a source build on Windows.** The source package requires R ≥ 4.2 and a C++17 toolchain.
 
 ```r
-install.packages(c("Matrix", "parallelly", "Rcpp", "SeuratObject", "BH"))
-release_url <- "https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.0"
-install.packages(paste0(release_url, "/SUNLouvainPath_0.3.0.tar.gz"),
+install.packages(c("Matrix", "parallelly", "Rcpp", "SeuratObject", "withr", "BH"))
+release_url <- "https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9010-beta.10"
+install.packages(paste0(release_url, "/SUNLouvainPath_0.3.1.9010.tar.gz"),
                  repos = NULL, type = "source")
 ```
 
@@ -109,7 +115,7 @@ mml$scores[mml$scores$is_max, c("partition", "n_clusters", "modularity")]
 # P6    8    0.8633487
 ```
 
-For your own SNN graph, use `EnumerateLouvain()`. Its default range is $[0,\infty)$. Set `workers = 1L` for sequential execution or use `workers` and `split_points` to distribute intervals across threads. With a finite `r_max`, the candidates cover the selected range. [R package and parallel options](SUNLouvainPath/)
+For your own SNN graph, `EnumerateLouvain()` searches all nonnegative resolutions by default. Beta 10 retains partitions with at most 101 clusters unless you set `max_clusters = Inf` to include every cluster count. Set `workers = 1L` for sequential execution or use `workers` and `split_points` to distribute intervals across threads. With a finite `r_max`, the candidates cover the selected range. [R package and parallel options](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/v0.3.1.9010-beta.10/SUNLouvainPath/README.md)
 
 ## Authors
 
