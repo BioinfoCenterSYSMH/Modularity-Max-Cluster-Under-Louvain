@@ -12,13 +12,16 @@ EnumerateLouvain(object, graph = NULL, k = NULL,
   \item{object}{A Seurat object containing an undirected, nonnegative graph.}
   \item{graph}{A graph name. Defaults to the default assay's \code{_snn}
     graph, then to the unique graph with a name ending in \code{snn}.}
-  \item{k}{Known construction neighbour count for Jaccard decoding. If supplied,
-    incompatible off-diagonal weights cause an error. A subset may retain weights
-    from a graph built with a larger \code{k}.}
-  \item{weights}{With \code{"auto"}, try the Jaccard encoding described below,
-    then fall back to the exact stored binary weights. With \code{"jaccard"},
-    require a compatible encoding. With \code{"stored"}, use the stored doubles
-    as exact binary rationals and omit \code{k}.}
+  \item{k}{Positive integer. In default auto mode, omit it for automatic
+    selection or supply it to use the fixed table at \code{min(k, 65536)}.
+    In explicit Jaccard mode, supply the construction
+    neighbour count for strict decoding, including when working with a
+    subset of a larger graph. Omit \code{k} for stored weights.}
+  \item{weights}{The default \code{"auto"} constructs a sparse graph with
+    bounded Jaccard fractions and uses it for enumeration. Explicit
+    \code{"jaccard"} requires a compatible encoding of the source weights.
+    Explicit \code{"stored"} uses the exact binary rationals represented
+    by the source doubles.}
   \item{split_points}{Vector of finite, nonnegative resolution values. Distinct
     points strictly inside the search range split it into intervals. Use
     \code{numeric(0)} for a single interval. Numeric values are interpreted
@@ -44,8 +47,12 @@ EnumerateLouvain(object, graph = NULL, k = NULL,
     (\code{"simple"}, the default), or the exact arithmetic version of Seurat
     5.5's seeded Louvain or Leiden workflows (\code{"seurat"}).}
   \item{simple.control}{Named list of overrides for \code{graph}, \code{k},
-    \code{weights}, \code{split_points}, \code{r_max}, \code{workers} and
-    \code{max_clusters}. Only the selected engine's list is evaluated.}
+    \code{weights}, \code{split_points}, \code{r_max}, \code{workers}
+    and \code{max_clusters}. Branch continuation, move reuse and contraction
+    inheritance are built into Simple. When updating a Beta 7 script,
+    remove \code{branch_continuation}, \code{reuse_moves} and
+    \code{contraction_inheritance} from this list. Only the selected
+    engine's list is evaluated.}
   \item{seurat.control}{Named list accepting the same overrides and the
     Seurat-specific arguments below. Its entries take precedence over the
     corresponding top-level search settings.}
@@ -58,13 +65,56 @@ Newman--Girvan modularity at scoring resolution one on the retained partitions.
 Other evaluation criteria can be applied to their cell memberships.
 }
 \details{
-The Louvain engines and classical modularity scores ignore diagonal entries. They use each
-off-diagonal undirected edge once. For Jaccard weights, each stored double must
-equal the double resulting from rounding an overlap fraction
-\eqn{s/(2k-s)}. If \code{k} is omitted, try the smallest compatible positive
-integer up to the graph vertex count. This identifies a compatible encoding;
-the construction parameter can be supplied when known. The recorded
-\code{weight_model} and \code{k_used} describe the actual computation.
+The Louvain engines and classical modularity scores ignore diagonal entries.
+They use each off-diagonal undirected edge once. Auto mode divides every
+positive off-diagonal edge weight by \code{scale}, the larger of one and the
+largest off-diagonal weight (one for an edgeless graph). For each candidate
+\eqn{k}, it replaces each scaled weight with the nearest fraction
+\eqn{t/(2k-t)} for positive integers \eqn{t} from 1 through \eqn{k}.
+The nearest fraction is determined from the exact ratio of the original
+stored weight to the scale. If rounding leaves its position relative to a
+midpoint ambiguous, an exact comparison resolves it. A midpoint tie
+selects the smaller \eqn{t}. With no supplied \code{k}, auto first seeks
+the smallest compatible \code{k} from 1 through 65536. At scale one it
+recognizes canonical binary64 Jaccard weights; at larger scales it tests
+the exact ratios for membership in the dictionary. When approximation
+is needed, auto selects the \code{k} from 1 through 128 that attains
+the smallest maximum absolute error across scaled weights using exact comparisons. Equal errors
+favour the smaller \code{k}. The \code{k=128} table alone has a worst-case
+absolute error of at most about \eqn{1/129} (0.00775).
+
+An explicit \code{k} selects the fixed table at \code{min(k, 65536)}.
+For example, with \code{k=2} and \code{scale=1}, an edge of weight 0.36
+becomes 1/3, a difference of about 0.0267. The function records the
+actual maximum error and enumerates the transformed graph for any error magnitude.
+Positive diagonals become one and zeros stay zero, preserving all edge
+positions. The returned sparse graph records the numeric representation
+of the selected fractions. The C++ engine uses the integer overlaps and
+\code{k} to compute with the exact fractions.
+
+Explicit \code{weights="jaccard"} preserves the strict decoder. Each
+off-diagonal weight must equal the rounded double for an overlap fraction
+at the selected \code{k}. With omitted \code{k}, the decoder tries positive
+integers through the graph vertex count and takes the first exact match.
+
+The hard auto limit of 65536 is independent of cell count. One constant
+common denominator converts all possible positive weights to bounded
+integers. With at most \eqn{n(n-1)/2} undirected off-diagonal edges, this
+bounds the integer total weighted degree by a constant times \eqn{n^2}.
+The bundled \file{AutoProjection.lean} applies to every symmetric
+graph encoded by integer overlaps for a common \eqn{1\leq k\leq K},
+with diagonal entries omitted. The integer codes are sufficient input.
+They may come from neighbour lists or directly from projection.
+For fixed \eqn{K} and positive \eqn{n}, \code{arithmetic_n14} proves a
+uniform upper bound of \eqn{C(K)n^{14}} arithmetic operations for the
+deterministic Simple reference algorithm on the encoded graph, even when
+the selected \eqn{k} varies by input. Each exact scalar operation counts
+as one step. The \code{scores_exact} theorem characterizes the scored rows
+as precisely the partitions reachable at some nonnegative resolution paired
+with their classical modularity. A separate theorem for the
+Leiden model bounds candidate score entries by \eqn{O(n^{21})} for a fixed
+outer iteration count. Seurat Louvain has separate start and iteration
+settings. The production R/C++ implementation is checked by regression tests.
 
 The Simple engine starts each level with singleton units, visits them
 in order of their smallest original cell index (object column order), and
@@ -74,14 +124,31 @@ staying leaves the unit in place. Empty slots are not move targets.
 After a sweep with no moves, communities are contracted, preserving their
 weighted volumes. No singleton reassignment or random restarts are applied.
 
-Exact integer arithmetic tracks changes in affine move comparisons. At a
+The branch scanner splits the current range where the winning move changes.
+When the endpoint winners differ, the scanner tests their intersection.
+If they meet inside the interval and no candidate scores higher there,
+linearity certifies the winner on each side. The exact tie rule determines
+the owner of the intersection, including a third group winning just that
+point. Otherwise the scanner constructs the general upper envelope.
+It applies the Simple tie rules at exact endpoints and continues each branch
+from the shared state. At contraction, the new adjacency rows reuse or sum
+existing weights. On the first sweep of a new level, a unit that stood
+alone at convergence in the previous level can reuse its stay decision if
+its current group has zero remaining volume after excluding the unit.
+Each candidate is a union of previous groups with nonpositive scores.
+The sum of their scores is nonpositive throughout the same branch,
+including any endpoint it contains.
+
+When a branch would exceed the scanner's snapshot budget, an exact
+trajectory scan handles that subinterval. In this scan, integer arithmetic
+tracks changes in affine move comparisons. At a
 boundary the engine reuses an adjacent trajectory when its move choices also
 win under the boundary tie rules. Otherwise it evaluates the exact point.
 Successive trajectories may reuse a prefix of certified moves.
 For each newly evaluated move, compare the chosen target with every eligible challenger.
 The earliest possible overtake anywhere on the latter run certifies
 the open interval before that root. Each interval starts from the same
-original graph with the same vertex order. With both limits set to
+working graph with the same vertex order. With both limits set to
 \code{Inf}, the default intervals are
 \code{[0, 0.5)}, \code{[0.5, 1)}, \code{[1, 2)} and \code{[2, Inf)}.
 The interval starting at a split point evaluates that point exactly. The
@@ -95,7 +162,7 @@ On large graphs, time and output size can be substantial.
 For Simple, connected components retain the original relative vertex order and share the
 full graph's weight scale. Isolated vertices and disjoint cell pairs have
 closed-form paths. The exact start of the all-singleton tail is computed
-from the original graph, independently of the requested range.
+from the working graph, independently of the requested range.
 
 For a finite cluster cap, Simple can certify a resolution above which every
 partition returned by this Louvain algorithm exceeds the cap. The certificate
@@ -159,7 +226,8 @@ The following entries of \code{seurat.control} map to \code{FindClusters}:
 In the default Seurat 5.5 call to leidenbase 0.1.36, each positive SNN matrix
 entry produces a directed unit arc, including diagonal self-loops. The
 Leiden optimizer uses this support graph. Classical modularity scoring and
-singleton reassignment use the off-diagonal weighted SNN. The finite
+singleton reassignment use the selected off-diagonal weights, including
+the transformed weights in auto mode. The finite
 cluster cap applies to final memberships. The Leiden trace evaluates rational
 endpoints exactly; its domain includes zero as an extension of the native
 positive-resolution interface. Exact arithmetic can change a decision near
@@ -190,6 +258,19 @@ This result can also be accessed with
     status is \code{"no_eligible_partition"}, the partitions table contains
     only its cell column, and the interval and score tables have zero rows.
 }
+With \code{weights="auto"}, \code{auto_graph} contains the transformed
+sparse graph. The source graph is available at \code{object[[graph]]}.
+The \code{settings$auto_weights} list records \code{selection},
+\code{initial_k_limit}, \code{k_limit}, the selected \code{k_used},
+the scaling factor \code{scale}, and four off-diagonal diagnostics.
+\code{edge_count} and \code{changed_edges} count all and changed undirected
+edges, respectively. \code{max_abs_change} compares source and transformed
+weights. \code{max_scaled_error} is the achieved maximum absolute difference
+between the scaled source weights and the transformed weights. Both
+diagnostics compare stored standard double values.
+The partitions, resolution intervals and scores refer to the
+selected weight model.
+
 The \code{settings} list stores the selected graph, vertex order, weight
 interpretation, \code{max_clusters}, requested resolution limit
 \code{r_max}, split points and worker information. Resolution boundaries
@@ -199,6 +280,12 @@ reports the mode (\code{edgeless}, \code{matching}, \code{components}, or
 the earliest cell, the off-diagonal edge count \code{n_edges}, and the exact
 inclusive \code{singleton_tail_start}. It also records the scan limit
 \code{scan_r_max} and its inclusion flag \code{scan_upper_closed}.
+The Simple output field \code{settings$simple.control} records the three
+built-in features for compatibility with readers of earlier results.
+In the search plan, \code{contraction_inheritance} records support for inheritance,
+\code{inheritance_candidates} counts visits checked for a reusable stay,
+and \code{inherited_stays} counts visits that reused the stay decision.
+A unit can contribute visits on multiple resolution branches.
 For Seurat, \code{settings$effective_r_max} records the domain endpoint
 and \code{settings$search_plan} reports the trace run counts.
 The \code{raw} tables retain size-ordered optimizer labels plus one and
@@ -230,6 +317,8 @@ g[1, 2] <- g[2, 1] <- 1
 obj[["RNA_snn"]] <- SeuratObject::as.Graph(Matrix::Matrix(g, sparse = TRUE))
 obj <- EnumerateLouvain(obj, "RNA_snn", k = 2, workers = 1L)
 out <- SeuratObject::Tool(obj, slot = "SUNLouvainPath")
+out$settings$auto_weights
+out$auto_graph
 out$scores
 out$recommendation
 

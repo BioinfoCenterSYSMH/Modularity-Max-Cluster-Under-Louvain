@@ -10,6 +10,42 @@ Rcpp::Rostream<true>&  Rcpp::Rcout = Rcpp::Rcpp_cout_get();
 Rcpp::Rostream<false>& Rcpp::Rcerr = Rcpp::Rcpp_cerr_get();
 #endif
 
+// nearest_jaccard_cpp
+Rcpp::IntegerVector nearest_jaccard_cpp(Rcpp::NumericVector weights, double scale, int k);
+RcppExport SEXP _SUNLouvainPath_nearest_jaccard_cpp(SEXP weightsSEXP, SEXP scaleSEXP, SEXP kSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< Rcpp::NumericVector >::type weights(weightsSEXP);
+    Rcpp::traits::input_parameter< double >::type scale(scaleSEXP);
+    Rcpp::traits::input_parameter< int >::type k(kSEXP);
+    rcpp_result_gen = Rcpp::wrap(nearest_jaccard_cpp(weights, scale, k));
+    return rcpp_result_gen;
+END_RCPP
+}
+// scaled_exact_k_cpp
+int scaled_exact_k_cpp(Rcpp::NumericVector sorted, double scale, int limit);
+RcppExport SEXP _SUNLouvainPath_scaled_exact_k_cpp(SEXP sortedSEXP, SEXP scaleSEXP, SEXP limitSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< Rcpp::NumericVector >::type sorted(sortedSEXP);
+    Rcpp::traits::input_parameter< double >::type scale(scaleSEXP);
+    Rcpp::traits::input_parameter< int >::type limit(limitSEXP);
+    rcpp_result_gen = Rcpp::wrap(scaled_exact_k_cpp(sorted, scale, limit));
+    return rcpp_result_gen;
+END_RCPP
+}
+// minimax_jaccard_cpp
+int minimax_jaccard_cpp(Rcpp::NumericVector sorted, double scale, int limit);
+RcppExport SEXP _SUNLouvainPath_minimax_jaccard_cpp(SEXP sortedSEXP, SEXP scaleSEXP, SEXP limitSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< Rcpp::NumericVector >::type sorted(sortedSEXP);
+    Rcpp::traits::input_parameter< double >::type scale(scaleSEXP);
+    Rcpp::traits::input_parameter< int >::type limit(limitSEXP);
+    rcpp_result_gen = Rcpp::wrap(minimax_jaccard_cpp(sorted, scale, limit));
+    return rcpp_result_gen;
+END_RCPP
+}
 // resolution_ranges_cpp
 Rcpp::List resolution_ranges_cpp(Rcpp::CharacterVector split_points, std::string r_max);
 RcppExport SEXP _SUNLouvainPath_resolution_ranges_cpp(SEXP split_pointsSEXP, SEXP r_maxSEXP) {
@@ -165,6 +201,9 @@ END_RCPP
 }
 
 static const R_CallMethodDef CallEntries[] = {
+    {"_SUNLouvainPath_nearest_jaccard_cpp", (DL_FUNC) &_SUNLouvainPath_nearest_jaccard_cpp, 3},
+    {"_SUNLouvainPath_scaled_exact_k_cpp", (DL_FUNC) &_SUNLouvainPath_scaled_exact_k_cpp, 3},
+    {"_SUNLouvainPath_minimax_jaccard_cpp", (DL_FUNC) &_SUNLouvainPath_minimax_jaccard_cpp, 3},
     {"_SUNLouvainPath_resolution_ranges_cpp", (DL_FUNC) &_SUNLouvainPath_resolution_ranges_cpp, 2},
     {"_SUNLouvainPath_enumerate_interval_cpp", (DL_FUNC) &_SUNLouvainPath_enumerate_interval_cpp, 10},
     {"_SUNLouvainPath_enumerate_parallel_cpp", (DL_FUNC) &_SUNLouvainPath_enumerate_parallel_cpp, 10},

@@ -1,0 +1,6 @@
+'Louvain.Metered.AutoProjection.Encoded.scaling' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Louvain.Metered.AutoProjection.arithmetic_n14' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Louvain.Metered.AutoProjection.scores_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Louvain.Metered.AutoProjection.upper_arithmetic_n14' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Louvain.Metered.AutoProjection.upper_scores_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checked 22 modules against the supplied reference sources and mathlib 4.19.

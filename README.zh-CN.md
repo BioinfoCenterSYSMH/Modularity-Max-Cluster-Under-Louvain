@@ -1,43 +1,50 @@
-# MML Beta 5 可以精确枚举 Leiden 的分辨率路径
+# MML Beta 10 · 精确枚举 Louvain 与 Leiden 的分辨率路径
 
-[English](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/v0.3.1.9005-beta.5/README.md) · [下载安装包、源码和 Lean 证明](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/tag/v0.3.1.9005-beta.5)
+[English](README.md) · 简体中文
 
-在 Seurat 模式下，把 `seurat.control` 中的 `algorithm = 1L` 改为 **`algorithm = 4L`**，即可从 Louvain 切换到 Leiden。Beta 5 针对 Seurat 5.5 默认的 **leidenbase 0.1.36 / RBConfiguration**，固定 SNN、种子和其他参数，追踪分辨率变化时能够产生的每一种原始划分。经典模块度是可选评分，研究者也可以自行评价这些结果。
+**推荐下载 Beta 10 预发布版，R 包版本为 `SUNLouvainPath` 0.3.1.9010。** 本版修复了自动转换边权时的两处精度问题，也加快了默认的 Simple Louvain 枚举。在同一张 1,000 细胞图上穷举完整路径，Beta 5 历史单次耗时为 215.05 秒，Beta 10 三次中位耗时为 12.58 秒。[Windows 安装包](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9010-beta.10/SUNLouvainPath_0.3.1.9010.zip) · [R 源码包](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9010-beta.10/SUNLouvainPath_0.3.1.9010.tar.gz) · [预发布页面与校验值](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/tag/v0.3.1.9010-beta.10)
+
+给定一张 Seurat 共享近邻图（SNN），固定算法及其设置后，MML 枚举只改变分辨率时能得到的各个划分。结果列出精确区间边界，包括仅在一个分辨率上出现的划分。评分表给出每种保留划分的经典 Newman–Girvan 模块度，并标记所有并列最高分。[软件用法与引擎说明](SUNLouvainPath/README.md#简体中文)
 
 ## 安装与运行
 
-Windows x64、R 4.6.x 用户先下载发行版中的 `SUNLouvainPath_0.3.1.9005.zip`，在文件所在目录运行下例。所需 R 包为 Matrix、parallelly、Rcpp、SeuratObject、withr。使用源码包安装还需要 C++17 和 BH。示例中的 `obj` 是含有 `RNA_snn` 的 Seurat 对象。
+从上方下载一个安装包，在下载目录中启动 R。Windows x64 二进制包由 R 4.6.0 构建。如果缺少运行依赖，请先安装。
 
 ```r
-install.packages("SUNLouvainPath_0.3.1.9005.zip", repos = NULL, type = "win.binary")
-library(SUNLouvainPath)
-
-obj <- EnumerateLouvain(
-  obj, graph = "RNA_snn", louvain_engine = "seurat",
-  seurat.control = list(algorithm = 4L, resolution = c("1/2", "4/5"))
-)
-out <- SeuratObject::Tool(obj, slot = "SUNLouvainPath")
-out$queries
-out$raw$intervals
-out$partitions
+install.packages(c("Matrix", "parallelly", "Rcpp", "SeuratObject", "withr"))
+install.packages("SUNLouvainPath_0.3.1.9010.zip", repos = NULL, type = "win.binary")
 ```
 
-`resolution` 额外查询给定点。默认 `r_max = Inf` 枚举整个非负半轴，并包含单个临界点。默认 `max_clusters = 101` 用于单例处理后的最终结果，设为 `Inf` 可以保留所有群数。`out$raw` 提供单例处理和群数筛选之前的优化器结果。原有 Simple 引擎仍是默认选项，Seurat 模式下的 1 和 2 分别选择原始 Louvain 和带多层细化的 Louvain。[全部参数](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/v0.3.1.9005-beta.5/SUNLouvainPath/README.md#简体中文)
+从源码安装需要 R 4.2 或更高版本、支持 C++17 的编译器以及与 R 版本兼容的依赖包。Windows 上请使用与 R 版本匹配的 Rtools。先安装上面列出的运行依赖，再执行以下两行。
 
-## 哪张图用于 Leiden 分群
+```r
+install.packages("BH")
+install.packages("SUNLouvainPath_0.3.1.9010.tar.gz", repos = NULL, type = "source")
+```
 
-用 `obj <- VerifyLouvainExample("ten_cells")` 构造包内 10 细胞示例后，运行上面的代码，在整个非负分辨率范围共得到 7 种最终划分。指定的两个查询中，`1/2` 对应 2 群，`4/5` 对应 3 群。[查询结果](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/v0.3.1.9005-beta.5/validation/beta5/leiden-ten-cells.tsv)
+可先用内置的十细胞示例检查安装。分析自己的 Seurat 对象时，传入其中的 SNN 图名。下例的 `20L` 是建图时使用的近邻数，不知道时可省略 `k`。
 
-Seurat 5.5 默认把 SNN 交给 leidenbase 时，每个正矩阵元素对应一条单位有向边，包括正对角元素形成的自环。优化器使用这张图，单例处理和经典模块度评分使用原始带权 SNN 的非对角边。固定种子决定访问顺序，小于 1 的种子按 1 运行。每次运行执行 `n.iter` 个外层迭代。`igraph` 后端和 CPM 目标具有独立的算法语义，本版本支持上述默认路径。
+```r
+library(SUNLouvainPath)
+ten <- VerifyLouvainExample("ten_cells")
 
-## Lean 证明与实现对应的范围
+obj <- EnumerateLouvain(obj, graph = "RNA_snn", k = 20L)
+out <- SeuratObject::Tool(obj, slot = "SUNLouvainPath")
+head(out$intervals)
+out$recommendation
+out$settings$auto_weights
+```
 
-在形式化的 Leiden 模型中，固定有限图、初始划分、访问与平局规则、随机初态和迭代次数。对任意原始划分 `P`，**`P` 属于枚举结果，当且仅当存在非负实数分辨率，使该模型返回 `P`**。关键在于移动候选的质量差是分辨率的一次函数。证明处理主移动的严格改进门槛、群内细化的平局、图的收缩，以及临界点和右侧开区间。[Lean 主定理与独立构建说明](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/tree/v0.3.1.9005-beta.5/lean/Leiden)
+默认的 Simple 引擎保留最多含 101 个群的划分。设置 `max_clusters = Inf, r_max = Inf` 可枚举整个非负分辨率范围内的所有群数。若要用精确算术沿用 Seurat 5.5 流程，设置 `louvain_engine = "seurat"`，并在 `seurat.control` 中选 `algorithm = 1`（Louvain）、`2`（带多层细化的 Louvain）或 `4`（默认的 RBConfiguration Leiden 路线）。软件说明给出了示例，也列出了临界点处与原生浮点实现的差异。[引擎说明](SUNLouvainPath/README.md#seurat-55-louvain)
 
-Lean 核验的是精确数学模型。R/C++ 实现另用原生优化器控制流程和独立的有理数固定点计算进行交叉核验。MML 同时定义了 `r = 0` 的结果；原生 leidenbase 接口要求正分辨率。对两细胞无自环单边图，合并增益为 `2 − r`，临界值恰好为 `2 − 10/2^52`。临界点上两个细胞分开，左侧合并。[端点回归测试](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/v0.3.1.9005-beta.5/SUNLouvainPath/tests/leiden-path.R)
+## Beta 10 改动
 
-固定外层迭代次数时，Lean 给出的保守上界为 `O(n^21)`，其中 `n` 是细胞数，计数对象是形式化扫描检查的候选评分项。这是模型的最坏情况运算计数。[具体不等式](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/v0.3.1.9005-beta.5/lean/Leiden/LeidenCost.lean)
+如果某条非对角边权大于 1，程序会用同一个最大值缩放全图的非对角边权。Beta 10 用原始边权和缩放系数的精确比值判断它位于 Jaccard 表中点的哪一侧。需要自动选择近似表时，程序精确比较各候选表的最大绝对误差。两个表项等距时取较小的共享数，两张表的误差相同时取较小的 `k`。实际选表和误差见 `out$settings$auto_weights`。[精度验证](validation/projection-oracle.txt)
 
-用发布版 Windows 安装包在 26 组图与设置上核对，**2,402 / 2,402** 个精确查询与独立参考的原始群编号逐项一致。原生双精度后端返回了 2,345 个结果，其中 8 次细胞归属不同。4 次可由输入分辨率转成双精度解释，另 4 次即便采用相同的双精度输入，优化器的中间运算仍产生差异。原生接口还拒绝了 31 次单细胞查询，MML 在这些点返回唯一的划分。[验证与复现记录](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/v0.3.1.9005-beta.5/validation/beta5/leiden-verification.md)
+在冻结的 1,000 细胞图上，Beta 9 与 Beta 10 各交错运行三次，中位耗时从 15.00 秒降到 12.58 秒，减少 16.1%。连同中间版本，九次运行得到的 2,796 种划分、2,882 段区间、端点归属、模块度和并列推荐均与冻结结果一致。主要加速来自评分步骤对紧凑邻接表的复用。[基准条件与历史计时](validation/README.md)
 
-王俊博、廖建友共同开发 MML，开发过程中使用 GPT-6.2 Astra 辅助。两位作者对报告的结果共同负责。论文正在写作中，引用前请联系作者。[王俊博](mailto:1124315977@qq.com) · [廖建友](mailto:liaojy3@mail.sysu.edu.cn)
+## 证明与验证
+
+固定 Jaccard 字典上限 `K` 后，Lean 证明了编码图上确定性 Simple 参考枚举器的完备性，并给出 `C(K)n^14` 次算术操作的上界。独立的 Leiden 模型在外层迭代次数固定时，候选评分条目数为 `O(n^21)`。生产 R/C++ 包通过回归测试、精确选表对照和内置示例核验。[下载 Lean 证明包](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9010-beta.10/MML_Beta10_Lean.zip) · [编译证明](proofs/README.md) · [核验记录](validation/README.md)
+
+[查看本版源码](SUNLouvainPath/) · [历次 Beta 发布归档](archive/beta-releases/README.md)

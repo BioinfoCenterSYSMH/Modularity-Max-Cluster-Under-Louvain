@@ -4,7 +4,10 @@
 #include <boost/multiprecision/cpp_int.hpp>
 #include <algorithm>
 #include <cmath>
+#include <cstdint>
+#include <type_traits>
 #include <map>
+#include <memory>
 #include <numeric>
 #include <optional>
 #include <limits>
@@ -26,6 +29,8 @@ struct Network {
         adjacency[v][u] += weight;
     }
 };
+
+#include "simple_reuse.h"
 
 // The stored choices precede the first visit whose winner can change at
 // the next crossing. Their own first future crossing remains a constraint
@@ -121,6 +126,7 @@ Labels move_units(const Network& g, Trace& trace) {
     std::vector<bool> active(n, false);
     Labels targets;
     targets.reserve(n);
+    SimpleMoveCache cache(n);
     bool changed;
     do {
         poll_path_interrupt();
@@ -131,6 +137,7 @@ Labels move_units(const Network& g, Trace& trace) {
             if (trace.visit < trace.inherited.choices.size()) {
                 int best = trace.inherited.choices[trace.visit];
                 if (best != source) {
+                    cache.moved(g, u, source, best);
                     volume[source] -= g.volume[u];
                     volume[best] += g.volume[u];
                     group[u] = best;
@@ -139,52 +146,20 @@ Labels move_units(const Network& g, Trace& trace) {
                 trace.finish_visit(best);
                 continue;
             }
-            targets.clear();
-            targets.push_back(source);
-            active[source] = true;
-            for (const auto& [v, w] : g.adjacency[u]) {
-                int target = group[v];
-                if (!active[target]) {
-                    targets.push_back(target);
-                    active[target] = true;
-                }
-                links[target] += w;
-            }
+            cache.collect(g, u, group, source, targets, links, active);
             volume[source] -= g.volume[u];
-            int best = source, point_best = source;
-            for (int target : targets) {
-                if (target == source) continue;
-                Integer a = links[target] - links[best];
-                Integer b = volume[target] - volume[best];
-                int at_point;
-                int order = trace.compare(a, b, scaled_degree[u], at_point);
-                // The point winner and the right winner among all previously
-                // visited candidates have equal values at the exact point.
-                if (trace.right && trace.start_closed &&
-                    (at_point > 0 || (at_point == 0 && point_best != source && target < point_best))) {
-                    point_best = target;
-                }
-                if (order > 0 || (order == 0 && best != source && target < best)) {
-                    best = target;
-                }
-            }
-            if (trace.right) {
-                trace.start_closed = trace.start_closed && (point_best == best);
-                for (int target : targets) {
-                    if (volume[best] > volume[target]) {
-                        trace.constrain(links[best] - links[target],
-                                        g.volume[u] * (volume[best] - volume[target]),
-                                        best == source || (target != source && best < target));
-                    }
-                }
-            }
+            const int best = simple_cached_choice(cache, u, source, targets, links, volume,
+                                                  g.volume[u], scaled_degree[u], trace);
             for (int target : targets) {
                 links[target] = 0;
                 active[target] = false;
             }
             volume[best] += g.volume[u];
             group[u] = best;
-            if (best != source) changed = true;
+            if (best != source) {
+                cache.moved(g, u, source, best);
+                changed = true;
+            }
             trace.finish_visit(best);
         }
     } while (changed);
@@ -290,8 +265,8 @@ Network build_graph(int n, Rcpp::IntegerVector i, Rcpp::IntegerVector j, Rcpp::I
     return graph;
 }
 
-IntervalData scan_interval(const Network& graph, const Integer& total, Rational start,
-                           const std::optional<Rational>& limit, bool include_upper) {
+IntervalData scan_interval_legacy(const Network& graph, const Integer& total, Rational start,
+                                  const std::optional<Rational>& limit, bool include_upper) {
     PartitionIndex ids;
     auto id_for = [&](Labels labels) {
         return ids.try_emplace(std::move(labels), static_cast<int>(ids.size()) + 1).first->second;
@@ -351,6 +326,8 @@ IntervalData scan_interval(const Network& graph, const Integer& total, Rational 
     }
     return block;
 }
+
+#include "simple_branch.h"
 
 #include "structural.h"
 #include "cluster_cap.h"
@@ -421,8 +398,9 @@ Rcpp::List enumerate_interval_cpp(int n, Rcpp::IntegerVector i, Rcpp::IntegerVec
     Integer total = 0;
     auto graph = build_graph(n, i, j, type, values, overlap, k, total);
     const StructuralPlan plan(graph, total);
-    Rcpp::List result = to_r(plan.scan(start, limit, include_upper), total, n);
-    result["search_plan"] = plan.metadata();
+    const auto path = plan.scan(start, limit, include_upper);
+    Rcpp::List result = to_r(path, total, n);
+    result["search_plan"] = plan.metadata(path);
     return result;
 }
 
@@ -438,8 +416,9 @@ Rcpp::List enumerate_parallel_cpp(int n, Rcpp::IntegerVector i, Rcpp::IntegerVec
     Integer total = 0;
     auto graph = build_graph(n, i, j, type, values, overlap, k, total);
     const StructuralPlan plan(graph, total);
-    Rcpp::List result = to_r(scan_parallel(plan, starts, limit, limit.has_value(), workers, 0), total, n);
-    result["search_plan"] = plan.metadata();
+    const auto path = scan_parallel(plan, starts, limit, limit.has_value(), workers, 0);
+    Rcpp::List result = to_r(path, total, n);
+    result["search_plan"] = plan.metadata(path);
     return result;
 }
 
@@ -457,13 +436,12 @@ Rcpp::List enumerate_capped_parallel_cpp(int n, Rcpp::IntegerVector i, Rcpp::Int
     auto graph = build_graph(n, i, j, type, values, overlap, k, total);
     auto bound = edge_cluster_bound(graph, total, cap);
     const StructuralPlan plan(graph, total);
-    auto meta = plan.metadata();
-    bool impossible = cap && Rcpp::as<int>(meta["n_components"]) > cap;
+    const bool impossible = cap && plan.component_count() > static_cast<std::size_t>(cap);
     if (impossible) {
         // Cells from different connected components never share a group.
         bound = Rational(0);
     } else if (cap) {
-        const Rational singleton_tail(Rcpp::as<std::string>(meta["singleton_tail_start"]));
+        const Rational& singleton_tail = plan.singleton_tail();
         if (!bound || singleton_tail < *bound) bound = singleton_tail;
     }
     const bool cut = bound && (!requested || *bound <= *requested);
@@ -477,6 +455,7 @@ Rcpp::List enumerate_capped_parallel_cpp(int n, Rcpp::IntegerVector i, Rcpp::Int
     IntervalData path;
     if (!impossible) path = scan_parallel(plan, starts, limit, include_upper, used, cap);
     Rcpp::List result = to_r(path, total, n);
+    auto meta = plan.metadata(path);
     meta["cluster_bound"] = bound ? bound->str() : std::string("Inf");
     Rcpp::CharacterVector scanned(1, NA_STRING);
     if (!impossible) scanned[0] = limit ? limit->str() : std::string("Inf");

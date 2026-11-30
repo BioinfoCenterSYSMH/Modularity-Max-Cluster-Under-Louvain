@@ -1,16 +1,22 @@
 Package: SUNLouvainPath
 Type: Package
 Title: MML Exact Louvain and Leiden Resolution Paths on Seurat Graphs
-Version: 0.3.1.9005
+Version: 0.3.1.9010
 Authors@R: c(
     person("Junbo", "Wang", role = c("aut", "cre"),
-           email = "99457639+SYSUWangJunbo@users.noreply.github.com",
-           comment = "王俊博"),
-    person("Jianyou", "Liao", role = "aut", comment = "廖建友"),
+           email = "99457639+SYSUWangJunbo@users.noreply.github.com"),
+    person("Guobin", "Li", role = "aut", email = "434471183@qq.com"),
+    person("Jianyou", "Liao", role = "aut"),
     person("GPT-6.2 Astra", role = "ctb", comment = "Development assistance"))
 Description: Enumerates the distinct partitions produced as the resolution
-    varies on a fixed graph. The Simple engine uses a deterministic visit
+    varies on a fixed graph. The default weight model preserves compatible
+    Jaccard fractions and projects other edge weights onto a bounded Jaccard
+    alphabet, reporting the largest absolute change.
+    The Simple engine uses a deterministic visit
     order and can prune the resolution range using a cluster count bound.
+    It continues from shared move states at resolution boundaries, reuses
+    sums of edge weights to candidate communities, and carries eligible
+    stay decisions across graph contraction.
     The Seurat engine tracks exact-arithmetic versions of the two Louvain
     algorithms in 'Seurat' 5.5, including comparisons between random starts
     at a fixed seed. It also traces the exact resolution decisions of
@@ -20,11 +26,20 @@ Description: Enumerates the distinct partitions produced as the resolution
     and store the retained partitions, resolution intervals and classical
     Newman-Girvan modularity scores in a Seurat object's tools slot.
 License: GPL-3
-URL: https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain
+URL:
+        https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain
 BugReports: https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/issues
 Encoding: UTF-8
 Depends: R (>= 4.2.0)
-Imports: Matrix, parallelly, Rcpp, SeuratObject (>= 4.1.0), withr (>= 2.5.1)
+Imports: Matrix, parallelly, Rcpp, SeuratObject (>= 4.1.0), withr (>=
+        2.5.1)
 LinkingTo: BH, Rcpp
 Suggests: Seurat
 SystemRequirements: C++17
+NeedsCompilation: yes
+Packaged: 2026-11-30 14:36:31 UTC; CodexSandboxOffline
+Author: Junbo Wang [aut, cre],
+  Guobin Li [aut],
+  Jianyou Liao [aut],
+  GPT-6.2 Astra [ctb] (Development assistance)
+Maintainer: Junbo Wang <99457639+SYSUWangJunbo@users.noreply.github.com>

@@ -1,0 +1,3 @@
+ten_cells cells = 10 k = 3 maximum error = 0 partitions = 12 intervals = 12 
+hesc cells = 498 k = 20 maximum error = 0 partitions = 975 intervals = 992 
+decimal example: 0.36 -> 1/3; max error = 0.02666667 

@@ -124,10 +124,10 @@ struct StructuralUnit {
                       const std::optional<Rational>& upper, bool include_upper) const {
         if (matching) return scan_matching(lower, upper, include_upper);
         if (upper && (*upper < tail || (*upper == tail && !include_upper))) {
-            return scan_interval(graph, total, lower, upper, include_upper);
+            return scan_branch_interval(graph, total, lower, upper, include_upper);
         }
         IntervalData result;
-        if (lower < tail) result = scan_interval(graph, total, lower, tail, false);
+        if (lower < tail) result = scan_branch_interval(graph, total, lower, tail, false);
         Labels singleton(vertices.size());
         std::iota(singleton.begin(), singleton.end(), 0);
         const int id = next_structural_id(result.partitions.size());
@@ -163,6 +163,10 @@ class StructuralPlan {
 
         IntervalData result;
         PartitionIndex combinations;
+        for (const auto& path : paths) {
+            result.inheritance_candidates += path.inheritance_candidates;
+            result.inherited_stays += path.inherited_stays;
+        }
         auto global_id = [&](const Labels& ids) {
             auto found = combinations.lower_bound(ids);
             if (found != combinations.end() && found->first == ids) return found->second;
@@ -288,14 +292,20 @@ public:
         return compose(paths, upper, include_upper);
     }
 
-    Rcpp::List metadata() const {
+    std::size_t component_count() const { return component_sizes.size(); }
+    const Rational& singleton_tail() const { return tail; }
+
+    Rcpp::List metadata(const IntervalData& path) const {
         const char* mode = !edges ? "edgeless" : (units.size() == 1 && units.front().matching) ?
                            "matching" : component_sizes.size() > 1 ? "components" : "connected";
         return Rcpp::List::create(Rcpp::_["mode"] = mode,
                                   Rcpp::_["n_components"] = static_cast<int>(component_sizes.size()),
                                   Rcpp::_["component_sizes"] = component_sizes,
                                   Rcpp::_["n_edges"] = static_cast<double>(edges),
-                                  Rcpp::_["singleton_tail_start"] = tail.str());
+                                  Rcpp::_["singleton_tail_start"] = tail.str(),
+                                  Rcpp::_["contraction_inheritance"] = true,
+                                  Rcpp::_["inheritance_candidates"] = static_cast<double>(path.inheritance_candidates),
+                                  Rcpp::_["inherited_stays"] = static_cast<double>(path.inherited_stays));
     }
 };
 

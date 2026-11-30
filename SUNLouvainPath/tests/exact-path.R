@@ -18,6 +18,28 @@ from_sets <- function(sets) {
     shared / (2 * ncol(sets) - shared)
 }
 tool <- function(x) SeuratObject::Tool(x, slot = "SUNLouvainPath")
+
+# The two triangles have total weighted degrees 2^64-2 and 2^64. The
+# exact formula crosses from fixed-width to arbitrary-precision scoring.
+# For a long edge a and the short edge b, the two-group volumes are 3a+b
+# and a+b, and the total internal edge weight is a.
+expected_triangle <- list(
+    c("0", "-21267647932558663401970506666922211329/170141183460469231694793815568465002498",
+      "-63802943797675952445426401117314480129/170141183460469231694793815568465002498"),
+    c("0", "-20282409603651679431146506027009/162259276829213363391578010288128",
+      "-60847228810955002264642499117059/162259276829213363391578010288128")
+)
+for (index in seq_along(expected_triangle)) {
+    long_edge <- 2^62 - 1024
+    short_edge <- 2046 + index
+    triangle <- matrix(c(0, long_edge, short_edge, long_edge, 0, long_edge,
+                         short_edge, long_edge, 0), 3L)
+    rows <- tool(EnumerateLouvain(make_object(triangle), weights = "stored",
+                                 workers = 1L, split_points = numeric()))$scores
+    stopifnot(setequal(rows$n_clusters, 1:3),
+              all(rows$modularity_exact == expected_triangle[[index]][rows$n_clusters]))
+}
+
 lookup <- function(x, num, den) {
     if (x == "Inf") return(-1)
     p <- as.numeric(strsplit(x, "/", fixed = TRUE)[[1L]])
@@ -154,7 +176,8 @@ stopifnot(identical(empty$partitions$P1, 1:3), is.na(empty$scores$modularity),
           empty$recommendation$status == "undefined_modularity",
           one$intervals$upper == "Inf", one$scores$n_clusters == 1L)
 bad <- function(expr) inherits(try(expr, silent = TRUE), "try-error")
-stopifnot(bad(EnumerateLouvain(o, k = 1)), bad(EnumerateLouvain(o, graph = "missing")))
+stopifnot(bad(EnumerateLouvain(o, k = 1, weights = "jaccard")),
+          bad(EnumerateLouvain(o, graph = "missing")))
 asym <- w
 asym[1, 2] <- 0.1
 stopifnot(bad(EnumerateLouvain(make_object(asym))))
@@ -175,7 +198,7 @@ stopifnot(identical(tool(EnumerateLouvain(subset_obj, "other_snn", k = 2)), sub)
 # A stored double such as 0.1 is not exactly 1/10. The open group's first
 # nontrivial score must keep that exact distinction.
 binary <- matrix(c(0,1,0.1, 1,0,0.1, 0.1,0.1,0), 3)
-stored <- tool(EnumerateLouvain(make_object(binary)))
+stored <- tool(EnumerateLouvain(make_object(binary), weights = "stored"))
 stopifnot(stored$settings$weight_model == "stored",
           any(nchar(stored$scores$modularity_exact) > 30))
 
@@ -268,18 +291,20 @@ stopifnot(any(grepl("108/95", messages, fixed = TRUE)),
 # even though the default splits include an interior cut at 0.5.
 messages <- capture.output(short <- tool(EnumerateLouvain(o, k = 2L,
     split_points = c(2, 1, 0.5, 0, 0.5), r_max = 1, workers = 1L)), type = "message")
-stopifnot(length(messages) > 0L, nrow(short$intervals) == 1L,
+stopifnot(any(grepl("r_max = 1", messages, fixed = TRUE)), nrow(short$intervals) == 1L,
           identical(short$settings$split_points, "1/2"), identical(short$settings$r_max, "1"),
           short$intervals$lower == "0", short$intervals$upper == "1",
           short$intervals$lower_closed, short$intervals$upper_closed)
 
-# Infinity remains silent and [0,0] runs exactly one point, including when
+# Infinity adds no range notice; auto still reports its maximum edge error.
+# [0,0] runs exactly one point, including when
 # the full path's first optimal interval has a positive, unattained infimum.
 open_obj <- make_object(from_sets(rbind(c(1,2,5),c(2,5,6),c(1,3,5),
                                          c(1,4,5),c(2,3,5),c(2,5,6))))
 messages <- capture.output(unbounded <- tool(EnumerateLouvain(open_obj,
     k = 3L, r_max = Inf, split_points = numeric(), workers = 1L)), type = "message")
-stopifnot(!length(messages), same_path(unbounded, open))
+stopifnot(identical(messages, "MML auto: k=3, maximum absolute edge error=0."),
+          same_path(unbounded, open))
 limited <- tool(suppressMessages(EnumerateLouvain(open_obj, k = 3L,
     split_points = c("65/66", "99/100"), r_max = 1, workers = 2L)))
 rec <- limited$recommendation
@@ -291,7 +316,7 @@ stopifnot(rec$status == "open_infimum", rec$infimum == "65/66",
                     limited$partitions[[rec$representative_partition]]))
 messages <- capture.output(zero <- tool(EnumerateLouvain(open_obj, k = 3L,
     r_max = 0, workers = 4L)), type = "message")
-stopifnot(length(messages) > 0L, nrow(zero$intervals) == 1L,
+stopifnot(any(grepl("r_max = 0", messages, fixed = TRUE)), nrow(zero$intervals) == 1L,
           identical(zero$settings$workers, 1L),
           zero$intervals$lower == "0", zero$intervals$upper == "0",
           zero$intervals$lower_closed, zero$intervals$upper_closed,

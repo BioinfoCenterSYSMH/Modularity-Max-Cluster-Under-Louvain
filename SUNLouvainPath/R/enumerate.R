@@ -1,6 +1,7 @@
 # Identify an exact Jaccard encoding by comparing the correctly rounded doubles.
 # A pruned graph or a subset may admit several k values; report the one used.
 decode_weights <- function(values, k, mode, n) {
+    if (mode == "auto") return(auto_encoding(values, k))
     if (!is.null(k)) {
         if (!is.numeric(k) || length(k) != 1L || !is.finite(k) ||
             k < 1 || k > .Machine$integer.max || k != floor(k)) {
@@ -63,6 +64,10 @@ interval_worker_count <- function(workers, intervals) {
     as.integer(min(workers, intervals))
 }
 
+# Retained in result metadata for readers of previously saved Simple runs.
+simple_optimizations <- list(branch_continuation = TRUE, reuse_moves = TRUE,
+                             contraction_inheritance = TRUE)
+
 EnumerateLouvain <- function(object, graph = NULL, k = NULL,
                              weights = c("auto", "jaccard", "stored"),
                              split_points = c(0.5, 1, 2), r_max = Inf, workers = NULL,
@@ -78,6 +83,11 @@ EnumerateLouvain <- function(object, graph = NULL, k = NULL,
     common[shared] <- active[shared]
     specific <- active[setdiff(names(active), shared)]
     if (engine == "simple" && length(specific)) {
+        retired <- intersect(names(specific), names(simple_optimizations))
+        if (length(retired)) {
+            stop("These optimizations are built into Simple Louvain. Remove from simple.control: ",
+                 paste(retired, collapse = ", "), ".", call. = FALSE)
+        }
         stop("Unknown Simple control: ", paste(names(specific), collapse = ", "), call. = FALSE)
     }
     control <- if (engine == "seurat") seurat_controls(specific) else NULL
@@ -135,6 +145,22 @@ enumerate_graph <- function(object, graph, k, weights, split_points, r_max,
     edges <- Matrix::summary(Matrix::drop0(Matrix::triu(g, k = 1L)))
     values <- unique(edges$x)
     encoding <- decode_weights(values, k, weights, length(vertices))
+    if (weights == "auto") {
+        source_types <- match(edges$x, values)
+        counts <- tabulate(source_types, nbins = length(values))
+        diagonal <- Matrix::diag(g)
+        auto_settings <- encoding$settings
+        auto_settings$edge_count <- nrow(edges)
+        auto_settings$changed_edges <- sum(counts[values != encoding$projected])
+        auto_settings$diagonal_changed <- sum(diagonal > 0 & diagonal != 1)
+        edges$x <- encoding$projected[source_types]
+        g <- auto_sparse_graph(g, edges, diagonal)
+        # Several source weights can map to one overlap. The graph edges and
+        # both C++ tables must share the resulting dictionary and type indices.
+        keep <- !duplicated(encoding$overlap)
+        values <- encoding$projected[keep]
+        encoding <- list(k = encoding$k, overlap = encoding$overlap[keep])
+    }
     # Any cap at least as large as the graph retains the complete path.
     cap <- if (max_clusters < length(vertices)) as.integer(max_clusters) else 0L
     if (is.null(control)) {
@@ -173,6 +199,10 @@ enumerate_graph <- function(object, graph, k, weights, split_points, r_max,
                         search_plan = path$search_plan,
                         package_version = as.character(utils::packageVersion("SUNLouvainPath")))
     )
+    if (weights == "auto") {
+        result$auto_graph <- g
+        result$settings$auto_weights <- auto_settings
+    }
     if (!is.null(control)) {
         result$settings$seurat.control <- control
         result$settings$effective_r_max <- ranges$r_max
@@ -186,8 +216,16 @@ enumerate_graph <- function(object, graph, k, weights, split_points, r_max,
         result$raw <- path$raw
         result$queries <- path$queries
         result$query_idents <- path$query_idents
+    } else {
+        result$settings$simple.control <- simple_optimizations
     }
     object@tools[["SUNLouvainPath"]] <- result
+    if (weights == "auto" && (is.null(control) || control$verbose)) {
+        message(sprintf("MML auto: k=%d, maximum absolute edge error=%.8g%s.",
+                        auto_settings$k_used, auto_settings$max_scaled_error,
+                        if (auto_settings$scale == 1) "" else
+                            sprintf(" after scaling by 1/%.8g", auto_settings$scale)))
+    }
     if (!identical(ranges$r_max, requested_r_max)) {
         message("Seurat modularity.fxn = 2 uses [0, 1]; requested r_max = ", requested_r_max, ".")
     } else if (ranges$r_max != "Inf") {

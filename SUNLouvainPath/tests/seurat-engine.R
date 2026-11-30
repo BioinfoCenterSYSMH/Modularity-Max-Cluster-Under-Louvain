@@ -10,15 +10,15 @@ object_from_matrix <- function(weights) {
 }
 extract <- function(x) SeuratObject::Tool(x, slot = "SUNLouvainPath")
 run <- function(x, control, ...) {
-    extract(suppressMessages(EnumerateLouvain(x, louvain_engine = "seurat",
+    extract(suppressMessages(EnumerateLouvain(x, louvain_engine = "seurat", weights = "stored",
         simple.control = stop("inactive Simple controls were forced"), seurat.control = control, ...)))
 }
 bad <- function(x) inherits(try(x, silent = TRUE), "try-error")
 w <- matrix(0, 4, 4)
 w[cbind(c(1,2,2,3),c(2,3,4,4))] <- c(5,8,7,7)
 obj <- object_from_matrix(w + t(w))
-base <- extract(EnumerateLouvain(obj, workers = 1L))
-unused <- extract(EnumerateLouvain(obj, simple.control = list(workers = 1L),
+base <- extract(EnumerateLouvain(obj, workers = 1L, weights = "stored"))
+unused <- extract(EnumerateLouvain(obj, simple.control = list(workers = 1L, weights = "stored"),
                                   seurat.control = stop("inactive Seurat control was forced")))
 stopifnot(identical(base, unused), base$settings$louvain_engine == "simple")
 control <- list(algorithm = "louvain", n.start = 1, n.iter = 1, random.seed = 0,

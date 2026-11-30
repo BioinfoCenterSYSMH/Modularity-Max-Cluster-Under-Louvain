@@ -55,6 +55,26 @@ j <- c(3,4,6,8,9,4,6,8,9,6,8,9,8,9,7)
 overlap <- c(2,3,1,1,2,2,1,1,2,1,1,2,1,2,3)
 interleaved <- object_from_edges(9L, i, j, overlap / (6 - overlap))
 path <- result(interleaved, k = 3L, workers = 1L, split_points = numeric())
+fixed <- list(branch_continuation = TRUE, reuse_moves = TRUE, contraction_inheritance = TRUE)
+for (key in names(fixed)) {
+    for (value in c(TRUE, FALSE)) {
+        old <- setNames(list(value), key)
+        message <- tryCatch({
+            EnumerateLouvain(interleaved, k = 3L, simple.control = old)
+            ""
+        }, error = conditionMessage)
+        stopifnot(grepl("built into Simple Louvain", message, fixed = TRUE),
+                  grepl(key, message, fixed = TRUE))
+    }
+}
+args <- list(k = 3L, workers = 2L, r_max = "128/95", split_points = "1/8", max_clusters = 5L)
+via_list <- suppressMessages(EnumerateLouvain(interleaved, workers = 1L, r_max = 0,
+                                             simple.control = args))
+via_top <- suppressMessages(do.call(EnumerateLouvain, c(list(object = interleaved), args)))
+via_list <- SeuratObject::Tool(via_list, slot = "SUNLouvainPath")
+via_top <- SeuratObject::Tool(via_top, slot = "SUNLouvainPath")
+stopifnot(identical(via_list, via_top), identical(via_list$settings$simple.control, fixed),
+          via_list$settings$workers == 2L, via_list$settings$r_max == "128/95")
 stopifnot(identical(path, result(interleaved, k = 3L, workers = 4L,
                                 split_points = c("128/95", "32/13", "64/5"))),
           identical(path$intervals$partition[2:4], c("P2", "P3", "P2")),

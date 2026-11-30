@@ -62,6 +62,8 @@ std::optional<Rational> edge_cluster_bound(const Network& graph, const Integer& 
 IntervalData eligible_partitions(IntervalData block, int max_clusters) {
     if (max_clusters == 0) return block;
     IntervalData kept;
+    kept.inheritance_candidates = block.inheritance_candidates;
+    kept.inherited_stays = block.inherited_stays;
     std::vector<int> ids(block.partitions.size(), 0);
     for (std::size_t i = 0; i < block.partitions.size(); ++i) {
         poll_path_interrupt();

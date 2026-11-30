@@ -5,6 +5,7 @@
 #include <boost/multiprecision/cpp_int.hpp>
 #include <algorithm>
 #include <cmath>
+#include <cstdint>
 #include <limits>
 #include <map>
 #include <optional>
@@ -143,6 +144,8 @@ struct IntervalData {
     std::vector<Labels> partitions;
     std::vector<Integer> numerators;
     std::vector<Segment> segments;
+    std::uint64_t inheritance_candidates = 0;
+    std::uint64_t inherited_stays = 0;
 };
 
 inline IntervalData merge_intervals(std::vector<IntervalData> blocks) {
@@ -150,6 +153,8 @@ inline IntervalData merge_intervals(std::vector<IntervalData> blocks) {
     IntervalData result;
     PartitionIndex index;
     for (auto& block : blocks) {
+        result.inheritance_candidates += block.inheritance_candidates;
+        result.inherited_stays += block.inherited_stays;
         std::vector<int> ids;
         ids.reserve(block.partitions.size());
         // Each block and its partitions arrive in ascending first-appearance order,
