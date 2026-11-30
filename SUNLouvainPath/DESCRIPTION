@@ -4,9 +4,9 @@ Title: Enumerate Deterministic Louvain Partitions on Seurat Graphs
 Version: 0.3.0
 Authors@R: c(
     person("Junbo", "Wang", role = c("aut", "cre"),
-           email = "99457639+SYSUWangJunbo@users.noreply.github.com",
-           comment = "王俊博"),
-    person("Jianyou", "Liao", role = "aut", comment = "廖建友"),
+           email = "99457639+SYSUWangJunbo@users.noreply.github.com"),
+    person("Guobin", "Li", role = "aut", email = "434471183@qq.com"),
+    person("Jianyou", "Liao", role = "aut"),
     person("GPT-6.2 Astra", role = "ctb", comment = "Development assistance"))
 Description: Follows exact comparisons in a deterministic multilevel Louvain
     algorithm across the requested nonnegative resolution range. Searches

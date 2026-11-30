@@ -1,12 +1,12 @@
 # Exact Louvain resolution path in Lean 4
 
-本项目由王俊博、廖建友共同开发，开发过程中使用了 GPT-6.2 Astra 辅助。两位作者对本项目报告的结果共同负责。
+本项目由王俊博、李国斌、廖建友共同开发，开发过程中使用了 GPT-6.2 Astra 辅助。三位作者对本项目报告的结果共同负责。
 
-Junbo Wang and Jianyou Liao developed this project with assistance from GPT-6.2 Astra. Both authors take joint responsibility for the results reported in this project.
+Junbo Wang, Guobin Li, and Jianyou Liao developed this project with assistance from GPT-6.2 Astra. All three authors take joint responsibility for the results reported in this project.
 
-**Manuscript in preparation. Please contact the author before citing this work.**
+**Manuscript in preparation. Please contact the authors before citing this work.**
 
-**论文正在写作中。引用本项工作前，请先联系作者。** [Contact the author through GitHub Issues](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/issues/new)
+**论文正在写作中。引用本项工作前，请先联系作者。** [Contact the authors through GitHub Issues](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/issues/new)
 
 This project gives a Lean 4 proof that an exact enumeration recovers every final partition returned by a specified deterministic multilevel Louvain algorithm as its resolution ranges over all nonnegative real numbers on a fixed Jaccard shared nearest-neighbor (SNN) graph.
 

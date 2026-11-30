@@ -113,10 +113,11 @@ For your own SNN graph, use `EnumerateLouvain()`. Its default range is $[0,\inft
 
 ## Authors
 
-- **Junbo Wang (王俊博)** · [1124315977@qq.com](mailto:1124315977@qq.com)
-- **Jianyou Liao (廖建友)** · [liaojy3@mail.sysu.edu.cn](mailto:liaojy3@mail.sysu.edu.cn)
+- **Junbo Wang** · [1124315977@qq.com](mailto:1124315977@qq.com)
+- **Guobin Li** · [434471183@qq.com](mailto:434471183@qq.com)
+- **Jianyou Liao** · [liaojy3@mail.sysu.edu.cn](mailto:liaojy3@mail.sysu.edu.cn)
 
-Junbo Wang and Jianyou Liao developed MML with assistance from GPT-6.2 Astra. Both authors take joint responsibility for the reported results. **A manuscript is in preparation. Please contact the authors before citing this work.**
+Junbo Wang, Guobin Li, and Jianyou Liao developed MML with assistance from GPT-6.2 Astra. All three authors take joint responsibility for the reported results. **A manuscript is in preparation. Please contact the authors before citing this work.**
 
 [Louvain algorithm · Blondel et al., 2008](https://doi.org/10.1088/1742-5468/2008/10/P10008) · [Classical modularity · Newman & Girvan, 2004](https://doi.org/10.1103/PhysRevE.69.026113) · [Resolution parameter · Reichardt & Bornholdt, 2006](https://doi.org/10.1103/PhysRevE.74.016110)
 

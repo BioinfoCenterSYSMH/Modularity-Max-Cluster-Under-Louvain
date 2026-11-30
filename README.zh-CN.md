@@ -114,9 +114,10 @@ mml$scores[mml$scores$is_max, c("partition", "n_clusters", "modularity")]
 ## 作者
 
 - **王俊博（Junbo Wang）** · [1124315977@qq.com](mailto:1124315977@qq.com)
+- **李国斌（Guobin Li）** · [434471183@qq.com](mailto:434471183@qq.com)
 - **廖建友（Jianyou Liao）** · [liaojy3@mail.sysu.edu.cn](mailto:liaojy3@mail.sysu.edu.cn)
 
-王俊博、廖建友共同开发 MML，开发过程中使用了 GPT-6.2 Astra 辅助。两位作者对本项目报告的结果共同负责。**论文正在写作中，引用前请联系作者。**
+王俊博、李国斌、廖建友共同开发 MML，开发过程中使用了 GPT-6.2 Astra 辅助。三位作者对本项目报告的结果共同负责。**论文正在写作中，引用前请联系作者。**
 
 [Louvain 算法 · Blondel 等，2008](https://doi.org/10.1088/1742-5468/2008/10/P10008) · [经典模块度 · Newman 与 Girvan，2004](https://doi.org/10.1103/PhysRevE.69.026113) · [分辨率参数 · Reichardt 与 Bornholdt，2006](https://doi.org/10.1103/PhysRevE.74.016110)
 
