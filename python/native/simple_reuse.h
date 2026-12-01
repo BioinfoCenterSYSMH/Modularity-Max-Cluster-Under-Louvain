@@ -106,6 +106,11 @@ public:
 
     template<class Graph>
     void moved(const Graph& graph, int u, int from, int to) {
+        moved(graph, u, from, to, [](int, const Weight&) {});
+    }
+
+    template<class Graph, class UpdateNeighbour>
+    void moved(const Graph& graph, int u, int from, int to, UpdateNeighbour update) {
         if (from == to) return;
         if (edit_clock == std::numeric_limits<std::uint64_t>::max()) {
             for (Row& row : rows) {
@@ -117,6 +122,7 @@ public:
         }
         epochs[from] = epochs[to] = ++edit_clock;
         for (const auto& [v, weight] : graph.adjacency[u]) {
+            update(v, weight);
             Row& row = rows[v];
             if (!row.ready) continue;
             row.decision_source = -1;

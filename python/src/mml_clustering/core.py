@@ -1,4 +1,4 @@
-"""MML Beta 10 on SciPy matrices and AnnData objects."""
+"""MML Beta 13 on SciPy matrices and AnnData objects."""
 import json
 import logging
 import math
@@ -16,7 +16,7 @@ from .result import result_tables
 
 
 def enumerate_louvain(data, *, graph=None, cell_names=None, k=None, weights="auto",
-                      split_points=(0.5,1,2), r_max=math.inf, workers=None, max_clusters=101,
+                      split_points="auto", r_max=math.inf, workers=None, max_clusters=101,
                       louvain_engine="simple", simple_control=None, seurat_control=None):
     """Enumerate reachable partitions of a fixed SNN over the requested resolution range.
 
@@ -25,6 +25,10 @@ def enumerate_louvain(data, *, graph=None, cell_names=None, k=None, weights="aut
     For all cluster counts set max_clusters=math.inf. Exact limits and queries
     may be strings such as "1/3". The result contains pandas tables, including
     the exact interval boundaries and classical modularity of every retained partition.
+    Simple automatically estimates initial split points from the graph. Set
+    split_points=None to start with a single interval or pass exact manual cuts.
+    Workers can share branches created within any initial interval. Seurat
+    retains its default split points 0.5, 1 and 2.
     Seurat algorithm 1, 2 or 4 is selected with louvain_engine="seurat" and
     seurat_control={"algorithm": ...}. Call result.store(adata) to persist in .uns.
     """
@@ -85,14 +89,15 @@ def enumerate_louvain(data, *, graph=None, cell_names=None, k=None, weights="aut
         plan = out["search_plan"]
         if isinstance(plan.get("scan_r_max"),list):
             plan["scan_r_max"] = plan["scan_r_max"][0]
-        for counter in ("inherited_stays","inheritance_candidates","exact_point_runs","right_limit_runs","n_edges"):
+        for counter in ("inherited_stays","inheritance_candidates","root_threshold_stays","root_multicell_stays",
+                        "exact_point_runs","right_limit_runs","n_edges"):
             if counter in plan:
                 plan[counter] = int(plan[counter])
         settings = dict(graph=graph, louvain_engine=louvain_engine,weight_model="jaccard" if out["k"] else "stored",
                         k_used=out["k"] or None,k_supplied=None if k is None else int(k),
                         vertex_order=names.tolist(), split_points=out["splits"],r_max=out["requested"],
                         effective_r_max=out["limit"],max_clusters="Inf" if max_clusters==math.inf else int(max_clusters),
-                        workers=plan["effective_workers"],search_plan=plan,package_version="0.3.1.9010",
+                        workers=plan["effective_workers"],search_plan=plan,package_version="0.3.1.9013",
                         algorithm=request.get("algorithm","SUNLouvainPath-0.1"),diagonal="ignored")
         if louvain_engine=="seurat":
             settings["seurat_control"] = {**{a:request[a] for a in ("algorithm","queries","group")},

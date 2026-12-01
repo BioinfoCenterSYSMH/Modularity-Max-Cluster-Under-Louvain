@@ -8,11 +8,26 @@ struct BranchBound {
     Integer num, den;
     double approximate;
     std::string text;
+    std::uint64_t floor_resolution;
+    unsigned positive_bin = 0;
+    std::uint64_t twice_upper = 0, max_penalty_degree = 0;
 
     BranchBound(Rational value, const Integer& total)
         : rho(std::move(value)), num(numerator(rho)), den(denominator(rho)),
           approximate(std::numeric_limits<double>::quiet_NaN()),
-          text(Rational(rho * total).str()) {
+          text() {
+        const Rational resolution = rho * total;
+        text = resolution.str();
+        const Integer q = numerator(resolution) / denominator(resolution);
+        constexpr auto limit = std::numeric_limits<std::uint64_t>::max() - 1;
+        floor_resolution = q >= limit ? limit : q.convert_to<std::uint64_t>();
+        if (floor_resolution) positive_bin = 1 + boost::multiprecision::msb(Integer(floor_resolution));
+        const Integer ceil_resolution = q + (numerator(resolution) % denominator(resolution) != 0);
+        if (ceil_resolution <= limit / 2) {
+            twice_upper = 2 * ceil_resolution.convert_to<std::uint64_t>();
+            max_penalty_degree = twice_upper ? std::numeric_limits<std::uint64_t>::max() / twice_upper :
+                                               std::numeric_limits<std::uint64_t>::max();
+        }
         if (num == 0) approximate = 0;
         // The numerator and denominator each convert to a finite normal
         // double; a quotient with a subnormal value disables the filter.
@@ -129,19 +144,22 @@ struct BranchState {
     std::shared_ptr<const BranchLevel<W>> level;
     Labels labels, group;
     std::vector<W> volume;
+    // Only the packed original level uses the multi-cell certificate. Each
+    // entry is the current edge sum into this unit's own group, excluding self.
+    std::vector<W> inside;
     int unit = 0;
     bool changed = false;
     SimpleMoveCacheT<W> cache;
     bool first_inherited_sweep;
 
-    BranchState(std::shared_ptr<const BranchLevel<W>> g, Labels mapping)
+    BranchState(std::shared_ptr<const BranchLevel<W>> g, Labels mapping, bool track_inside = false)
         : level(std::move(g)), labels(std::move(mapping)), group(level->degree.size()), volume(level->degree),
-          cache(group.size()), first_inherited_sweep(!level->inherited_singleton.empty()) {
+          inside(track_inside ? group.size() : 0), cache(group.size()), first_inherited_sweep(!level->inherited_singleton.empty()) {
         std::iota(group.begin(), group.end(), 0);
     }
     // Sibling branches populate their own scratch cache lazily.
     BranchState(const BranchState& s)
-        : level(s.level), labels(s.labels), group(s.group), volume(s.volume),
+        : level(s.level), labels(s.labels), group(s.group), volume(s.volume), inside(s.inside),
           unit(s.unit), changed(s.changed), cache(group.size()), first_inherited_sweep(s.first_inherited_sweep) {}
     BranchState(BranchState&&) = default;
     BranchState& operator=(BranchState&&) = default;
@@ -154,7 +172,19 @@ struct BranchState {
             volume[winner] += d;
             group[unit] = winner;
             changed = true;
-            cache.moved(*level, unit, source, winner);
+            if (inside.empty()) {
+                cache.moved(*level, unit, source, winner);
+            } else {
+                W new_inside = 0;
+                cache.moved(*level, unit, source, winner, [&](int v, const W& w) {
+                    if (group[v] == source) inside[v] -= w;
+                    if (group[v] == winner) {
+                        inside[v] += w;
+                        new_inside += w;
+                    }
+                });
+                inside[unit] = new_inside;
+            }
         }
         ++unit;
     }
@@ -358,35 +388,111 @@ std::vector<BranchPiece> branch_envelope(BranchState<W>& s, const BranchScratch<
 }
 
 #include "simple_packed_score.h"
+#include "rational_stay.h"
+
+inline std::vector<std::uint64_t> root_stay_thresholds(const Network& graph, const Integer& total) {
+    constexpr auto disabled = std::numeric_limits<std::uint64_t>::max();
+    std::vector<std::uint64_t> thresholds(graph.volume.size(), disabled);
+    for (std::size_t u = 0; u < graph.volume.size(); ++u) {
+        const Integer& degree = graph.volume[u];
+        if (degree == 0 || graph.adjacency[u].empty()) {
+            thresholds[u] = 0;
+            continue;
+        }
+        Integer max_weight = 0, max_degree = 1;
+        for (const auto& [v, weight] : graph.adjacency[u]) {
+            if (weight * max_degree > max_weight * graph.volume[v]) {
+                max_weight = weight;
+                max_degree = graph.volume[v];
+            }
+        }
+        const Integer den = degree * max_degree;
+        const Integer ceil_t = (total * max_weight + den - 1) / den;
+        if (ceil_t < disabled) thresholds[u] = ceil_t.convert_to<std::uint64_t>();
+    }
+    return thresholds;
+}
 
 template<class W>
-IntervalData scan_branch_typed(const Network& original, const Integer& total, const BranchRange& domain) {
-    using State = BranchState<W>;
-    struct Task { State state; BranchRange range; };
-    auto root = std::make_shared<BranchLevel<W>>(original);
-    Labels labels(original.volume.size());
-    std::iota(labels.begin(), labels.end(), 0);
-    BranchScratch<W> scratch(labels.size());
+struct BranchInput {
+    const Network& original;
+    const Integer& total;
+    std::shared_ptr<const BranchLevel<W>> root;
+    std::vector<std::uint64_t> thresholds;
+    PositiveBudget positive;
+    std::size_t max_pending;
+
+    BranchInput(const Network& graph, const Integer& total_degree)
+        : original(graph), total(total_degree), root(std::make_shared<BranchLevel<W>>(graph)),
+          thresholds(root_stay_thresholds(graph, total_degree)) {
+        if constexpr (std::is_same_v<W, std::uint64_t>)
+            positive = PositiveBudget(*root, total.convert_to<std::uint64_t>(), thresholds);
+        // Beyond the local snapshot budget, replay this subinterval exactly.
+        const std::size_t n = graph.volume.size();
+        constexpr std::size_t budget = 64u * 1024u * 1024u;
+        const std::size_t per_unit = sizeof(W) + (positive.enabled() ? sizeof(W) : 0) + 2 * sizeof(int) + 112u;
+        const std::size_t bytes = n > (budget - 512) / per_unit ? budget : 512 + n * per_unit;
+        max_pending = std::min<std::size_t>(4096, std::max<std::size_t>(2, budget / bytes));
+    }
+    BranchState<W> start() const {
+        Labels labels(original.volume.size());
+        std::iota(labels.begin(), labels.end(), 0);
+        return BranchState<W>(root, std::move(labels), positive.enabled());
+    }
+};
+
+template<class W>
+struct BranchTask { BranchState<W> state; BranchRange range; };
+
+template<class W>
+struct BranchOutput {
+    BranchScratch<W> scratch;
     IntervalData result;
     PartitionIndex ids;
+    std::vector<W> score_volume;
+    explicit BranchOutput(std::size_t n) : scratch(n) {}
+};
+
+template<bool share, class W, class Donate>
+void scan_branch_work(const BranchInput<W>& input, BranchTask<W> initial,
+                      BranchOutput<W>& out, const std::vector<std::size_t>& upper_start, Donate donate) {
+    using State = BranchState<W>;
+    const auto& original = input.original;
+    const auto& total = input.total;
+    const auto& root = input.root;
+    const auto& thresholds = input.thresholds;
+    const auto& positive = input.positive;
+    auto& result = out.result;
+    auto& scratch = out.scratch;
     auto record = [&](const Labels& membership, const std::string& low, const std::string& high, bool lc, bool rc) {
-        const int id = ids.try_emplace(membership, static_cast<int>(ids.size()) + 1).first->second;
-        append(result.segments, id, low, high, lc, rc);
+        auto id = out.ids.try_emplace(membership, static_cast<int>(out.ids.size()) + 1);
+        if constexpr (share) {
+            if (id.second) {
+                out.score_volume.resize(original.volume.size());
+                result.numerators.push_back(score_branch_partition(membership, *root, total, upper_start, out.score_volume));
+            }
+        }
+        append(result.segments, id.first->second, low, high, lc, rc);
     };
-    std::vector<Task> pending;
-    pending.push_back({State(root, std::move(labels)), domain});
-    // Compact branch snapshots are bounded per worker. Beyond the budget,
-    // re-enumerate only the current subinterval with the reference scanner.
-    const std::size_t n = original.volume.size();
-    const std::size_t max_pending = std::min<std::size_t>(4096, std::max<std::size_t>(2,
-        (64u * 1024u * 1024u) / (512u + n * (sizeof(W) + 2 * sizeof(int) + 112u))));
+    std::deque<BranchTask<W>> pending;
+    pending.push_back(std::move(initial));
+    auto offer_pending = [&] {
+        if constexpr (share) {
+            // Older siblings usually leave more unexplored work. Move an
+            // existing snapshot; the donor continues depth-first at the back.
+            while (!pending.empty() && donate(pending.front())) pending.pop_front();
+        }
+    };
     while (!pending.empty()) {
-        Task task = std::move(pending.back());
+        auto task = std::move(pending.back());
         pending.pop_back();
         auto& s = task.state;
         auto& range = task.range;
         for (;;) {
-            if ((s.unit & 255) == 0) poll_path_interrupt();
+            if ((s.unit & 255) == 0) {
+                poll_path_interrupt();
+                offer_pending();
+            }
             if (s.unit == static_cast<int>(s.group.size())) {
                 if (s.finish_sweep()) {
                     record(s.labels, range.lo->text, range.hi ? range.hi->text : "Inf", range.lc, range.rc);
@@ -413,6 +519,21 @@ IntervalData scan_branch_typed(const Network& original, const Integer& total, co
                 s.apply(saved_winner);
                 continue;
             }
+            if (s.level.get() == root.get() &&
+                range.lo->floor_resolution >= thresholds[s.unit] &&
+                s.volume[source] == s.level->degree[s.unit]) {
+                ++result.root_threshold_stays;
+                ++s.unit;
+                continue;
+            }
+            if constexpr (std::is_same_v<W, std::uint64_t>) {
+                if (!s.inside.empty() && positive.stays(s.unit, s.level->degree[s.unit],
+                        s.inside[s.unit], s.volume[source] - s.level->degree[s.unit], range)) {
+                    ++result.root_multicell_stays;
+                    ++s.unit;
+                    continue;
+                }
+            }
             scratch.collect(s);
             const W& degree = s.level->degree[s.unit];
             s.volume[source] -= degree;
@@ -429,7 +550,7 @@ IntervalData scan_branch_typed(const Network& original, const Integer& total, co
             auto pieces = branch_envelope(s, scratch, range, total, first, last);
             s.volume[source] += degree;
             scratch.clear();
-            if (pending.size() + pieces.size() > max_pending) {
+            if (pending.size() + pieces.size() > input.max_pending) {
                 std::optional<Rational> high;
                 if (range.hi) high.emplace(range.hi->rho * total);
                 auto old = scan_interval_legacy(original, total, Rational(range.lo->rho * total), high, range.rc);
@@ -445,15 +566,15 @@ IntervalData scan_branch_typed(const Network& original, const Integer& total, co
                 sibling.apply(pieces[i].target);
                 pending.push_back({std::move(sibling), std::move(pieces[i].range)});
             }
+            offer_pending();
             range = std::move(pieces.front().range);
             s.cache.new_domain();
             s.apply(pieces.front().target);
         }
     }
-    result.partitions = take_partitions(ids);
-    score_branch_partitions(result, *root, total);
-    return result;
 }
+
+#include "shared_scan.h"
 
 inline IntervalData scan_branch_interval(const Network& graph, const Integer& total, const Rational& start,
                                          const std::optional<Rational>& limit, bool include_upper) {

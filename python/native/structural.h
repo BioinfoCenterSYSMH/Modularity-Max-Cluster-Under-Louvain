@@ -142,7 +142,7 @@ struct StructuralUnit {
 class StructuralPlan {
     const Integer& total;
     const int cell_count;
-    std::size_t edges = 0;
+    std::size_t edges = 0, branch_edges = 0;
     Labels component_sizes;
     std::vector<StructuralUnit> units;
     Rational tail = 0;
@@ -166,6 +166,8 @@ class StructuralPlan {
         for (const auto& path : paths) {
             result.inheritance_candidates += path.inheritance_candidates;
             result.inherited_stays += path.inherited_stays;
+            result.root_threshold_stays += path.root_threshold_stays;
+            result.root_multicell_stays += path.root_multicell_stays;
         }
         auto global_id = [&](const Labels& ids) {
             auto found = combinations.lower_bound(ids);
@@ -245,14 +247,16 @@ public:
             }
             component_sizes.push_back(static_cast<int>(queue.size()));
         }
-        std::size_t degree_sum = 0;
+        std::size_t degree_sum = 0, branch_degree_sum = 0;
         for (int u = 0; u < cell_count; ++u) {
             auto& local = members[owner[u]];
             local_index[u] = static_cast<int>(local.size());
             local.push_back(u);
             degree_sum += input.adjacency[u].size();
+            if (owner[u] != matching_unit) branch_degree_sum += input.adjacency[u].size();
         }
         edges = degree_sum / 2;
+        branch_edges = branch_degree_sum / 2;
         for (std::size_t i = 0; i < members.size(); ++i) {
             units.emplace_back(std::move(members[i]), static_cast<int>(i) == matching_unit);
         }
@@ -293,6 +297,45 @@ public:
     }
 
     std::size_t component_count() const { return component_sizes.size(); }
+    bool can_branch() const { return !units.empty() && (units.size() > 1 || !units.front().matching); }
+    bool small_for_planning() const { return cell_count < 128 || branch_edges < 1024; }
+    bool wide_for_planning() const { return total > 0 && boost::multiprecision::msb(total) >= 256; }
+
+    // Sample uniformly spaced undirected-edge ranks in canonical graph order.
+    // Exact fractions are only constructed at the sampled ranks. At most one
+    // edge visit per undirected adjacency entry, independent of weight precision.
+    std::vector<Rational> sample_thresholds(const std::optional<Rational>& limit,
+                                            std::size_t& sampled) const {
+        constexpr std::size_t budget = 4096;
+        const std::size_t count = std::min(branch_edges, budget);
+        std::vector<Rational> events;
+        events.reserve(count);
+        if (count < 2) return events;
+        // Ranks floor(j*(M-1)/(count-1)); incremental update avoids overflow.
+        const std::size_t step = (branch_edges - 1) / (count - 1);
+        const std::size_t remainder = (branch_edges - 1) % (count - 1);
+        std::size_t rank = 0, next = 0, carry = 0;
+        for (const auto& unit : units) {
+            if (unit.matching) continue;
+            const Rational& stop = limit && *limit < unit.tail ? *limit : unit.tail;
+            for (std::size_t u = 0; u < unit.graph.volume.size(); ++u) {
+                if ((u & 255) == 0) poll_path_interrupt();
+                const auto& row = unit.graph.adjacency[u];
+                for (auto it = row.upper_bound(static_cast<int>(u)); it != row.end(); ++it) {
+                    if (rank++ != next) continue;
+                    ++sampled;
+                    const auto& [v, w] = *it;
+                    Rational t(total * w, unit.graph.volume[u] * unit.graph.volume[v]);
+                    if (t < stop) events.push_back(std::move(t));
+                    if (sampled == count) return events;
+                    next += step;
+                    carry += remainder;
+                    if (carry >= count - 1) { ++next; carry -= count - 1; }
+                }
+            }
+        }
+        return events;
+    }
     const Rational& singleton_tail() const { return tail; }
 
     mmlio::Table metadata(const IntervalData& path) const {
@@ -305,7 +348,9 @@ public:
                                   mmlio::fields["singleton_tail_start"] = tail.str(),
                                   mmlio::fields["contraction_inheritance"] = true,
                                   mmlio::fields["inheritance_candidates"] = static_cast<double>(path.inheritance_candidates),
-                                  mmlio::fields["inherited_stays"] = static_cast<double>(path.inherited_stays));
+                                  mmlio::fields["inherited_stays"] = static_cast<double>(path.inherited_stays),
+                                  mmlio::fields["root_threshold_stays"] = static_cast<double>(path.root_threshold_stays),
+                                  mmlio::fields["root_multicell_stays"] = static_cast<double>(path.root_multicell_stays));
     }
 };
 

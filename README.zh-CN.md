@@ -6,19 +6,17 @@
 
 研究者可以根据自己的问题定义评分函数，对每个满足该指标适用条件的划分计算得分。使用同一批候选，就能比较不同指标给出的结果，或找出某个指标下得分最优的划分。经典 Newman–Girvan 模块度 $Q$ 是可选指标之一，R 包已提供它的得分。
 
-## 新分析推荐使用 MML Beta 10
+## 新分析推荐使用 MML Beta 13
 
-[Windows 安装包（R 4.6.x，x64）](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9010-beta.10/SUNLouvainPath_0.3.1.9010.zip) · [R 源码包](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9010-beta.10/SUNLouvainPath_0.3.1.9010.tar.gz) · [Beta 10 发布说明](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/tag/v0.3.1.9010-beta.10)
+Simple Louvain 引擎根据输入图选择初始分辨率区间。搜索中出现分叉时，空闲线程可以接手其中一条分支，沿用分叉处保存的分群状态继续计算。初始切点由图中至多 4,096 条边估计。MML 仍遍历指定范围内的所有分辨率，包括精确端点。
 
-### Python 安装包
+在两张健康成纤维细胞 SNN 图上，四线程完整枚举 **5,000 个细胞用时 123.66 秒**，得到 18,147 种划分；**10,000 个细胞用时 585.11 秒**，得到 38,805 种划分。两次计时都覆盖在已建图上运行的整次 R 函数调用，保留所有群数。[基准数据与参数](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/v0.3.1.9013-beta.13/validation/BETA13_BENCHMARK.md)
 
-Python 3.10 及以上可直接读取 SciPy 稀疏矩阵或 AnnData 的 SNN，在本机运行 Beta 10 的同一套 C++ 核心，无需安装 R。
+**R** 用户可安装 `SUNLouvainPath` 0.3.1.9013。[Windows x64 安装包，适用 R 4.6.x](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9013-beta.13/SUNLouvainPath_0.3.1.9013.zip) · [R 源码包](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9013-beta.13/SUNLouvainPath_0.3.1.9013.tar.gz)
 
-[Windows x64 wheel](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9010-beta.10/mml_clustering-0.3.1b10-py3-none-win_amd64.whl) · [Linux x86-64 wheel](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9010-beta.10/mml_clustering-0.3.1b10-py3-none-manylinux_2_28_x86_64.whl) · [中文安装与示例](python/README.zh-CN.md)
+**Python** 3.10 及以上用户可用 `mml-clustering` 0.3.1b13 直接分析 SciPy 稀疏矩阵和 AnnData 中的 SNN 图。[Windows x64 wheel](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9013-beta.13/mml_clustering-0.3.1b13-py3-none-win_amd64.whl) · [Linux x86-64 wheel](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9013-beta.13/mml_clustering-0.3.1b13-py3-none-manylinux_2_28_x86_64.whl) · [Python 源码包](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9013-beta.13/mml_clustering-0.3.1b13.tar.gz) · [中文安装说明与示例](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/v0.3.1.9013-beta.13/python/README.zh-CN.md)
 
-Beta 10 用精确比较把归一化后的边权映射到最近的 Jaccard 分数，并在自动选表时精确比较各表的最大误差。Simple 引擎也加快了分辨率区间边界的搜索和经典模块度的评分。在同一张包含 1,000 个健康成纤维细胞的冻结图上，使用 4 个工作进程穷举完整路径，Beta 5 的单次记录为 215.05 秒，Beta 10 三次运行的中位数为 12.58 秒。两个版本均得到 2,796 种划分和 2,882 个区间。
-
-[Beta 版本归档](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/v0.3.1.9010-beta.10/archive/beta-releases/README.md) · [稳定版 v0.3.0](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/tag/v0.3.0) · [数学推导](docs/MATHEMATICAL_PROOF.md) · [Lean 形式化证明](lean/)
+[Beta 13 发布说明](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/tag/v0.3.1.9013-beta.13) · [SHA-256 校验值](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9013-beta.13/SHA256SUMS) · [下载 Lean 证明包](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9013-beta.13/MML_Beta13_Lean.zip) · [Beta 版本归档](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/v0.3.1.9013-beta.13/archive/beta-releases/README.md) · [稳定版 v0.3.0](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/tag/v0.3.0) · [数学推导](docs/MATHEMATICAL_PROOF.md) · [Lean 源码](lean/)
 
 ## MML 覆盖全部可达划分
 
@@ -73,14 +71,14 @@ ROGUE 用 recount3 的基因读数估计衡量群内表达的均一性。SCCAF �
 
 ## MML 以 R 包形式发布
 
-请在 R 中运行适用于本机平台的命令，安装 MML Beta 10（`SUNLouvainPath` 0.3.1.9010）。
+请在 R 中运行适用于本机平台的命令，安装 MML Beta 13（`SUNLouvainPath` 0.3.1.9013）。
 
 **64 位 x86 Windows，R 4.6.x。** 可以直接安装预编译的二进制包。
 
 ```r
 install.packages(c("Matrix", "parallelly", "Rcpp", "SeuratObject", "withr"))
-release_url <- "https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9010-beta.10"
-install.packages(paste0(release_url, "/SUNLouvainPath_0.3.1.9010.zip"),
+release_url <- "https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9013-beta.13"
+install.packages(paste0(release_url, "/SUNLouvainPath_0.3.1.9013.zip"),
                  repos = NULL, type = "win.binary")
 ```
 
@@ -88,8 +86,8 @@ install.packages(paste0(release_url, "/SUNLouvainPath_0.3.1.9010.zip"),
 
 ```r
 install.packages(c("Matrix", "parallelly", "Rcpp", "SeuratObject", "withr", "BH"))
-release_url <- "https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9010-beta.10"
-install.packages(paste0(release_url, "/SUNLouvainPath_0.3.1.9010.tar.gz"),
+release_url <- "https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9013-beta.13"
+install.packages(paste0(release_url, "/SUNLouvainPath_0.3.1.9013.tar.gz"),
                  repos = NULL, type = "source")
 ```
 
@@ -121,7 +119,7 @@ mml$scores[mml$scores$is_max, c("partition", "n_clusters", "modularity")]
 # P6    8    0.8633487
 ```
 
-对自己的 SNN 图可使用 `EnumerateLouvain()`。Beta 10 默认保留群数不超过 101 的划分，设置 `max_clusters = Inf` 可保留所有群数。默认搜索范围为 $[0,\infty)$。设置 `workers = 1L` 可用单线程运行，也可通过 `workers` 和 `split_points` 将各分辨率区间分配给多个线程。设置有限的 `r_max` 后，候选划分覆盖所选范围。[R 包与并行参数](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/v0.3.1.9010-beta.10/SUNLouvainPath/README.md)
+对自己的 SNN 图可使用 `EnumerateLouvain()`。Beta 13 默认保留群数不超过 101 的划分，设置 `max_clusters = Inf` 可保留所有群数。默认搜索范围为 $[0,\infty)$。设置 `workers = 1L` 可用单线程运行，也可用 `workers` 指定线程数。Simple 默认采用 `split_points = "auto"`，根据图选择切点。传入切点向量即可指定初始区间。设置有限的 `r_max` 后，候选划分覆盖所选范围。[R 包与并行参数](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/v0.3.1.9013-beta.13/SUNLouvainPath/README.md)
 
 ## 作者
 
