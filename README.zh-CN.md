@@ -12,6 +12,12 @@ Simple Louvain 引擎根据输入图选择初始分辨率区间。搜索中出�
 
 在两张健康成纤维细胞 SNN 图上，四线程完整枚举 **5,000 个细胞用时 123.66 秒**，得到 18,147 种划分；**10,000 个细胞用时 585.11 秒**，得到 38,805 种划分。两次计时都覆盖在已建图上运行的整次 R 函数调用，保留所有群数。[基准数据与参数](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/v0.3.1.9013-beta.13/validation/BETA13_BENCHMARK.md)
 
+在 1,000 至 20,000 个健康成纤维细胞构成的图上，Simple Louvain 引擎在 Intel Core i7-13700K 上用四线程枚举，实测耗时的经验拟合为 $T(n) \approx 575(n/10{,}000)^{2.29}$ 秒。对于 20,000 个细胞，引擎在 **2,750.26 秒（45 分 50 秒）内枚举出 84,509 种划分**。本次测试用本地 R 代码逐列整理输出，完整调用共用时 2,759.29 秒。
+
+![1,000 至 20,000 个健康成纤维细胞的四线程枚举实测耗时与拟合曲线](docs/benchmarks/beta13-runtime-fit.svg)
+
+散点表示枚举引擎在四张预先构建的 SNN 图（$k=20$）上的实际用时，覆盖全部非负分辨率和全部群数。5,000 细胞的点取两次运行的平均值。[实测耗时与拟合值](docs/benchmarks/beta13-runtime-fit.tsv)
+
 **R** 用户可安装 `SUNLouvainPath` 0.3.1.9013。[Windows x64 安装包，适用 R 4.6.x](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9013-beta.13/SUNLouvainPath_0.3.1.9013.zip) · [R 源码包](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9013-beta.13/SUNLouvainPath_0.3.1.9013.tar.gz)
 
 **Python** 3.10 及以上用户可用 `mml-clustering` 0.3.1b13 直接分析 SciPy 稀疏矩阵和 AnnData 中的 SNN 图。[Windows x64 wheel](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9013-beta.13/mml_clustering-0.3.1b13-py3-none-win_amd64.whl) · [Linux x86-64 wheel](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9013-beta.13/mml_clustering-0.3.1b13-py3-none-manylinux_2_28_x86_64.whl) · [Python 源码包](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9013-beta.13/mml_clustering-0.3.1b13.tar.gz) · [中文安装说明与示例](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/v0.3.1.9013-beta.13/python/README.zh-CN.md)
