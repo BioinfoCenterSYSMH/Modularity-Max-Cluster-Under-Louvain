@@ -10,6 +10,42 @@ Rcpp::Rostream<true>&  Rcpp::Rcout = Rcpp::Rcpp_cout_get();
 Rcpp::Rostream<false>& Rcpp::Rcerr = Rcpp::Rcpp_cerr_get();
 #endif
 
+// nearest_jaccard_cpp
+Rcpp::IntegerVector nearest_jaccard_cpp(Rcpp::NumericVector weights, double scale, int k);
+RcppExport SEXP _SUNLouvainPath_nearest_jaccard_cpp(SEXP weightsSEXP, SEXP scaleSEXP, SEXP kSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< Rcpp::NumericVector >::type weights(weightsSEXP);
+    Rcpp::traits::input_parameter< double >::type scale(scaleSEXP);
+    Rcpp::traits::input_parameter< int >::type k(kSEXP);
+    rcpp_result_gen = Rcpp::wrap(nearest_jaccard_cpp(weights, scale, k));
+    return rcpp_result_gen;
+END_RCPP
+}
+// scaled_exact_k_cpp
+int scaled_exact_k_cpp(Rcpp::NumericVector sorted, double scale, int limit);
+RcppExport SEXP _SUNLouvainPath_scaled_exact_k_cpp(SEXP sortedSEXP, SEXP scaleSEXP, SEXP limitSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< Rcpp::NumericVector >::type sorted(sortedSEXP);
+    Rcpp::traits::input_parameter< double >::type scale(scaleSEXP);
+    Rcpp::traits::input_parameter< int >::type limit(limitSEXP);
+    rcpp_result_gen = Rcpp::wrap(scaled_exact_k_cpp(sorted, scale, limit));
+    return rcpp_result_gen;
+END_RCPP
+}
+// minimax_jaccard_cpp
+int minimax_jaccard_cpp(Rcpp::NumericVector sorted, double scale, int limit);
+RcppExport SEXP _SUNLouvainPath_minimax_jaccard_cpp(SEXP sortedSEXP, SEXP scaleSEXP, SEXP limitSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< Rcpp::NumericVector >::type sorted(sortedSEXP);
+    Rcpp::traits::input_parameter< double >::type scale(scaleSEXP);
+    Rcpp::traits::input_parameter< int >::type limit(limitSEXP);
+    rcpp_result_gen = Rcpp::wrap(minimax_jaccard_cpp(sorted, scale, limit));
+    return rcpp_result_gen;
+END_RCPP
+}
 // resolution_ranges_cpp
 Rcpp::List resolution_ranges_cpp(Rcpp::CharacterVector split_points, std::string r_max);
 RcppExport SEXP _SUNLouvainPath_resolution_ranges_cpp(SEXP split_pointsSEXP, SEXP r_maxSEXP) {
@@ -59,6 +95,26 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// enumerate_capped_parallel_cpp
+Rcpp::List enumerate_capped_parallel_cpp(int n, Rcpp::IntegerVector i, Rcpp::IntegerVector j, Rcpp::IntegerVector type, Rcpp::NumericVector values, Rcpp::NumericVector overlap, int k, Rcpp::CharacterVector split_points, std::string r_max, int workers, int max_clusters);
+RcppExport SEXP _SUNLouvainPath_enumerate_capped_parallel_cpp(SEXP nSEXP, SEXP iSEXP, SEXP jSEXP, SEXP typeSEXP, SEXP valuesSEXP, SEXP overlapSEXP, SEXP kSEXP, SEXP split_pointsSEXP, SEXP r_maxSEXP, SEXP workersSEXP, SEXP max_clustersSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< int >::type n(nSEXP);
+    Rcpp::traits::input_parameter< Rcpp::IntegerVector >::type i(iSEXP);
+    Rcpp::traits::input_parameter< Rcpp::IntegerVector >::type j(jSEXP);
+    Rcpp::traits::input_parameter< Rcpp::IntegerVector >::type type(typeSEXP);
+    Rcpp::traits::input_parameter< Rcpp::NumericVector >::type values(valuesSEXP);
+    Rcpp::traits::input_parameter< Rcpp::NumericVector >::type overlap(overlapSEXP);
+    Rcpp::traits::input_parameter< int >::type k(kSEXP);
+    Rcpp::traits::input_parameter< Rcpp::CharacterVector >::type split_points(split_pointsSEXP);
+    Rcpp::traits::input_parameter< std::string >::type r_max(r_maxSEXP);
+    Rcpp::traits::input_parameter< int >::type workers(workersSEXP);
+    Rcpp::traits::input_parameter< int >::type max_clusters(max_clustersSEXP);
+    rcpp_result_gen = Rcpp::wrap(enumerate_capped_parallel_cpp(n, i, j, type, values, overlap, k, split_points, r_max, workers, max_clusters));
+    return rcpp_result_gen;
+END_RCPP
+}
 // enumerate_path_cpp
 Rcpp::List enumerate_path_cpp(int n, Rcpp::IntegerVector i, Rcpp::IntegerVector j, Rcpp::IntegerVector type, Rcpp::NumericVector values, Rcpp::NumericVector overlap, int k);
 RcppExport SEXP _SUNLouvainPath_enumerate_path_cpp(SEXP nSEXP, SEXP iSEXP, SEXP jSEXP, SEXP typeSEXP, SEXP valuesSEXP, SEXP overlapSEXP, SEXP kSEXP) {
@@ -75,12 +131,87 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// seurat_results_cpp
+Rcpp::List seurat_results_cpp(int n, Rcpp::IntegerVector i, Rcpp::IntegerVector j, Rcpp::IntegerVector type, Rcpp::NumericVector values, Rcpp::NumericVector overlap, int k, Rcpp::IntegerMatrix raw, Rcpp::DataFrame intervals, bool group_singletons, int cap, Rcpp::CharacterVector points, std::string r_max, int fxn, Rcpp::Function sample_tie);
+RcppExport SEXP _SUNLouvainPath_seurat_results_cpp(SEXP nSEXP, SEXP iSEXP, SEXP jSEXP, SEXP typeSEXP, SEXP valuesSEXP, SEXP overlapSEXP, SEXP kSEXP, SEXP rawSEXP, SEXP intervalsSEXP, SEXP group_singletonsSEXP, SEXP capSEXP, SEXP pointsSEXP, SEXP r_maxSEXP, SEXP fxnSEXP, SEXP sample_tieSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< int >::type n(nSEXP);
+    Rcpp::traits::input_parameter< Rcpp::IntegerVector >::type i(iSEXP);
+    Rcpp::traits::input_parameter< Rcpp::IntegerVector >::type j(jSEXP);
+    Rcpp::traits::input_parameter< Rcpp::IntegerVector >::type type(typeSEXP);
+    Rcpp::traits::input_parameter< Rcpp::NumericVector >::type values(valuesSEXP);
+    Rcpp::traits::input_parameter< Rcpp::NumericVector >::type overlap(overlapSEXP);
+    Rcpp::traits::input_parameter< int >::type k(kSEXP);
+    Rcpp::traits::input_parameter< Rcpp::IntegerMatrix >::type raw(rawSEXP);
+    Rcpp::traits::input_parameter< Rcpp::DataFrame >::type intervals(intervalsSEXP);
+    Rcpp::traits::input_parameter< bool >::type group_singletons(group_singletonsSEXP);
+    Rcpp::traits::input_parameter< int >::type cap(capSEXP);
+    Rcpp::traits::input_parameter< Rcpp::CharacterVector >::type points(pointsSEXP);
+    Rcpp::traits::input_parameter< std::string >::type r_max(r_maxSEXP);
+    Rcpp::traits::input_parameter< int >::type fxn(fxnSEXP);
+    Rcpp::traits::input_parameter< Rcpp::Function >::type sample_tie(sample_tieSEXP);
+    rcpp_result_gen = Rcpp::wrap(seurat_results_cpp(n, i, j, type, values, overlap, k, raw, intervals, group_singletons, cap, points, r_max, fxn, sample_tie));
+    return rcpp_result_gen;
+END_RCPP
+}
+// seurat_path_cpp
+Rcpp::List seurat_path_cpp(int n, Rcpp::IntegerVector i, Rcpp::IntegerVector j, Rcpp::IntegerVector type, Rcpp::NumericVector values, Rcpp::NumericVector overlap, int k, Rcpp::CharacterVector split_points, std::string r_max, int workers, int algorithm, int modularity_fxn, int n_start, int n_iter, int random_seed);
+RcppExport SEXP _SUNLouvainPath_seurat_path_cpp(SEXP nSEXP, SEXP iSEXP, SEXP jSEXP, SEXP typeSEXP, SEXP valuesSEXP, SEXP overlapSEXP, SEXP kSEXP, SEXP split_pointsSEXP, SEXP r_maxSEXP, SEXP workersSEXP, SEXP algorithmSEXP, SEXP modularity_fxnSEXP, SEXP n_startSEXP, SEXP n_iterSEXP, SEXP random_seedSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< int >::type n(nSEXP);
+    Rcpp::traits::input_parameter< Rcpp::IntegerVector >::type i(iSEXP);
+    Rcpp::traits::input_parameter< Rcpp::IntegerVector >::type j(jSEXP);
+    Rcpp::traits::input_parameter< Rcpp::IntegerVector >::type type(typeSEXP);
+    Rcpp::traits::input_parameter< Rcpp::NumericVector >::type values(valuesSEXP);
+    Rcpp::traits::input_parameter< Rcpp::NumericVector >::type overlap(overlapSEXP);
+    Rcpp::traits::input_parameter< int >::type k(kSEXP);
+    Rcpp::traits::input_parameter< Rcpp::CharacterVector >::type split_points(split_pointsSEXP);
+    Rcpp::traits::input_parameter< std::string >::type r_max(r_maxSEXP);
+    Rcpp::traits::input_parameter< int >::type workers(workersSEXP);
+    Rcpp::traits::input_parameter< int >::type algorithm(algorithmSEXP);
+    Rcpp::traits::input_parameter< int >::type modularity_fxn(modularity_fxnSEXP);
+    Rcpp::traits::input_parameter< int >::type n_start(n_startSEXP);
+    Rcpp::traits::input_parameter< int >::type n_iter(n_iterSEXP);
+    Rcpp::traits::input_parameter< int >::type random_seed(random_seedSEXP);
+    rcpp_result_gen = Rcpp::wrap(seurat_path_cpp(n, i, j, type, values, overlap, k, split_points, r_max, workers, algorithm, modularity_fxn, n_start, n_iter, random_seed));
+    return rcpp_result_gen;
+END_RCPP
+}
+// leiden_path_cpp
+Rcpp::List leiden_path_cpp(int n, Rcpp::IntegerVector i, Rcpp::IntegerVector j, Rcpp::LogicalVector has_diagonal, Rcpp::CharacterVector split_points, std::string r_max, int workers, int n_iter, int random_seed, Rcpp::IntegerVector initial_membership, Rcpp::IntegerVector node_sizes);
+RcppExport SEXP _SUNLouvainPath_leiden_path_cpp(SEXP nSEXP, SEXP iSEXP, SEXP jSEXP, SEXP has_diagonalSEXP, SEXP split_pointsSEXP, SEXP r_maxSEXP, SEXP workersSEXP, SEXP n_iterSEXP, SEXP random_seedSEXP, SEXP initial_membershipSEXP, SEXP node_sizesSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< int >::type n(nSEXP);
+    Rcpp::traits::input_parameter< Rcpp::IntegerVector >::type i(iSEXP);
+    Rcpp::traits::input_parameter< Rcpp::IntegerVector >::type j(jSEXP);
+    Rcpp::traits::input_parameter< Rcpp::LogicalVector >::type has_diagonal(has_diagonalSEXP);
+    Rcpp::traits::input_parameter< Rcpp::CharacterVector >::type split_points(split_pointsSEXP);
+    Rcpp::traits::input_parameter< std::string >::type r_max(r_maxSEXP);
+    Rcpp::traits::input_parameter< int >::type workers(workersSEXP);
+    Rcpp::traits::input_parameter< int >::type n_iter(n_iterSEXP);
+    Rcpp::traits::input_parameter< int >::type random_seed(random_seedSEXP);
+    Rcpp::traits::input_parameter< Rcpp::IntegerVector >::type initial_membership(initial_membershipSEXP);
+    Rcpp::traits::input_parameter< Rcpp::IntegerVector >::type node_sizes(node_sizesSEXP);
+    rcpp_result_gen = Rcpp::wrap(leiden_path_cpp(n, i, j, has_diagonal, split_points, r_max, workers, n_iter, random_seed, initial_membership, node_sizes));
+    return rcpp_result_gen;
+END_RCPP
+}
 
 static const R_CallMethodDef CallEntries[] = {
+    {"_SUNLouvainPath_nearest_jaccard_cpp", (DL_FUNC) &_SUNLouvainPath_nearest_jaccard_cpp, 3},
+    {"_SUNLouvainPath_scaled_exact_k_cpp", (DL_FUNC) &_SUNLouvainPath_scaled_exact_k_cpp, 3},
+    {"_SUNLouvainPath_minimax_jaccard_cpp", (DL_FUNC) &_SUNLouvainPath_minimax_jaccard_cpp, 3},
     {"_SUNLouvainPath_resolution_ranges_cpp", (DL_FUNC) &_SUNLouvainPath_resolution_ranges_cpp, 2},
     {"_SUNLouvainPath_enumerate_interval_cpp", (DL_FUNC) &_SUNLouvainPath_enumerate_interval_cpp, 10},
     {"_SUNLouvainPath_enumerate_parallel_cpp", (DL_FUNC) &_SUNLouvainPath_enumerate_parallel_cpp, 10},
+    {"_SUNLouvainPath_enumerate_capped_parallel_cpp", (DL_FUNC) &_SUNLouvainPath_enumerate_capped_parallel_cpp, 11},
     {"_SUNLouvainPath_enumerate_path_cpp", (DL_FUNC) &_SUNLouvainPath_enumerate_path_cpp, 7},
+    {"_SUNLouvainPath_seurat_results_cpp", (DL_FUNC) &_SUNLouvainPath_seurat_results_cpp, 15},
+    {"_SUNLouvainPath_seurat_path_cpp", (DL_FUNC) &_SUNLouvainPath_seurat_path_cpp, 15},
+    {"_SUNLouvainPath_leiden_path_cpp", (DL_FUNC) &_SUNLouvainPath_leiden_path_cpp, 11},
     {NULL, NULL, 0}
 };
 

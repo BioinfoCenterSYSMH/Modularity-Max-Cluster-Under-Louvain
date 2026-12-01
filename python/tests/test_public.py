@@ -1,4 +1,6 @@
 import gzip
+import csv
+import hashlib
 import json
 import math
 from pathlib import Path
@@ -19,11 +21,48 @@ def reference(name):
 
 class PublicAPI(unittest.TestCase):
     def test_builtin_references(self):
-        for name, parts, intervals in (("ten_cells",12,12),("hesc",975,992)):
+        with Path(__file__).with_name("planner-from-r.tsv").open(encoding="utf-8-sig") as file:
+            expected = list(csv.DictReader(file, delimiter="\t"))
+        self.assertEqual([row["example"] for row in expected], ["ten_cells", "hesc"])
+        for row in expected:
+            name = row["example"]
             result=verify_example(name,workers=4)
-            self.assertEqual((len(result.scores),len(result.intervals)),(parts,intervals))
+            self.assertEqual((len(result.scores),len(result.intervals)),
+                             (int(row["partitions"]),int(row["intervals"])))
+            plan=result.settings["search_plan"]
+            for field in ("root_threshold_stays","root_multicell_stays"):
+                self.assertIs(type(plan[field]), int)
+                self.assertGreaterEqual(plan[field],0)
+            initial = plan["initial_plan"]
+            self.assertEqual(initial["requested"],"auto")
+            worker_count = plan["effective_workers"]
+            if worker_count == int(row["workers"]):
+                self.assertEqual(initial["strategy"], row["strategy"])
+                self.assertEqual(",".join(initial["split_points"]), row["cuts"])
+                self.assertEqual(initial["sampled_edges"], int(row["sampled_edges"]))
+                self.assertEqual(initial["eligible_events"], int(row["eligible_events"]))
+                self.assertEqual(",".join(map(str, initial["events_per_interval"])), row["buckets"])
+            scheduler = plan["scheduler"]
+            self.assertEqual(sum(scheduler["root_jobs"]), len(initial["split_points"])+1)
+            self.assertEqual(len(scheduler["worker_busy_seconds"]), worker_count)
+            self.assertTrue(all(0 <= s <= scheduler["pool_wall_seconds"] for s in scheduler["worker_busy_seconds"]))
+            numeric=result.recommendation["recommended_resolution_numeric"].to_numpy(dtype="<f8").tobytes()
+            self.assertEqual(hashlib.sha256(numeric).hexdigest(),row["recommendation_numeric_sha256"])
         graph,cells,k = load_example("hesc")
         self.assertEqual(len(enumerate_louvain(graph,cell_names=cells,k=k).scores),303)
+
+    def test_manual_and_dynamic_schedules(self):
+        graph,cells,k = load_example("ten_cells")
+        opts = dict(cell_names=cells, k=k, max_clusters=math.inf)
+        serial = enumerate_louvain(graph, workers=1, **opts)
+        for cuts, expected in ((None, []), ([], []), (["1/2","45/17"], ["1/2","45/17"])):
+            actual = enumerate_louvain(graph, workers=4, split_points=cuts, **opts)
+            self.assertEqual(actual.settings["search_plan"]["initial_plan"]["requested"], "manual")
+            self.assertEqual(actual.settings["split_points"], expected)
+            for field in ("partitions", "scores", "intervals", "recommendation"):
+                pd.testing.assert_frame_equal(getattr(actual,field), getattr(serial,field),check_exact=True)
+        seurat = enumerate_louvain(graph, workers=2, louvain_engine="seurat", **opts)
+        self.assertEqual(seurat.settings["split_points"], ["1/2","1","2"])
 
     def test_seurat_paths_and_queries(self):
         graph,cells,k=load_example()

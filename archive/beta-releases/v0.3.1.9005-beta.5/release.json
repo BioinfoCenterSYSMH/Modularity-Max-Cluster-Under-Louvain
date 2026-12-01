@@ -1,0 +1,46 @@
+{
+  "id": 461790016,
+  "tag_name": "v0.3.1.9005-beta.5",
+  "name": "MML Beta 5 · Exact Leiden resolution paths (R package 0.3.1.9005)",
+  "created_at": "2026-11-28T19:04:56Z",
+  "published_at": "2026-11-28T19:05:09Z",
+  "body": "[中文使用说明](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/main/docs/releases/v0.3.1.9005-beta.5.zh-CN.md) · [English guide](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/main/docs/releases/v0.3.1.9005-beta.5.en.md) · [Lean proof](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/tree/v0.3.1.9005-beta.5/lean/Leiden)\n\n## 简体中文\n\nBeta 5 在 MML 的 Seurat 模式下加入 **Leiden**。将 `seurat.control` 中的 `algorithm = 1L` 改为 `4L` 即可运行。新引擎实现 Seurat 5.5 默认的 leidenbase 0.1.36 RBConfiguration 路径的精确算术版本。默认对全部非负实数分辨率枚举，`resolution` 向量用于额外查询指定点。默认群数上限为 101，设为 `Inf` 可查看所有群数。\n\n独立的 Lean 4 工程证明，在固定规则的 Leiden 模型中，枚举集恰好等于所有非负实数分辨率可达的原始划分，包含仅在单个临界值出现的结果。证明包括局部队列终止、群内细化、图收缩、端点判定和候选评分项的多项式计数上界。对 R/C++ 发行包另做了独立检验：26 组图和设置，2,402 次查询全部与精确参考逐项一致。原生双精度后端的 2,345 个可比结果中有 8 次细胞归属不同，其原因和输入均已记录。\n\n## English\n\nBeta 5 adds **Leiden** in Seurat mode. Change `seurat.control$algorithm` from `1L` to `4L` to use the exact-arithmetic version of the default Seurat 5.5 / leidenbase 0.1.36 RBConfiguration path. By default MML enumerates all nonnegative real resolutions. The optional `resolution` vector requests additional point lookups. The default cap of 101 clusters can be set to `Inf` to include every cluster count.\n\nThe standalone Lean 4 project proves that the enumerated raw partitions of the fixed-rule Leiden model are exactly those attainable at some nonnegative real resolution, including isolated endpoints. The proof treats queue termination, constrained refinement, contraction, endpoint decisions and a polynomial upper bound on candidate-score entries. The R/C++ binary was tested separately across 26 configurations. All 2,402 raw assignments matched the independent exact reference, including their cluster IDs. Eight of 2,345 comparable native-double results differed in cell membership. The validation records include those inputs and their causes.\n\n```r\nobj <- EnumerateLouvain(obj, graph = \"RNA_snn\", louvain_engine = \"seurat\",\n    seurat.control = list(algorithm = 4L, resolution = c(\"1/2\", \"4/5\")))\nSeuratObject::Tool(obj, slot = \"SUNLouvainPath\")$queries\n```\n\n[Validation data and reproduction instructions · 验证与复现](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/tree/v0.3.1.9005-beta.5/validation/beta5)\n\n**作者**　[王俊博](mailto:1124315977@qq.com)、[李国斌](mailto:434471183@qq.com)、[廖建友](mailto:liaojy3@mail.sysu.edu.cn)\n\n**Authors**　[Junbo Wang](mailto:1124315977@qq.com), [Guobin Li](mailto:434471183@qq.com), and [Jianyou Liao](mailto:liaojy3@mail.sysu.edu.cn)",
+  "commit": "690d75d3a43766e55e0ca8114c21d53297638989",
+  "assets": [
+    {
+      "name": "Louvain_Lean_proof.zip",
+      "id": 805665239,
+      "size": 49174,
+      "sha256": "ba33f2435e843826467b28f4a038a660aff834a75cebfbcf88130f98c60b741a",
+      "permanent_download": "https://raw.githubusercontent.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/690d75d3a43766e55e0ca8114c21d53297638989/downloads/Louvain_Lean_proof.zip"
+    },
+    {
+      "name": "MML_Leiden_Lean_proof.zip",
+      "id": 805665300,
+      "size": 32537,
+      "sha256": "ad6f42c0a762ff509c98466372fc9decaf0fc878a5ff3bfe76aeab69208ab21b",
+      "permanent_download": "https://raw.githubusercontent.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/690d75d3a43766e55e0ca8114c21d53297638989/downloads/MML_Leiden_Lean_proof.zip"
+    },
+    {
+      "name": "SHA256SUMS",
+      "id": 805665346,
+      "size": 376,
+      "sha256": "cf05084cf7eaceb4879ec7f890f13d171e59f8b7391799827e557f13ab7d4692",
+      "permanent_download": "https://raw.githubusercontent.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/690d75d3a43766e55e0ca8114c21d53297638989/downloads/SHA256SUMS"
+    },
+    {
+      "name": "SUNLouvainPath_0.3.1.9005.tar.gz",
+      "id": 805665179,
+      "size": 182948,
+      "sha256": "096df05cfe4fc2feffb0083ae2cb108410d0bd4dfda553e90c2c15f1bcd25a55",
+      "permanent_download": "https://raw.githubusercontent.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/690d75d3a43766e55e0ca8114c21d53297638989/downloads/SUNLouvainPath_0.3.1.9005.tar.gz"
+    },
+    {
+      "name": "SUNLouvainPath_0.3.1.9005.zip",
+      "id": 805665129,
+      "size": 755966,
+      "sha256": "c1ea9ad16911f774d2e9a3d3a2a9f9995920e96f55d357d593402d8adad2795b",
+      "permanent_download": "https://raw.githubusercontent.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/690d75d3a43766e55e0ca8114c21d53297638989/downloads/SUNLouvainPath_0.3.1.9005.zip"
+    }
+  ]
+}

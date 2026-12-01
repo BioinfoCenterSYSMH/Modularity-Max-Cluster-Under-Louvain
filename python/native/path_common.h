@@ -146,6 +146,8 @@ struct IntervalData {
     std::vector<Segment> segments;
     std::uint64_t inheritance_candidates = 0;
     std::uint64_t inherited_stays = 0;
+    std::uint64_t root_threshold_stays = 0;
+    std::uint64_t root_multicell_stays = 0;
 };
 
 inline IntervalData merge_intervals(std::vector<IntervalData> blocks) {
@@ -155,6 +157,8 @@ inline IntervalData merge_intervals(std::vector<IntervalData> blocks) {
     for (auto& block : blocks) {
         result.inheritance_candidates += block.inheritance_candidates;
         result.inherited_stays += block.inherited_stays;
+        result.root_threshold_stays += block.root_threshold_stays;
+        result.root_multicell_stays += block.root_multicell_stays;
         std::vector<int> ids;
         ids.reserve(block.partitions.size());
         // Each block and its partitions arrive in ascending first-appearance order,

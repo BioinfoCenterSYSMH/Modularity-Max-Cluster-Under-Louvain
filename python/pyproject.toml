@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "mml-clustering"
-version = "0.3.1b10"
+version = "0.3.1b13"
 description = "Exact Louvain and Leiden resolution paths on cell-neighbour graphs"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -19,7 +19,6 @@ anndata = ["anndata>=0.9"]
 
 [project.urls]
 Repository = "https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain"
-Release = "https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/tag/v0.3.1.9010-beta.10"
 
 [tool.setuptools.packages.find]
 where = ["src"]

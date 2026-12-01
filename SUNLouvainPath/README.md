@@ -1,101 +1,174 @@
-# SUNLouvainPath
+# MML Beta 13 · SUNLouvainPath 0.3.1.9013
 
-本项目由王俊博、李国斌、廖建友共同开发，开发过程中使用了 GPT-6.2 Astra 辅助。三位作者对本项目报告的结果共同负责。
+[简体中文](#简体中文) · [English](#english)
 
-Junbo Wang, Guobin Li, and Jianyou Liao developed this project with assistance from GPT-6.2 Astra. All three authors take joint responsibility for the results reported in this project.
+## 简体中文
 
-**Manuscript in preparation. Please contact the authors before citing. 论文正在写作中，引用前请联系作者。** [Contact · 联系方式](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/issues/new)
+普通调用 `EnumerateLouvain(obj, graph = "RNA_snn")` 会用默认的 `weights = "auto"` 建立一份可精确计算的稀疏图，再用 Simple Louvain 枚举。原图保存在 `obj[["RNA_snn"]]`。
 
-在已有 SNN 图上，枚举确定性多层 Louvain 在指定分辨率范围内产生的不同分群，并用经典 Newman–Girvan 模块度给每种分群评分。默认覆盖全部非负分辨率。
+- **多线程分配**。用 `workers` 设置线程数。默认以图中正边的单例临界分辨率估计初始切点，然后由各线程领取区间。某个区间出现独立分支后，空闲线程可以继承分叉时保存的分群状态，从下一步继续。通过 `workers = 6L` 可使用六个工作线程。最终按分辨率顺序汇总划分。
 
-使用 0.3.0 的区间并行功能时，在本地仓库根目录执行与你的平台相应的安装命令。以下二进制包适用于 64 位 x86 Windows 上的 R 4.6.x。[Windows 二进制包](../downloads/SUNLouvainPath_0.3.0.zip)
+- **有理数性质**。轮到原图中的一个节点时，程序可以证明该节点在当前分辨率区间内都应该留群。单独成群的节点使用逐边预计算的阈值。多细胞群的节点比较原群得分的下界和所有正贡献总和的上界。证明成立即直接留下，其余访问沿候选群逐一比较。命中次数分别记录在 `settings$search_plan$root_threshold_stays` 和 `root_multicell_stays`，每次访问单独计数。
 
-~~~r
-install.packages(c("Matrix", "parallelly", "Rcpp", "SeuratObject"))
-install.packages("downloads/SUNLouvainPath_0.3.0.zip", repos = NULL, type = "win.binary")
-~~~
+- **分叉延续**。一段分辨率内只要选择相同，就共用已完成的步骤。两端选出不同群时，先检查这两条得分线的交点。如果交点位于区间内部且两者在该点得分最高，就已确定左右两段各选谁。交点本身按原平局规则判定，可能选中第三个群。其余情形继续算完整的上包络。
+- **换群重复**。记住每个节点连到各群的总边权。节点换群时，只更新受影响的记录。
+- **缩图继承**。把群缩成新节点时，沿用或加总已有的连接权重。在上一层最后一轮，有些节点独自成群且决定留下。新一层第一轮轮到它时，如果它所在群的其余节点总权重仍为零，就可以直接沿用“留下”的决定。原因是几个原本得分都不大于零的目标群合起来，得分之和仍不大于零。
 
-从源码安装需要 R ≥ 4.2 和 C++17 编译工具。[R 源码包](../downloads/SUNLouvainPath_0.3.0.tar.gz)
+从 Beta 7 升级时，请从 `simple.control` 中删除 `branch_continuation`、`reuse_moves`、`contraction_inheritance`。旧脚本如果只设置了这三项，可以删去整个 `simple.control` 参数。如果另有 `workers` 或 `r_max` 等设置，请保留。结果中的 `settings$simple.control` 继续记录三项内置优化，方便读取历史结果的代码使用。在 `settings$search_plan` 中，`inheritance_candidates` 统计检查过的节点访问次数，`inherited_stays` 统计直接沿用“留下”决定的次数。
 
-~~~r
-install.packages(c("Matrix", "parallelly", "Rcpp", "SeuratObject", "BH"))
-install.packages("downloads/SUNLouvainPath_0.3.0.tar.gz", repos = NULL, type = "source")
-~~~
+给定一张 Seurat SNN 图，MML 枚举只改变分辨率时指定的 Louvain 或 Leiden 算法可以返回的划分。默认保留至多 101 群的所有方案。设置 `max_clusters = 50` 可只考察至多 50 群的方案；`max_clusters = Inf` 枚举所有群数。参数 `r_max` 单独限制分辨率，包括指定的有限右端点。两种限制均可由研究者设定。
 
-已发布的 v0.2.1 另提供适用于 Windows R 4.6.x 的二进制包。
-
-~~~r
-base_url <- "https://raw.githubusercontent.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/main/downloads"
-install.packages(paste0(base_url, "/SUNLouvainPath_0.2.1.zip"), repos = NULL, type = "win.binary")
-~~~
-
-源代码发行包为 `SUNLouvainPath_0.2.1.tar.gz`。从源码安装需要 Matrix、SeuratObject、Rcpp、BH 和 C++17 编译工具。
-
-### Verify the bundled examples · 验证随包示例
-
-Both calls reconstruct a graph, enumerate the partitions and check the output against stored references. 两个示例都可以离线运行。
-
-~~~r
+```r
 library(SUNLouvainPath)
+obj <- EnumerateLouvain(obj, graph = "RNA_snn", workers = 1L,
+                        max_clusters = 101)
+out <- SeuratObject::Tool(obj, slot = "SUNLouvainPath")
+out$settings$auto_weights
+out$auto_graph
+out$settings$max_clusters
+out$settings$search_plan
+out$partitions
+out$intervals
+out$scores
+out$recommendation
+```
+
+### 默认模式如何转换边权
+
+常见 SNN 的边权位于 0 至 1 之间，缩放系数为 1。若有权重大于 1，`auto` 先用同一个 `scale = max(1, 最大非对角边权)` 除所有非对角边权，再选取分数。
+
+- 省略 `k` 时，先寻找能匹配全图的最小 `k`，上限是 65536。对普通 SNN（`scale=1`），按标准双精度表示识别已保存的 Jaccard 表项。需要缩放时（`scale>1`），使用原始存储权重与缩放系数的精确比值判断能否匹配。需要近似时，比较 `k = 1,…,128` 的最大绝对误差，精确选择误差最小的表，并列取较小的 `k`。
+- 显式给定正整数 `k` 时，直接采用 `min(k,65536)` 这张表。每条正边转换为最接近的 `t/(2k-t)`，其中 `t = 1,…,k`。当小数比较无法确定舍入前的比值在中点哪一侧时，使用原始存储权重与缩放系数精确比较。恰好等距时取较小的 `t`。例如原始边权为 7、15，指定 `k=4` 时，第一条边的比值 7/15 恰好在 1/3 与 3/5 正中，取 1/3。
+- 例如，指定 `k=2` 且 `scale=1` 时，边权 0.36 会换成 1/3，差约 0.0267。无论这次转换的实际最大误差有多大，MML 都记录该误差并在转换后的图上继续枚举。零值保持为零，正对角元素设为 1，每条边仍连接同一对细胞。
+
+`out$auto_graph` 保存转换后的稀疏图，枚举和经典模块度评分使用对应的精确分数。`out$settings$auto_weights` 给出 `selection`（精确匹配、最小最大误差或显式指定）、搜索上限 `initial_k_limit` 和 `k_limit`、实际采用的 `k_used`、缩放系数 `scale` 和边权变化统计。误差按转换前后保存的标准双精度值计算。每条无向非对角边只计一次。`edge_count` 是这些边的总数，`changed_edges` 是边权发生变化的数量，`max_abs_change` 是转换值与原始边权之间的最大绝对差，`max_scaled_error` 是转换值与缩放后的边权之间的最大绝对差。用 `weights="jaccard", k=20L` 可严格核验原图的权重是否与指定近邻数的分数一致。用 `weights="stored"` 并省略 `k` 可按原始双精度值的精确有理数表示枚举。
+
+### 转换图满足多项式枚举的边权条件
+
+将 `k` 固定在 65536 以内，所有可能的边权就来自一张与细胞数无关的有限分数表。乘以这张表的一个公分母后，边权都成为大小有界的整数。含 `n` 个细胞的无向图至多有 `n(n-1)/2` 条非对角边，因此整数总加权度至多为某个常数乘以 `n²`。新 Lean 定理从这样的编码图开始。只要图是对称的、计算时忽略对角线、边权由同一个 `1 ≤ k ≤ K` 编码，它就适用，输入仅需提供整数编码。对于固定硬上限 `K=65536` 和 `n>0`，即使 `k` 随图改变，`arithmetic_n14` 也给出同一上界 `C(K) n^14`。它计量确定性 Simple 参考算法在编码图上的算术操作，每次精确标量运算计为一步。`scores_exact` 证明评分表中恰好包含非负分辨率下所有可达划分及其经典模块度。[Simple 编码图证明](../proofs/AutoProjection.lean)
+
+在软件中，`r_max` 和 `max_clusters` 可进一步限定输出。R/C++ 的图转换与程序执行另有实现测试，实际运行时间由计时得到。Seurat Louvain 的启动次数和迭代次数也是运行参数。Leiden 有独立证明，固定 `n.iter` 时其模型的界为 `O(n^21)` 个候选评分条目。[Lean 证明文件](../proofs)
+
+`partitions` 给出保留的每种划分的细胞归属。`intervals` 列出产生这些划分的精确分辨率区间和端点，含仅在单个分辨率出现的方案。被排除的分辨率会在区间表中留下间隙。若所选范围内没有合格方案，细胞表仅保留细胞名，区间表和评分表均为零行，推荐状态为 `no_eligible_partition`。
+
+经典模块度可用于给这些候选评分，`scores$is_max` 标记全部并列最优方案。若最早的最高分区间为左开，`recommendation` 给出下确界和一个实际可取的代表分辨率。评价其他性状时，可将任意指标应用于 `partitions` 中的同一批候选。
+
+Simple 引擎根据输入边权与加权度计算可安全跳过的高分辨率段，并保留任何重新回到群数限制内的方案。`settings$r_max` 是用户选用的范围上限；`settings$search_plan` 记录扫描上界和端点是否包含。默认 `split_points = "auto"`，最多使用四个可用核心。显式指定 `split_points = c(0.5, 1, 2)` 可沿用旧版初始区间。使用 `workers = 1L, split_points = numeric(0)` 可执行单线程、单区间搜索。非对角边采用精确 Jaccard 权重或所存双精度值的精确有理表示。更多参数见 `?EnumerateLouvain`。
+
+```r
 ten <- VerifyLouvainExample("ten_cells")
 hesc <- VerifyLouvainExample("hesc")
-out <- SeuratObject::Tool(hesc, slot = "SUNLouvainPath")
-out$recommendation
-table(hesc$reference_annotation, out$partitions[[out$recommendation$representative_partition]])
-~~~
+```
 
-10 细胞示例应得到 12 种划分，最高分方案有 3 群。HESC 的 498 个细胞应得到 975 种划分、992 个区间，最高分方案有 8 群，与 9 类原注释比较的调整兰德指数为 0.930962584。两次核验均检查每个细胞的划分、全部精确区间、评分及推荐结果。包内的 `extdata` 分开保存图输入和参考结果。HESC 的输入保留原始细胞顺序及建图边权，参考结果来自独立的早期计算。[HESC · GEO GSE85066](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE85066)
+验证函数在内部显式使用 `max_clusters = Inf`，逐项检查完整参考路径。内置 HESC 图有 498 个细胞，完整路径含 975 种划分、992 段区间。
 
-### Run on a Seurat object · 在自己的对象上运行
+### Seurat 5.5 Louvain
 
-~~~r
-library(SUNLouvainPath)
-obj <- EnumerateLouvain(obj, graph = "RNA_snn", k = 20)
+```r
+obj <- EnumerateLouvain(obj, graph = "RNA_snn", louvain_engine = "seurat",
+    seurat.control = list(algorithm = 1L, modularity.fxn = 1L, n.start = 10L,
+                          n.iter = 10L, random.seed = 0L, group.singletons = TRUE,
+                          resolution = c("1/2", "4/5"), verbose = FALSE))
 out <- SeuratObject::Tool(obj, slot = "SUNLouvainPath")
-out$partitions      # 第一列为细胞名，后续每列是一种不同分群
-out$intervals       # 各分群出现的精确区间和端点开闭
-out$scores          # 逐方案经典模块度、精确分数、并列最高分标志
-out$recommendation  # 最高模块度方案首次出现的最小分辨率
-~~~
+out$raw$intervals
+out$queries
+out$query_idents
+```
 
-### Set the range and number of workers · 指定搜索范围与核心数
+- **总控和搜索范围。** `louvain_engine = "simple"` 为默认值。只读取所选引擎的具名列表 `simple.control` 或 `seurat.control`。其中的 `graph`、`k`、`weights`、`split_points`、`r_max`、`workers`、`max_clusters` 优先于同名顶层参数。Simple 上述安全剪枝及之前的 Lean 证明适用于原算法。Seurat 引擎按输入图的列顺序编号，精确追踪优化器的比较、端点和右极限，包括各次启动之间的得分交点。运行量依赖实际轨迹。
+- **优化器。** `algorithm = 1`（也可写 `"louvain"`）是原始 Louvain；`2` 增加多层细化。`modularity.fxn = 1` 使用经典度数零模型的分辨率形式，范围为 `[0,r_max]`（无限上界为开端点）；`2` 使用单位节点权重，范围为 `[0,min(r_max,1)]`。记录请求上限 `settings$r_max` 与有效上限 `settings$effective_r_max`。`n.start = 10`、`n.iter = 10`、`random.seed = 0` 分别指定启动次数、每次启动的最大外层迭代数和 Java 随机数种子；得分并列时保留最早的启动。最终方案始终另按经典模块度评分。
+- **单例。** `group.singletons = TRUE` 依次将单细胞群分配给平均 SNN 连接最强的非单例群。并列按 R 默认采样规则和种子 1 选择，保留调用者的随机数状态。全部为单例时，原生 TRUE 分支可能因缺少接收群而报错；MML 在这里保留各单例。设为 `FALSE` 会沿用 Seurat 5.5 串行语义，将所有单例标记为同一类 `singleton`。原生多 worker 分支在调用 `GroupSingletons` 时省略这个参数；MML 所有线程数均使用显式选定的设置。无非对角边的图，MML 定义其优化器输出为所有细胞各自成群，随后应用同一后处理。
+- **查询与输出。** `resolution` 默认为 `0.8`，也可传入向量、精确分数字符串或用 `NULL` 关闭查询；连续路径始终按有效范围枚举。结果 `raw$partitions` 保存按簇大小排序的原始编号加一，`raw$intervals` 为原始路径。`partitions` 是经单例处理、按最终群数筛选、重新统一编号的结果。`queries` 按输入顺序标记 `ok`、`filtered_max_clusters`、`outside_r_max` 或 `outside_modularity_domain`。成功查询的 `query_idents` 保存原生风格的标签，失败查询对应列为 NA；超出群数上限的域内查询仍有原始方案编号。
+- **接口映射。** `graph.name` 和 `graph` 指向同一图。`cluster.name` 为每个查询命名一列，`verbose` 控制运行反馈。返回值位于 `object@tools`，保留原有活动身份类别。算法 3（SLM）和已弃用的 `method` 会报错。`temp.file.location` 可接收路径，内存模式不使用该路径；`edge.file.name` 仅接收空字符串或 NULL。
+- **精度差异。** 两个细胞共享唯一一条边，权重为 `49/64`。使用 `weights="stored"`，取 `r=2`、算法 1、模块度 1、一次启动和迭代、种子 0。精确移动增益为 0，优化器保留两个单例。原生双精度计算产生约 `1.11e-16` 的正增益，优化器合并两者。这一差异在输入本身可以精确表示时也会出现。[Seurat R 接口](https://github.com/satijalab/seurat/blob/v5.5.0/R/clustering.R) · [原始优化器](https://github.com/satijalab/seurat/blob/v5.5.0/src/ModularityOptimizer.cpp)
 
-MML（maximum modularity in Louvain）默认分为 `[0, 0.5)`、`[0.5, 1)`、`[1, 2)`、`[2, Inf)` 四个区间。每个区间都在相同的原始图和细胞顺序上独立枚举，左端点单独计算。相邻区间若给出相同的划分，结果表会把对应的连续区间合并。
+### 用 algorithm = 4L 切换到 Leiden
 
-~~~r
-# Custom split points, two threads and a finite inclusive maximum
-limited <- EnumerateLouvain(obj, "RNA_snn", k = 20,
-                            split_points = c(0.25, 0.5, 1),
-                            r_max = 1.5, workers = 2L)
-limits <- SeuratObject::Tool(limited, slot = "SUNLouvainPath")$settings
-limits[c("split_points", "r_max", "workers")]
+在 Seurat 模式下，把参数列表中的 `algorithm = 1L` 换成 `algorithm = 4L` 或 `"leiden"`。下面在整个 `[0,1]` 上连续枚举，并额外查询两个精确的分辨率。
 
-# One thread, one interval covering all nonnegative resolutions
-serial <- EnumerateLouvain(obj, "RNA_snn", k = 20,
-                           split_points = numeric(0), workers = 1L)
-~~~
+```r
+obj <- EnumerateLouvain(obj, graph = "RNA_snn", louvain_engine = "seurat", r_max = 1,
+    seurat.control = list(algorithm = 4L, random.seed = 1L, n.iter = 10L,
+                          resolution = c("1/2", "4/5")))
+out <- SeuratObject::Tool(obj, slot = "SUNLouvainPath")
+out$queries
+out$raw$partitions
+out$partitions
+```
 
-用 `split_points` 传入分割点向量。需要精确指定有理端点时，可以写 `split_points = c("1/2", "108/95")` 或 `r_max = "108/95"`。用字符串输入科学记数法（如 `"1e-5"`）时，指数的绝对值上限为 10,000。仅位于 0 和上限之间的分割点用于划分任务。有限上限本身属于搜索范围，`r_max = 0` 只计算原点。仅在设置有限上限时，计算完成后会提示实际范围。经典模块度始终按评分分辨率 1 计算，全部并列最高分和推荐分辨率都针对实际搜索范围。
+算法 4 实现 Seurat 5.5 默认的 `leidenbase` 0.1.36 RBConfiguration 路径。每个正的矩阵元素形成一条有向单位边，正对角元素形成自环。优化器在固定种子下重排访问顺序，按增益移动节点、在各粗群内细化，再收缩图。单例后处理和经典模块度评分使用所选模式的非对角边权，默认模式使用 `auto_graph`。同一条原始分群路径在不同的边权下可能得到不同的最终标签或评分。
 
-默认 `workers = NULL` 按可用核心数和区间数选择线程数，最多 4 个。手动传入正整数可指定并行线程数上限，`workers = 1L` 在当前线程执行。多个 C++ 线程共享只读原图，每个线程拥有独立的分群状态。`out$settings[c("split_points", "r_max", "workers")]` 记录实际使用的分割点、上限和线程数。
+`random.seed` 小于 1 时实际使用 1；`n.iter` 是外层迭代次数。该后端只运行一条随机轨迹，`n.start` 和 `modularity.fxn` 不参与 Leiden 优化。可用 `initial.membership`（从 1 编号）和 `node.sizes`（正整数）按图中细胞顺序设置初值。可选的 igraph 后端和 CPM 目标需采用不同的细化或目标函数，本版对这些参数组合给出明确报错。MML 以精确算术处理临界点，并将原生接口的正分辨率域延展至零。`max_clusters` 在单例处理后筛选最终方案，原始结果可在 `out$raw` 查看。
 
-Use a positive integer for `workers` to limit concurrent interval searches. Threads share the graph and maintain their own Louvain state. Each input graph and search range yields the same membership columns, scored partitions and maximizing recommendations across thread counts. The automatic setting uses `parallelly::availableCores()`. The numeric thread-count control follows RcppParallel's `numThreads` convention. [parallelly available cores](https://parallelly.futureverse.org/reference/availableCores.html) · [RcppParallel thread options](https://search.r-project.org/CRAN/refmans/RcppParallel/html/setThreadOptions.html)
+王俊博、李国斌、廖建友共同开发 MML，开发过程中使用 GPT-6.2 Astra 辅助。作者对报告的结果共同负责。论文正在写作中，引用前请联系作者。[王俊博](mailto:1124315977@qq.com) · [李国斌](mailto:434471183@qq.com) · [廖建友](mailto:liaojy3@mail.sysu.edu.cn)
 
-将示例中的 20 替换为建图时的近邻数。仅有图时也可用
-`EnumerateLouvain(obj, graph = "RNA_snn")`。默认找与存储值相容的最小近邻数；找不到时，按图中双精度数的精确二进制值计算。实际采用的方式记录在 `out$settings`。指定 `k` 时会严格核验非对角权重。包忽略自相似对角线。子图以对象中的细胞顺序运行，图外细胞的标签为 `NA`。
+## English
 
-推荐表的 `recommended_resolution` 为精确分数，`partition` 可直接索引分群表。若 `status == "open_infimum"`，最高分首次出现于开区间，因此最小值为 `NA`。`infimum` 给出下确界，`representative_resolution` 和 `representative_partition` 给出可实际取到的一个最高分解。多个并列最高分均保存在 `scores` 中。无非对角边时经典模块度无定义。
+The ordinary call `EnumerateLouvain(obj, graph = "RNA_snn")` creates a sparse graph with the default `weights = "auto"` and enumerates the Simple Louvain path on it. The source graph is available as `obj[["RNA_snn"]]`.
 
-~~~r
-best <- out$scores[out$scores$is_max %in% TRUE, , drop = FALSE]
-id <- out$recommendation$representative_partition
-if (!is.na(id)) out$partitions[, c("cell", id), drop = FALSE]
-~~~
+- **Dynamic branch scheduling**. Set `workers` to the desired thread count. By default the planner estimates initial cuts from singleton thresholds of positive graph edges, then workers claim these intervals. When a decision splits an interval, an idle thread can resume an independent branch from the saved clustering state. For example, `workers = 6L` requests six workers. Results are assembled in resolution order.
 
-使用对象列顺序作为细胞顺序，正增益平局取较小的当前群编号，零增益保留原位。聚合后按群内最早的原始细胞排序，沿用原图加权度。这个规则精确定义了“全部输出”的范围；Seurat 默认的随机起点和单例后处理可能给出不同结果。结果直接存放于 `obj@tools[["SUNLouvainPath"]]`。
+- **Rational-weight properties**. At the original graph level, a node can stay throughout the current resolution interval when a bound certifies that no alternative wins. For a singleton the bound uses precomputed edge thresholds. For a node in a multicell community it compares a lower bound on the current community's score with an upper bound on the sum of all positive contributions. Other visits proceed to candidate comparison. The search plan reports certified visit counts in `root_threshold_stays` and `root_multicell_stays`.
 
-引擎分别运行临界点和符号右极限。每次访问一个节点时，先选出目标群，再以精确整数运算找出有其他候选群可能超过它的首个交点。取整次运行中这些交点的最小值，即可确定本次轨迹有效的开区间。默认搜索全部非负分辨率，当所有选择都没有未来交点时，最后一个区间延伸至无穷大。各区间的结果按分辨率顺序整合，跨区间重复出现的划分只占一列。该实现将 HESC 分析中的交点筛选推广到包支持的无向非负权图。
+- **Branch continuation**. Resolutions share their progress until their choices diverge. When the endpoint winners differ, the scanner first checks their crossing. If it lies inside the interval and their common score is maximal there, these two lines certify the winner on each side. The exact tie rule chooses the winner at the crossing itself, which can be a third group. Other cases use the full upper envelope.
+- **Move reuse**. The scanner caches the total weight from a node to each candidate group and updates affected records after a move.
+- **Contraction inheritance**. When a group becomes a single node, the scanner reuses or sums existing connection weights. A node that stayed alone in the final sweep of the previous level can reuse that decision on the first sweep of the new level if the remaining volume in its current group is zero. Every candidate group then combines targets whose previous scores were all nonpositive, so its score is also nonpositive.
 
-固定建图近邻数的 Jaccard 图满足关于细胞数的多项式时间论证。对于一般加权图，精确枚举仍然适用，但以整数化总边权计的上界可能很大。返回表仅描述这里定义的算法；推荐分辨率处的标签可直接从 `partitions` 取出。
+To migrate from Beta 7, remove `branch_continuation`, `reuse_moves` and `contraction_inheritance` from `simple.control`. If these were its only entries, omit the entire list. Keep any other settings such as `workers` or `r_max`. For code that also reads historical results, `settings$simple.control` continues to record the three built-in features. Under `settings$search_plan`, `inheritance_candidates` counts visits checked for a reusable stay, and `inherited_stays` counts successful skips.
 
-0.2.0 的安装包在 SUN 论文的 GSE85066 HESC 原始 RNA_snn 上重现了先前独立计算的 975 种划分和 992 个连续区间。498 个细胞的逐细胞标签、每个区间的精确端点与开闭、全部经典模块度分数和最早推荐分辨率均已核对。另有不超过 10 个细胞的回归用例，涵盖并列最高、仅在一个精确端点出现的分群，以及最早区间左端开放的情形。设置表中的 `algorithm` 标识确定性规则，`package_version` 记录实际执行的软件版本。
+On a fixed Seurat SNN graph, MML enumerates the partitions returned by the selected fixed-rule Louvain or Leiden algorithm as resolution varies. By default it returns all partitions with up to 101 clusters. Choose `max_clusters = 50` for studies targeting up to 50 clusters, or `max_clusters = Inf` to include every cluster count. The independent resolution limit `r_max` includes a user-supplied finite endpoint. The first example above shows a serial run and the result tables stored in the Seurat object.
+
+### How the default mode converts edge weights
+
+Typical SNN weights already lie between zero and one, giving `scale=1`. When some weights exceed one, auto first divides all off-diagonal weights by the same `scale = max(1, largest off-diagonal weight)` before choosing fractions.
+
+- With `k` omitted, auto searches for the smallest compatible dictionary up to 65536. For an ordinary SNN (`scale=1`), it recognizes Jaccard fractions stored as their canonical binary64 values. For `scale>1`, it checks whether each exact ratio of the stored weight to the scale is a dictionary entry. When approximation is needed, it compares the maximum absolute errors for `k = 1,…,128` exactly. A tie goes to the smaller `k`.
+- Supplying a positive integer `k` selects the table for `min(k,65536)`. Each positive edge takes the closest fraction `t/(2k-t)` for `t = 1,…,k`. If rounding obscures which side of a midpoint contains the ratio, the comparison uses the original stored weight and scale exactly. A midpoint tie goes to the smaller `t`. For weights 7 and 15 with `k=4`, the ratio 7/15 is halfway between 1/3 and 3/5 and maps to 1/3.
+- For example, with `k=2` and `scale=1`, an edge of weight 0.36 becomes 1/3, a difference of about 0.0267. MML records the actual maximum error and enumerates the transformed graph for any error magnitude. Zeros stay zero, positive diagonal entries become one, and every edge still connects the same pair of cells.
+
+`out$auto_graph` stores the transformed sparse graph. Enumeration and classical modularity scoring use its associated exact fractions. Inspect `out$settings$auto_weights` for the selection method (`exact_match`, `minimax` or `supplied`), the limits `initial_k_limit` and `k_limit`, the selected `k_used`, `scale` and diagnostics. The reported errors compare the standard double values stored before and after conversion. Each undirected off-diagonal edge is counted once. `edge_count` counts all such edges, and `changed_edges` counts those whose weights changed. `max_abs_change` compares transformed and original weights. `max_scaled_error` reports the largest absolute difference between transformed and scaled source weights. Use `weights="jaccard", k=20L` to require an exact encoding at a known construction count. Use `weights="stored"` and omit `k` to enumerate using the exact binary rationals stored in the source graph.
+
+### The transformed graph meets the weight condition for polynomial enumeration
+
+With `k` capped at 65536, all possible edge weights come from a finite list of fractions independent of cell count. A common denominator converts them to bounded integers. A graph on `n` cells has at most `n(n-1)/2` undirected off-diagonal edges, so its total weighted degree after this conversion is bounded by a constant times `n²`. The new Lean theorem starts from any such symmetric encoded graph, ignoring the diagonal. Its input consists of the integer codes. These may come from neighbour lists or directly from projected weights. For fixed `K=65536` and `n>0`, `arithmetic_n14` gives a uniform bound of `C(K) n^14` even when the selected `k ≤ K` differs between graphs. This counts arithmetic operations of the deterministic Simple reference algorithm on the encoded graph, charging one step for each exact scalar operation. The `scores_exact` theorem shows that the scored rows contain precisely the partitions reachable at nonnegative resolutions, each with its classical modularity. [Simple encoded-graph proof](../proofs/AutoProjection.lean)
+
+In the package, `r_max` and `max_clusters` can further restrict the output. Input conversion and the production R/C++ binary are tested separately from the reference cost model. Seurat Louvain also has separate start and iteration settings. A separate Leiden proof bounds its model by `O(n^21)` candidate score entries for fixed `n.iter`. [Lean proof files](../proofs)
+
+`partitions` contains cell memberships for each retained partition. `intervals` reports the exact endpoints and boundary inclusion flags for the retained partitions, including single points. Excluded resolutions can leave gaps. If the requested domain has no eligible partition, the cell table contains only cell names, both the interval and score tables have zero rows, and the recommendation status is `no_eligible_partition`.
+
+Classical modularity is an optional score. The `scores$is_max` flag identifies all tied maxima among retained candidates. When the first maximizing interval is open on its left, `recommendation` reports the infimum and an attainable representative resolution. Researchers can also apply another score directly to the memberships in `partitions`.
+
+The Simple engine uses input edge weights and weighted degrees to certify a high-resolution tail that it can skip, and retains qualifying partitions even if they reappear after cluster count exceeds the cap. `settings$r_max` records the requested resolution limit. `settings$search_plan` describes the upper scan boundary and its inclusion flag. The default is `split_points = "auto"` with up to four available cores. Set `split_points = c(0.5, 1, 2)` to reproduce the earlier initial ranges. Use `workers = 1L, split_points = numeric(0)` for a serial, unsplit search. Off-diagonal weights use exact Jaccard fractions or the exact rational representation of stored doubles. See `?EnumerateLouvain` for all arguments.
+
+The second example above verifies both offline datasets. The verifier uses `max_clusters = Inf` internally to compare against the full reference paths. The 498-cell HESC graph has 975 distinct full-path partitions and 992 resolution segments.
+
+### Seurat 5.5 Louvain
+
+The Seurat example above runs algorithm 1 with ten starts, requests exact partitions at two resolutions and returns the complete continuous path.
+
+- **Engine and domain.** `louvain_engine = "simple"` is the default. Only the selected named list, `simple.control` or `seurat.control`, is evaluated. Its `graph`, `k`, `weights`, `split_points`, `r_max`, `workers` and `max_clusters` override the corresponding top-level settings. The Simple certificate and the existing Lean proof concern the original algorithm. The Seurat engine numbers cells in graph column order and traces optimizer comparisons at exact points and their right limits, including crossings between restart score lines. Computational cost depends on the executed traces.
+- **Optimizer.** `algorithm = 1` (also `"louvain"`) selects original Louvain and `2` adds multilevel refinement. `modularity.fxn = 1` uses degree weights over the requested domain. With `2`, node weights are one and the domain ends at `min(r_max, 1)`, inclusive. Inspect `settings$r_max` and `settings$effective_r_max` for the requested and effective limits. Defaults are `n.start = 10`, `n.iter = 10` (maximum outer iterations per start) and `random.seed = 0` (Java RNG). The earliest start wins equal scores. Final partitions are separately scored by classical modularity.
+- **Singletons.** With `group.singletons = TRUE`, each singleton is assigned in turn to the nonsingleton group with the highest mean SNN weight, with R's default sampling rules and seed 1 for ties. MML preserves the caller's RNG state. With all cells singleton, native TRUE can fail for lack of a recipient; MML retains the separate cells. `FALSE` pools singletons under the label `singleton`, following Seurat 5.5's sequential branch. Its native multiworker branch omits this argument in the postprocessing call; MML honours the selected setting with any worker count. On a graph without off-diagonal edges, MML defines an all-singleton raw result and applies the selected postprocessing.
+- **Queries and output.** `resolution` defaults to `0.8`; supply a vector or exact fraction strings for additional queries, or `NULL` for none. The effective continuous domain is always enumerated. `raw$partitions` stores the size-ordered raw optimizer IDs plus one and `raw$intervals` stores their path. `partitions` stores distinct, canonically numbered final assignments after postprocessing and the cluster cap. `queries` preserves input order and reports `ok`, `filtered_max_clusters`, `outside_r_max` or `outside_modularity_domain`. `query_idents` stores native-style factor labels for successful queries and NA for unavailable results. In-domain filtered queries retain a raw ID.
+- **Argument mapping.** `graph.name` aliases `graph`; both must select the same input. `cluster.name` names query columns and `verbose` controls feedback. Results go into the object's tools slot, preserving its active identities. Algorithm 3 (SLM) and the deprecated `method` raise an error. `temp.file.location` accepts a path for compatibility and has no effect on in-memory computation. `edge.file.name` accepts only NULL or an empty string.
+- **Arithmetic.** For two cells joined by a single edge of weight `49/64`, set `weights="stored"` and take resolution 2, algorithm 1, objective 1, one start and iteration, and seed 0. The exact move gain is zero and the optimizer returns two singletons. Native double arithmetic gives a positive gain of about `1.11e-16` and merges the cells despite the exactly representable inputs. [Seurat R interface](https://github.com/satijalab/seurat/blob/v5.5.0/R/clustering.R) · [Original optimizer](https://github.com/satijalab/seurat/blob/v5.5.0/src/ModularityOptimizer.cpp)
+
+### Switch to Leiden with algorithm = 4L
+
+In Seurat mode change `algorithm = 1L` to `algorithm = 4L` or `"leiden"`. The example enumerates the entire closed interval and looks up two rational resolutions.
+
+```r
+obj <- EnumerateLouvain(obj, graph = "RNA_snn", louvain_engine = "seurat", r_max = 1,
+    seurat.control = list(algorithm = 4L, random.seed = 1L, n.iter = 10L,
+                          resolution = c("1/2", "4/5")))
+out <- SeuratObject::Tool(obj, slot = "SUNLouvainPath")
+out$queries
+out$raw$partitions
+out$partitions
+```
+
+Algorithm 4 follows Seurat 5.5's default leidenbase 0.1.36 RBConfiguration route. Every positive matrix entry is one directed unit arc, and positive diagonal entries are loops. Using a fixed seed, the optimizer shuffles visits, moves vertices, refines communities under the coarse partition and aggregates the graph. Singleton postprocessing and classical modularity scoring use the off-diagonal weights of the selected mode, including those of `auto_graph` in the default mode. Changing weights can therefore affect final labels and scores even when the raw optimizer path is identical.
+
+Seeds below one map to one. `n.iter` specifies the number of outer iterations. This backend uses a single trajectory independently of `n.start` and `modularity.fxn`. Supply `initial.membership` as one-based group IDs and `node.sizes` as positive integers in graph column order. The alternative igraph backend and CPM objective raise an explicit error. MML uses exact arithmetic at breakpoints and extends the native positive resolution domain to zero. The `max_clusters` filter applies after singleton handling. Raw optimizer assignments are available in `out$raw`.
+
+Junbo Wang, Guobin Li and Jianyou Liao developed MML with assistance from GPT-6.2 Astra. The authors take joint responsibility for the reported results. The manuscript is in preparation. Please contact the authors before citing. [Junbo Wang](mailto:1124315977@qq.com) · [Guobin Li](mailto:434471183@qq.com) · [Jianyou Liao](mailto:liaojy3@mail.sysu.edu.cn)

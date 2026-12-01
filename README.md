@@ -6,19 +6,17 @@
 
 Define a score for your research question and apply it to every eligible partition. You can compare assignments by several criteria or select the best for a particular criterion using the same output. Classical Newman–Girvan modularity $Q$ is one optional metric. Its scores are included in the R package.
 
-## MML Beta 10 is recommended for new analyses
+## MML Beta 13 is recommended for new analyses
 
-[Windows binary for R 4.6.x (x64)](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9010-beta.10/SUNLouvainPath_0.3.1.9010.zip) · [R source package](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9010-beta.10/SUNLouvainPath_0.3.1.9010.tar.gz) · [Beta 10 release notes](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/tag/v0.3.1.9010-beta.10)
+The Simple Louvain engine uses the input graph to choose initial resolution intervals. As the search runs, an idle worker can pick up a new branch and continue from the clustering state saved at the split. Sampling up to 4,096 edges guides the initial cuts. MML still searches the full requested resolution range, including exact endpoints.
 
-### Python packages
+On two healthy fibroblast SNN graphs, four workers enumerated the complete path in **123.66 seconds for 5,000 cells** (18,147 partitions) and **585.11 seconds for 10,000 cells** (38,805 partitions). Both measurements cover the full R call on prebuilt graphs, with every cluster count retained. [Benchmark and settings](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/v0.3.1.9013-beta.13/validation/BETA13_BENCHMARK.md)
 
-Python 3.10+ users can run the Beta 10 C++ kernels directly on SciPy sparse matrices or AnnData SNN graphs. The Python package runs independently of R.
+**R.** Install `SUNLouvainPath` 0.3.1.9013 from the [Windows x64 binary for R 4.6.x](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9013-beta.13/SUNLouvainPath_0.3.1.9013.zip) or [R source package](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9013-beta.13/SUNLouvainPath_0.3.1.9013.tar.gz).
 
-[Windows x64 wheel](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9010-beta.10/mml_clustering-0.3.1b10-py3-none-win_amd64.whl) · [Linux x86-64 wheel](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9010-beta.10/mml_clustering-0.3.1b10-py3-none-manylinux_2_28_x86_64.whl) · [Installation and examples](python/README.md)
+**Python.** Python 3.10+ users can run `mml-clustering` 0.3.1b13 directly on SciPy sparse matrices and AnnData SNN graphs. [Windows x64 wheel](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9013-beta.13/mml_clustering-0.3.1b13-py3-none-win_amd64.whl) · [Linux x86-64 wheel](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9013-beta.13/mml_clustering-0.3.1b13-py3-none-manylinux_2_28_x86_64.whl) · [Python source package](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9013-beta.13/mml_clustering-0.3.1b13.tar.gz) · [Installation and examples](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/v0.3.1.9013-beta.13/python/README.md)
 
-Beta 10 uses exact comparisons when mapping rescaled edge weights to their nearest Jaccard fraction and when choosing the table with the smallest maximum error. It also speeds up the Simple engine’s search for resolution boundaries and its classical modularity scoring. On the same frozen 1,000-cell healthy fibroblast graph with four workers, the full path took 215.05 seconds in the recorded Beta 5 run and a median of 12.58 seconds across three Beta 10 runs. Both versions found 2,796 partitions in 2,882 intervals.
-
-[Beta release archive](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/v0.3.1.9010-beta.10/archive/beta-releases/README.md) · [Stable release v0.3.0](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/tag/v0.3.0) · [Mathematical proof](docs/MATHEMATICAL_PROOF.md) · [Lean proofs](lean/)
+[Beta 13 release notes](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/tag/v0.3.1.9013-beta.13) · [SHA-256 checksums](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9013-beta.13/SHA256SUMS) · [Download the Lean proofs](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9013-beta.13/MML_Beta13_Lean.zip) · [Beta release archive](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/v0.3.1.9013-beta.13/archive/beta-releases/README.md) · [Stable release v0.3.0](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/tag/v0.3.0) · [Mathematical proof](docs/MATHEMATICAL_PROOF.md) · [Lean sources](lean/)
 
 ## MML covers every reachable partition
 
@@ -73,14 +71,14 @@ ROGUE measures within-cluster expression homogeneity using gene read-count estim
 
 ## MML is distributed as an R package
 
-Install `SUNLouvainPath` 0.3.1.9010 (MML Beta 10) in R using the commands for your platform.
+Install `SUNLouvainPath` 0.3.1.9013 (MML Beta 13) in R using the commands for your platform.
 
 **64-bit x86 Windows, R 4.6.x.** Install the precompiled binary in R.
 
 ```r
 install.packages(c("Matrix", "parallelly", "Rcpp", "SeuratObject", "withr"))
-release_url <- "https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9010-beta.10"
-install.packages(paste0(release_url, "/SUNLouvainPath_0.3.1.9010.zip"),
+release_url <- "https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9013-beta.13"
+install.packages(paste0(release_url, "/SUNLouvainPath_0.3.1.9013.zip"),
                  repos = NULL, type = "win.binary")
 ```
 
@@ -88,8 +86,8 @@ install.packages(paste0(release_url, "/SUNLouvainPath_0.3.1.9010.zip"),
 
 ```r
 install.packages(c("Matrix", "parallelly", "Rcpp", "SeuratObject", "withr", "BH"))
-release_url <- "https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9010-beta.10"
-install.packages(paste0(release_url, "/SUNLouvainPath_0.3.1.9010.tar.gz"),
+release_url <- "https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9013-beta.13"
+install.packages(paste0(release_url, "/SUNLouvainPath_0.3.1.9013.tar.gz"),
                  repos = NULL, type = "source")
 ```
 
@@ -121,7 +119,7 @@ mml$scores[mml$scores$is_max, c("partition", "n_clusters", "modularity")]
 # P6    8    0.8633487
 ```
 
-For your own SNN graph, `EnumerateLouvain()` searches all nonnegative resolutions by default. Beta 10 retains partitions with at most 101 clusters unless you set `max_clusters = Inf` to include every cluster count. Set `workers = 1L` for sequential execution or use `workers` and `split_points` to distribute intervals across threads. With a finite `r_max`, the candidates cover the selected range. [R package and parallel options](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/v0.3.1.9010-beta.10/SUNLouvainPath/README.md)
+For your own SNN graph, `EnumerateLouvain()` searches all nonnegative resolutions by default. Beta 13 retains partitions with at most 101 clusters unless you set `max_clusters = Inf` to include every cluster count. Set `workers = 1L` for sequential execution or set `workers` to the desired thread count. The Simple default `split_points = "auto"` chooses graph-specific cuts. Supply a vector of split points to select the initial intervals yourself. With a finite `r_max`, the candidates cover the selected range. [R package and parallel options](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/v0.3.1.9013-beta.13/SUNLouvainPath/README.md)
 
 ## Authors
 

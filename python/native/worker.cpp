@@ -1,4 +1,4 @@
-// Python's private worker. The numerical kernels are shared with MML Beta 10.
+// Python's private worker. The numerical kernels are shared with MML Beta 13.
 #include "api.h"
 #include <boost/json/src.hpp>
 #include <array>
@@ -160,13 +160,18 @@ js::object evaluate(const js::object& c) {
     for (double x:w) if (!(x>0) || !std::isfinite(x)) throw std::invalid_argument("Invalid graph weight.");
     if (!std::is_sorted(w.begin(),w.end())) throw std::invalid_argument("Weight dictionary must be sorted.");
     auto weights=encode(w,text("weights"),k,n);
-    const auto requested=resolution_ranges_cpp(js::value_to<Strings>(c.at("splits")),text("r_max"));
+    const auto engine=text("engine");
+    auto points=js::value_to<Strings>(c.at("splits"));
+    const bool automatic=points.size()==1 && points.front()=="auto";
+    if (automatic) points=engine=="seurat" ? Strings{"1/2","1","2"} : Strings{};
+    const auto requested=resolution_ranges_cpp(points,text("r_max"));
     auto limit=requested.get<std::string>("r_max");
     auto splits=requested.get<Strings>("split_points");
-    const auto engine=text("engine");
     Table path;
     if (engine=="simple") {
-        path=enumerate_capped_parallel_cpp(n,i,j,types,weights.values,weights.overlap,weights.k,splits,limit,workers,cap);
+        path=enumerate_capped_parallel_cpp(n,i,j,types,weights.values,weights.overlap,weights.k,
+            automatic ? Strings{"auto"} : splits,limit,workers,cap);
+        if (automatic) splits=path.get<Table>("search_plan").get<Strings>("scan_split_points");
     } else if (engine=="seurat") {
         const int algorithm=integer("algorithm"), fxn=integer("fxn");
         const int iter=integer("iterations"), seed=integer("seed");

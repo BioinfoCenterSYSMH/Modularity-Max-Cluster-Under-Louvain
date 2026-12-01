@@ -64,6 +64,8 @@ IntervalData eligible_partitions(IntervalData block, int max_clusters) {
     IntervalData kept;
     kept.inheritance_candidates = block.inheritance_candidates;
     kept.inherited_stays = block.inherited_stays;
+    kept.root_threshold_stays = block.root_threshold_stays;
+    kept.root_multicell_stays = block.root_multicell_stays;
     std::vector<int> ids(block.partitions.size(), 0);
     for (std::size_t i = 0; i < block.partitions.size(); ++i) {
         poll_path_interrupt();

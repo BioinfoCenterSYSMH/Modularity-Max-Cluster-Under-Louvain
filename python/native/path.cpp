@@ -1,5 +1,6 @@
 #include "types.h"
 #include "interval_threads.h"
+#include "branch_pool.h"
 #include "path_common.h"
 #include <boost/multiprecision/cpp_int.hpp>
 #include <algorithm>
@@ -331,16 +332,45 @@ IntervalData scan_interval_legacy(const Network& graph, const Integer& total, Ra
 
 #include "structural.h"
 #include "cluster_cap.h"
+#include "initial_ranges.h"
 
 IntervalData scan_parallel(const StructuralPlan& plan, const std::vector<Rational>& starts,
                            const std::optional<Rational>& limit, bool include_upper,
-                           int workers, int max_clusters) {
-    auto blocks = map_intervals(starts.size(), workers, [&](std::size_t idx) {
+                           int max_clusters, mml_branch_pool::Stats& stats) {
+    std::vector<IntervalData> blocks(starts.size());
+    auto evaluate = [&](std::size_t idx) {
         const bool last = idx + 1 == starts.size();
         auto end = last ? limit : std::optional<Rational>(starts[idx + 1]);
-        return eligible_partitions(plan.scan(starts[idx], end, last && include_upper), max_clusters);
-    });
+        blocks[idx] = eligible_partitions(plan.scan(starts[idx], end, last && include_upper), max_clusters);
+    };
+    if (stats.busy.size() == 1) {
+        const auto start = mml_branch_pool::Clock::now();
+        for (std::size_t i = 0; i < starts.size(); ++i) evaluate(i);
+        stats.wall = stats.busy[0] = mml_branch_pool::seconds(mml_branch_pool::Clock::now() - start);
+        stats.roots[0] = static_cast<double>(starts.size());
+    } else {
+        mml_branch_pool::Pool pool(stats);
+        pool.run(starts.size(), evaluate);
+    }
     return merge_intervals(std::move(blocks));
+}
+
+int simple_workers(const StructuralPlan& plan, const std::vector<Rational>& starts,
+                   const std::optional<Rational>& limit, int workers) {
+    if (limit && *limit == 0) return 1;
+    const auto hardware = std::max(1u, std::thread::hardware_concurrency());
+    std::size_t usable = std::min(static_cast<unsigned>(workers), hardware);
+    if (!plan.can_branch()) usable = std::min(usable, starts.size());
+    return static_cast<int>(usable);
+}
+
+mmlio::Table scheduler_metadata(const mml_branch_pool::Stats& stats) {
+    const auto n = stats.busy.size();
+    return mmlio::Table::create(mmlio::fields["mode"] = n == 0 ? "empty" : n == 1 ? "serial" : "dynamic_branches",
+                              mmlio::fields["pool_wall_seconds"] = stats.wall,
+                              mmlio::fields["worker_busy_seconds"] = stats.busy,
+                              mmlio::fields["root_jobs"] = stats.roots,
+                              mmlio::fields["branch_jobs"] = stats.branches);
 }
 
 mmlio::Table to_r(const IntervalData& path, const Integer& total, int n) {
@@ -407,15 +437,21 @@ mmlio::Table enumerate_parallel_cpp(int n, mmlio::Ints i, mmlio::Ints j,
                                   mmlio::Reals overlap, int k, mmlio::Strings split_points,
                                   std::string r_max, int workers) {
     auto limit = upper_limit(r_max);
-    auto starts = interior_splits(split_points, limit);
-    starts.insert(starts.begin(), Rational(0));
     if (workers < 1) mmlio::fail("workers must be a positive integer.");
     Integer total = 0;
     auto graph = build_graph(n, i, j, type, values, overlap, k, total);
     const StructuralPlan plan(graph, total);
-    const auto path = scan_parallel(plan, starts, limit, limit.has_value(), workers, 0);
+    const auto initial = initial_ranges(plan, split_points, limit, workers, false);
+    const auto starts = initial.starts();
+    mml_branch_pool::Stats stats(simple_workers(plan, starts, limit, workers));
+    const auto path = scan_parallel(plan, starts, limit, limit.has_value(), 0, stats);
     mmlio::Table result = to_r(path, total, n);
-    result["search_plan"] = plan.metadata(path);
+    auto meta = plan.metadata(path);
+    meta["initial_plan"] = initial.metadata();
+    meta["scan_split_points"] = initial.cut_text();
+    meta["scheduler"] = scheduler_metadata(stats);
+    meta["effective_workers"] = static_cast<int>(stats.busy.size());
+    result["search_plan"] = meta;
     return result;
 }
 
@@ -443,13 +479,12 @@ mmlio::Table enumerate_capped_parallel_cpp(int n, mmlio::Ints i, mmlio::Ints j,
     const bool cut = bound && (!requested || *bound <= *requested);
     const auto limit = cut ? bound : requested;
     const bool include_upper = !cut && requested.has_value();
-    auto starts = interior_splits(split_points, limit);
-    mmlio::Strings actual_splits(starts.size());
-    for (std::size_t idx = 0; idx < starts.size(); ++idx) actual_splits[idx] = starts[idx].str();
-    starts.insert(starts.begin(), Rational(0));
-    int used = impossible ? 0 : std::min(static_cast<std::size_t>(workers), starts.size());
+    const auto initial = initial_ranges(plan, split_points, limit, workers, impossible);
+    const auto starts = initial.starts();
+    const int used = impossible ? 0 : simple_workers(plan, starts, limit, workers);
+    mml_branch_pool::Stats stats(used);
     IntervalData path;
-    if (!impossible) path = scan_parallel(plan, starts, limit, include_upper, used, cap);
+    if (!impossible) path = scan_parallel(plan, starts, limit, include_upper, cap, stats);
     mmlio::Table result = to_r(path, total, n);
     auto meta = plan.metadata(path);
     meta["cluster_bound"] = bound ? bound->str() : std::string("Inf");
@@ -457,8 +492,10 @@ mmlio::Table enumerate_capped_parallel_cpp(int n, mmlio::Ints i, mmlio::Ints j,
     if (!impossible) scanned[0] = limit ? limit->str() : std::string("Inf");
     meta["scan_r_max"] = scanned;
     meta["scan_upper_closed"] = include_upper;
-    meta["scan_split_points"] = actual_splits;
+    meta["scan_split_points"] = initial.cut_text();
+    meta["initial_plan"] = initial.metadata();
     meta["effective_workers"] = used;
+    meta["scheduler"] = scheduler_metadata(stats);
     result["search_plan"] = meta;
     return result;
 }

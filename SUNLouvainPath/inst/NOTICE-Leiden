@@ -1,0 +1,14 @@
+The Leiden optimizer follows the RBConfiguration workflow in leidenbase
+0.1.36, which contains leidenalg 0.8.10 and igraph 0.9.8. The MML
+implementation uses exact integer comparisons and a parametric path scan.
+
+leidenbase: Brent Ewing and contributors, GPL-3.
+https://github.com/cole-trapnell-lab/leidenbase
+leidenalg: Vincent Traag and contributors, GPL-3.
+https://github.com/vtraag/leidenalg
+igraph: Gabor Csardi, Tamas Nepusz and contributors, GPL-2 or later.
+https://igraph.org
+
+Traag VA, Waltman L, van Eck NJ. From Louvain to Leiden: guaranteeing
+well-connected communities. Scientific Reports 9, 5233 (2019).
+https://doi.org/10.1038/s41598-019-41695-z
