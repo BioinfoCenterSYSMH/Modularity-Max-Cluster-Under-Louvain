@@ -8,9 +8,9 @@ Define a score for your research question and apply it to every eligible partiti
 
 ## MML Beta 13 is recommended for new analyses
 
-The Simple Louvain engine uses the input graph to choose initial resolution intervals. As the search runs, an idle worker can pick up a new branch and continue from the clustering state saved at the split. Sampling up to 4,096 edges guides the initial cuts. MML still searches the full requested resolution range, including exact endpoints.
+MML’s Simple Louvain engine uses the input graph to choose initial resolution intervals. As the search runs, an idle worker can pick up a new branch and continue from the clustering state saved at the split. Sampling up to 4,096 edges guides the initial cuts. MML still searches the full requested resolution range, including exact endpoints.
 
-On two healthy fibroblast SNN graphs, four workers enumerated the complete path in **123.66 seconds for 5,000 cells** (18,147 partitions) and **585.11 seconds for 10,000 cells** (38,805 partitions). Both measurements cover the full R call on prebuilt graphs, with every cluster count retained. [Benchmark and settings](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/v0.3.1.9013-beta.13/validation/BETA13_BENCHMARK.md)
+On two healthy fibroblast SNN graphs, four workers enumerated the complete path in **123.66 seconds for 5,000 cells** (18,147 partitions) and **585.11 seconds for 10,000 cells** (38,805 partitions). Both measurements cover the full R call on prebuilt graphs, with every cluster count retained. [Benchmark and settings](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/v0.3.1.9013-beta.13-mml/validation/BETA13_BENCHMARK.md)
 
 On healthy fibroblast graphs with 1,000 to 20,000 cells, the four-worker Simple Louvain engine followed the empirical runtime curve $T(n) \approx 575(n/10{,}000)^{2.29}$ seconds on an Intel Core i7-13700K. At 20,000 cells, the engine enumerated **84,509 partitions in 2,750.26 seconds** (45 min 50 s). With a local R routine that assembled the output one column at a time, the full call took 2,759.29 seconds.
 
@@ -18,11 +18,11 @@ On healthy fibroblast graphs with 1,000 to 20,000 cells, the four-worker Simple 
 
 The points show elapsed time in the enumeration engine for four prebuilt SNN graphs ($k=20$), covering all nonnegative resolutions and all cluster counts. The 5,000-cell point averages two runs. [Observed and fitted times](docs/benchmarks/beta13-runtime-fit.tsv)
 
-**R.** Install `SUNLouvainPath` 0.3.1.9013 from the [Windows x64 binary for R 4.6.x](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9013-beta.13/SUNLouvainPath_0.3.1.9013.zip) or [R source package](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9013-beta.13/SUNLouvainPath_0.3.1.9013.tar.gz).
+**MML for R.** Install `MML` version 0.3.1.9013 from the [Windows x64 binary for R 4.6.x](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9013-beta.13-mml/MML_0.3.1.9013.zip) or [R source package](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9013-beta.13-mml/MML_0.3.1.9013.tar.gz).
 
-**Python.** Python 3.10+ users can run `mml-clustering` 0.3.1b13 directly on SciPy sparse matrices and AnnData SNN graphs. [Windows x64 wheel](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9013-beta.13/mml_clustering-0.3.1b13-py3-none-win_amd64.whl) · [Linux x86-64 wheel](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9013-beta.13/mml_clustering-0.3.1b13-py3-none-manylinux_2_28_x86_64.whl) · [Python source package](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9013-beta.13/mml_clustering-0.3.1b13.tar.gz) · [Installation and examples](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/v0.3.1.9013-beta.13/python/README.md)
+**MML for Python.** With Python 3.10 or later, install `mml-clustering` 0.3.1b13 and use `import mml_clustering` to run MML on SciPy sparse matrices and AnnData SNN graphs. [Windows x64 wheel](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9013-beta.13-mml/mml_clustering-0.3.1b13-py3-none-win_amd64.whl) · [Linux x86-64 wheel](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9013-beta.13-mml/mml_clustering-0.3.1b13-py3-none-manylinux_2_28_x86_64.whl) · [Python source package](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9013-beta.13-mml/mml_clustering-0.3.1b13.tar.gz) · [Installation and examples](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/v0.3.1.9013-beta.13-mml/python/README.md)
 
-[Beta 13 release notes](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/tag/v0.3.1.9013-beta.13) · [SHA-256 checksums](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9013-beta.13/SHA256SUMS) · [Download the Lean proofs](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9013-beta.13/MML_Beta13_Lean.zip) · [Beta release archive](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/v0.3.1.9013-beta.13/archive/beta-releases/README.md) · [Stable release v0.3.0](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/tag/v0.3.0) · [Mathematical proof](docs/MATHEMATICAL_PROOF.md) · [Lean sources](lean/)
+[Beta 13 release notes](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/tag/v0.3.1.9013-beta.13-mml) · [SHA-256 checksums](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9013-beta.13-mml/SHA256SUMS) · [Download the Lean proofs](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9013-beta.13-mml/MML_Beta13_Lean.zip) · [Beta release archive](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/v0.3.1.9013-beta.13-mml/archive/beta-releases/README.md) · [Stable release v0.3.0](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/tag/v0.3.0) · [Mathematical proof](docs/MATHEMATICAL_PROOF.md) · [Lean sources](lean/)
 
 ## MML covers every reachable partition
 
@@ -54,8 +54,8 @@ Single-cell workflows can store the pruned SNN as a sparse graph and scan its no
 <summary>Derivation of the sparse bound</summary>
 
 1. **Count the possible boundaries.** With fixed $k$, clearing the Jaccard denominators gives an integer weight per edge bounded by a constant depending only on $k$. Thus the sum of the scaled weighted degrees is $T=O_k(m)$. For $T>0$, a scaled partition score is $Ta-rb$, where $a$ and $b$ are integers with $0\le a\le T$ and $0\le b\le T^2$. Every isolated crossing has the form $T\Delta a/\Delta b$, so there are $O(T^3)$ candidate boundaries. Checking each point and its right-hand limit gives $O(T^3)$ trajectories. [Crossing count](lean/BreakpointCount.lean)
-2. **Count the work per trajectory.** Each accepted move advances among $O(T^3)$ coefficient pairs, with slope breaking equal-score ties in a right-limit trace. Contraction preserves the score, and each of at most $n$ levels adds at most one sweep with unchanged assignments. Therefore a trajectory uses $O(T^3+n)$ sweeps. Visiting only stored edges and the neighboring candidate communities costs $O(n+m)$ per sweep. With $m=O(n)$ this gives $O_k(n^3)\times O_k(n^3)\times O(n)=O_k(n^7)$ for all sweeps. [Move loop](SUNLouvainPath/src/path.cpp#L60)
-3. **Include contraction and output.** For $B=O(T^3)$ outputs before deduplication, even pairwise comparisons of $n$-cell membership vectors cost at most $O(nB^2)=O_k(n^7)$. Scoring the distinct outputs by classical modularity adds $O(B(n+m))$. In the C++ implementation, sweeps iterate over an adjacency map and accumulate candidate weights in indexed arrays. Ordered-map insertions during a contraction can cost $O(m\log n+n)$ per level. Over at most $n$ levels per trajectory this contributes at most $O_k(n^5\log n)$ in the sparse case. The ordered map for partition keys needs at most $O(nB\log(B+1))$ comparisons of cell labels. Both terms fit within the stated operation bound. [Contraction](SUNLouvainPath/src/path.cpp#L125) · [Partition indexing](SUNLouvainPath/src/path.cpp#L312)
+2. **Count the work per trajectory.** Each accepted move advances among $O(T^3)$ coefficient pairs, with slope breaking equal-score ties in a right-limit trace. Contraction preserves the score, and each of at most $n$ levels adds at most one sweep with unchanged assignments. Therefore a trajectory uses $O(T^3+n)$ sweeps. Visiting only stored edges and the neighboring candidate communities costs $O(n+m)$ per sweep. With $m=O(n)$ this gives $O_k(n^3)\times O_k(n^3)\times O(n)=O_k(n^7)$ for all sweeps. [Move loop](MML/src/path.cpp#L135)
+3. **Include contraction and output.** For $B=O(T^3)$ outputs before deduplication, even pairwise comparisons of $n$-cell membership vectors cost at most $O(nB^2)=O_k(n^7)$. Scoring the distinct outputs by classical modularity adds $O(B(n+m))$. In the C++ implementation, sweeps iterate over an adjacency map and accumulate candidate weights in indexed arrays. Ordered-map insertions during a contraction can cost $O(m\log n+n)$ per level. Over at most $n$ levels per trajectory this contributes at most $O_k(n^5\log n)$ in the sparse case. The ordered map for partition keys needs at most $O(nB\log(B+1))$ comparisons of cell labels. Both terms fit within the stated operation bound. [Contraction](MML/src/path.cpp#L178) · [Partition indexing](MML/src/shared_scan.h#L36)
 
 </details>
 
@@ -75,16 +75,16 @@ ROGUE measures within-cluster expression homogeneity using gene read-count estim
 
 [Download scores for all 975 partitions (CSV)](docs/hesc/partition-scores.csv) · [Cluster assignments for the winning partitions](docs/hesc/winning-memberships.csv)
 
-## MML is distributed as an R package
+## Installing MML for R
 
-Install `SUNLouvainPath` 0.3.1.9013 (MML Beta 13) in R using the commands for your platform.
+Use the commands for your platform to install MML Beta 13 (version 0.3.1.9013). The package passed `R CMD check` on Windows, including all eight regression test suites. [R package tests](MML/tests/)
 
 **64-bit x86 Windows, R 4.6.x.** Install the precompiled binary in R.
 
 ```r
 install.packages(c("Matrix", "parallelly", "Rcpp", "SeuratObject", "withr"))
-release_url <- "https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9013-beta.13"
-install.packages(paste0(release_url, "/SUNLouvainPath_0.3.1.9013.zip"),
+release_url <- "https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9013-beta.13-mml"
+install.packages(paste0(release_url, "/MML_0.3.1.9013.zip"),
                  repos = NULL, type = "win.binary")
 ```
 
@@ -92,8 +92,8 @@ install.packages(paste0(release_url, "/SUNLouvainPath_0.3.1.9013.zip"),
 
 ```r
 install.packages(c("Matrix", "parallelly", "Rcpp", "SeuratObject", "withr", "BH"))
-release_url <- "https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9013-beta.13"
-install.packages(paste0(release_url, "/SUNLouvainPath_0.3.1.9013.tar.gz"),
+release_url <- "https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9013-beta.13-mml"
+install.packages(paste0(release_url, "/MML_0.3.1.9013.tar.gz"),
                  repos = NULL, type = "source")
 ```
 
@@ -102,9 +102,9 @@ install.packages(paste0(release_url, "/SUNLouvainPath_0.3.1.9013.tar.gz"),
 The bundled example reruns the enumeration and checks cell assignments, exact interval endpoints, modularity scores and the recommendation against the reference results. Each row of `mml$partitions` represents a cell. Each column beginning with `P` gives the cluster labels for one partition.
 
 ```r
-library(SUNLouvainPath)
+library(MML)
 hesc <- VerifyLouvainExample("hesc")
-mml <- SeuratObject::Tool(hesc, slot = "SUNLouvainPath")
+mml <- MMLResults(hesc)
 mml$partitions[1:5, c("cell", "P6", "P8")]
 ```
 
@@ -125,7 +125,7 @@ mml$scores[mml$scores$is_max, c("partition", "n_clusters", "modularity")]
 # P6    8    0.8633487
 ```
 
-For your own SNN graph, `EnumerateLouvain()` searches all nonnegative resolutions by default. Beta 13 retains partitions with at most 101 clusters unless you set `max_clusters = Inf` to include every cluster count. Set `workers = 1L` for sequential execution or set `workers` to the desired thread count. The Simple default `split_points = "auto"` chooses graph-specific cuts. Supply a vector of split points to select the initial intervals yourself. With a finite `r_max`, the candidates cover the selected range. [R package and parallel options](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/v0.3.1.9013-beta.13/SUNLouvainPath/README.md)
+For your own SNN graph, `EnumerateLouvain()` searches all nonnegative resolutions by default. Beta 13 retains partitions with at most 101 clusters unless you set `max_clusters = Inf` to include every cluster count. Set `workers = 1L` for sequential execution or set `workers` to the desired thread count. The Simple default `split_points = "auto"` chooses graph-specific cuts. Supply a vector of split points to select the initial intervals yourself. With a finite `r_max`, the candidates cover the selected range. [R package and parallel options](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/v0.3.1.9013-beta.13-mml/MML/README.md)
 
 ## Authors
 
@@ -137,4 +137,4 @@ Junbo Wang, Guobin Li, and Jianyou Liao developed MML with assistance from GPT-6
 
 [Louvain algorithm · Blondel et al., 2008](https://doi.org/10.1088/1742-5468/2008/10/P10008) · [Classical modularity · Newman & Girvan, 2004](https://doi.org/10.1103/PhysRevE.69.026113) · [Resolution parameter · Reichardt & Bornholdt, 2006](https://doi.org/10.1103/PhysRevE.74.016110)
 
-[Archived project homepage](docs/archive/README-before-MML.md) · [Original page with working historical links](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/168f96cf690151580b91c99a59655e68d2cabcf1/README.md) · [Repository license](LICENSE) · [R package license](SUNLouvainPath/DESCRIPTION)
+[R package before the rename (old branch)](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/tree/old) · [Archived project homepage](docs/archive/README-before-MML.md) · [Original page with working historical links](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/168f96cf690151580b91c99a59655e68d2cabcf1/README.md) · [Repository license](LICENSE) · [R package license](MML/DESCRIPTION)

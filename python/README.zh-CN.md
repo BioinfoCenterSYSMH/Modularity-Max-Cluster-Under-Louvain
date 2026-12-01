@@ -12,10 +12,10 @@ Simple 引擎在原图层使用“有理数性质”判断。当节点在整个�
 
 ~~~sh
 # Windows x64
-python -m pip install "https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9013-beta.13/mml_clustering-0.3.1b13-py3-none-win_amd64.whl"
+python -m pip install "https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9013-beta.13-mml/mml_clustering-0.3.1b13-py3-none-win_amd64.whl"
 
 # Linux x86-64 (glibc 2.28+)
-python -m pip install "https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9013-beta.13/mml_clustering-0.3.1b13-py3-none-manylinux_2_28_x86_64.whl"
+python -m pip install "https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9013-beta.13-mml/mml_clustering-0.3.1b13-py3-none-manylinux_2_28_x86_64.whl"
 ~~~
 
 pip 会安装 NumPy、SciPy 和 pandas。读写 H5AD 文件时再运行 `python -m pip install anndata`。从源码安装需先准备 C++17 编译器和 Boost 头文件（1.75 或以上，含 JSON 和 Multiprecision），然后执行 `python -m pip install mml_clustering-0.3.1b13.tar.gz`。`CXX`、`BOOST_INCLUDEDIR` 可指定编译器和头文件目录。计算在本机进行，数值数组通过每次调用独立的临时目录传输。
@@ -80,6 +80,6 @@ print(r.queries)
 
 默认 Simple 引擎使用 Beta 13 的确定性 Louvain 规则。Seurat 模式的算法 1、2、4 分别对应 Louvain、多层细化 Louvain、Leiden RBConfiguration 的精确算术路径。`r.raw` 提供单例处理前的分群，`r.query_idents` 提供所查询分辨率的细胞归属。Louvain 可设置 `n_start`、`n_iter`、`random_seed`、`group_singletons`、`modularity_fxn`；目标函数 2 的分辨率上限为 1。Leiden 使用正边支持上的有向单位弧，可设置 `initial_membership`（从 1 编号）与 `node_sizes`，经典模块度按加权非对角 SNN 计算。Seurat 原有的带点参数名也可使用。
 
-已有 Lean 证明覆盖投影图上确定性 Simple 参考算法的无遗漏枚举和多项式算术操作上界。Python 接口和发行包另通过与冻结 R 结果逐项比较验收。[Lean 证明](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9013-beta.13/MML_Beta13_Lean.zip)
+已有 Lean 证明覆盖投影图上确定性 Simple 参考算法的无遗漏枚举和多项式算术操作上界。Python 接口和发行包另通过与冻结 R 结果逐项比较验收。[Lean 证明](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9013-beta.13-mml/MML_Beta13_Lean.zip)
 
 开发者为王俊博、李国斌、廖建友。GPT 辅助开发，作者对发布成果负责。[GPL-3.0 许可证](COPYING)

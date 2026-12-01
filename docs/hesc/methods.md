@@ -33,3 +33,5 @@ Rscript score_silhouette.R hesc-pca.csv silhouette_scores.csv
 ```
 
 The score CSV gives one row per partition. A blank score and its status identify a candidate outside that metric’s scoring domain. The three `sccaf_correct_seed*` columns give correct predictions out of 249 per split. `first_r_lower` is the exact lower endpoint of the partition’s first interval. `first_r_included` records whether the partition is attained at that endpoint.
+
+[R package for reproducing the v0.3.0 analysis](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/tag/v0.3.0)

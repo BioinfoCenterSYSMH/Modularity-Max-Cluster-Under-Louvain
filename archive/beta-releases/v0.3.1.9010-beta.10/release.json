@@ -1,0 +1,78 @@
+{
+  "id": 463541027,
+  "tag_name": "v0.3.1.9010-beta.10",
+  "name": "MML Beta 10 · Faster resolution paths and exact Jaccard selection",
+  "html_url": "https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/tag/v0.3.1.9010-beta.10",
+  "created_at": "2026-11-30T15:10:34Z",
+  "published_at": "2026-11-30T15:10:50Z",
+  "body": "## Python packages · Python 安装包\n\nPython 3.10+ can use the same compiled Beta 10 kernels directly with SciPy and AnnData, independently of R. The Windows and Linux wheels include the native worker. The two public examples reproduce 12 and 975 partitions, and the frozen 1,000-cell graph reproduces all 2,796 partitions and 2,882 intervals. Python 版可直接分析 SciPy 或 AnnData 中的 SNN，无需安装 R；10 细胞、HESC 和冻结的 1,000 细胞结果均与 R 版一致。\n\n[Windows x64](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9010-beta.10/mml_clustering-0.3.1b10-py3-none-win_amd64.whl) · [Linux x86-64, glibc 2.28+](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9010-beta.10/mml_clustering-0.3.1b10-py3-none-manylinux_2_28_x86_64.whl) · [Python source · 源码](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9010-beta.10/mml_clustering-0.3.1b10.tar.gz) · [SHA-256](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9010-beta.10/PYTHON-SHA256SUMS) · [English](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/f018525dac1ee6593552a760bcc6250f55e450e9/python/README.md) · [简体中文](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/f018525dac1ee6593552a760bcc6250f55e450e9/python/README.zh-CN.md)\n\n## MML Beta 10 is recommended for new analyses\n\n[Windows package for R 4.6.x (x64)](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9010-beta.10/SUNLouvainPath_0.3.1.9010.zip) · [R source package](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9010-beta.10/SUNLouvainPath_0.3.1.9010.tar.gz) · [English guide](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/v0.3.1.9010-beta.10/README.md) · [简体中文说明](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/v0.3.1.9010-beta.10/README.zh-CN.md)\n\nThis prerelease combines faster full-path enumeration in the Simple Louvain engine with two accuracy fixes. When weights require rescaling, exact comparisons resolve which Jaccard fraction is nearest at a midpoint. When MML chooses an approximate table automatically, it compares the largest edge-weight error in each candidate table exactly. The Simple engine also reuses work across resolution branches and contracted graphs, reduces intersection calculations and speeds up classical modularity scoring.\n\nOn one frozen 1,000-cell healthy fibroblast SNN with four workers, full enumeration took **215.05 seconds in the original Beta 5 run** and **12.58 seconds in Beta 10** (median of three). The same-round Beta 9 median was 15.00 seconds. All 2,796 partitions, 2,882 intervals, exact endpoints, modularity scores and recommendations agreed. Both `r_max = Inf` and `max_clusters = Inf` were used.\n\nThe Lean proof covers complete enumeration of the projected graph for the fixed deterministic Simple reference algorithm and its polynomial arithmetic-operation bound. The distribution also includes the Leiden proof project, the R package tests and the ten-cell and HESC examples. [Lean proofs](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9010-beta.10/MML_Beta10_Lean.zip) · [Validation and timings](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/tree/v0.3.1.9010-beta.10/validation) · [SHA-256](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9010-beta.10/SHA256SUMS)\n\n## 新分析推荐下载 MML Beta 10\n\n这个预发行版加快了 Simple Louvain 的全分辨率枚举，并修复了自动转换边权的两处精度问题。归一化后的边权接近两个 Jaccard 分数的中点时，程序用精确比较选最近的分数；自动选表时，程序也用精确比较选出全图最大误差最小的表。\n\n在同一张 1,000 个健康成纤维细胞的图上，使用 4 个工作进程穷举全部分辨率与群数，Beta 5 的原始记录为 **215.05 秒**，Beta 10 三次运行的中位数为 **12.58 秒**，同批 Beta 9 为 15.00 秒。三者得到相同的 2,796 种划分、2,882 个区间、精确端点、经典模块度和推荐方案。\n\nLean 证明覆盖投影图上的确定性 Simple 参考算法，给出无遗漏枚举及多项式算术操作上界。证明包同时收录 Leiden 证明；R 包内置 10 细胞和 HESC 验证示例。[历史 Beta 归档 · Historical beta downloads](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/v0.3.1.9010-beta.10/archive/beta-releases/README.md) · [正式版 v0.3.0 · Stable release](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/tag/v0.3.0)",
+  "draft": false,
+  "prerelease": true,
+  "commit": "f5ff48d4f5fb6b02e6171cd10aceb294ee3f4339",
+  "assets": [
+    {
+      "name": "MML_Beta10_Lean.zip",
+      "id": 813194423,
+      "size": 97869,
+      "sha256": "235144d127e65b75dce56b12c0dc7adaabe9e12c1fad3726087362a497ce5799",
+      "original_download": "https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9010-beta.10/MML_Beta10_Lean.zip",
+      "permanent_download": "https://raw.githubusercontent.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/v0.3.1.9013-beta.13/archive/beta-releases/v0.3.1.9010-beta.10/MML_Beta10_Lean.zip"
+    },
+    {
+      "name": "PYTHON-SHA256SUMS",
+      "id": 813590640,
+      "size": 335,
+      "sha256": "ac068f6647a45922206c1fbf5e241ec136b7215e177b207e630de35e7870c3aa",
+      "original_download": "https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9010-beta.10/PYTHON-SHA256SUMS",
+      "permanent_download": "https://raw.githubusercontent.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/v0.3.1.9013-beta.13/archive/beta-releases/v0.3.1.9010-beta.10/PYTHON-SHA256SUMS"
+    },
+    {
+      "name": "SHA256SUMS",
+      "id": 813194524,
+      "size": 281,
+      "sha256": "649a591b7c04710dff66b9e6a0655e27111733b1a2c6136dfde9c6c019a6cab9",
+      "original_download": "https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9010-beta.10/SHA256SUMS",
+      "permanent_download": "https://raw.githubusercontent.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/v0.3.1.9013-beta.13/archive/beta-releases/v0.3.1.9010-beta.10/SHA256SUMS"
+    },
+    {
+      "name": "SUNLouvainPath_0.3.1.9010.tar.gz",
+      "id": 813194604,
+      "size": 205854,
+      "sha256": "221bc54aebcc602ebdd9daa1dbc06b55ab5f6e1c8bd53b3a7dcbcd88cb42f622",
+      "original_download": "https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9010-beta.10/SUNLouvainPath_0.3.1.9010.tar.gz",
+      "permanent_download": "https://raw.githubusercontent.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/v0.3.1.9013-beta.13/archive/beta-releases/v0.3.1.9010-beta.10/SUNLouvainPath_0.3.1.9010.tar.gz"
+    },
+    {
+      "name": "SUNLouvainPath_0.3.1.9010.zip",
+      "id": 813194694,
+      "size": 852344,
+      "sha256": "976c7e9cfe29727a6a2dd5d6e565907e14469f853ffe1ce2b89ed48c40b86fd9",
+      "original_download": "https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9010-beta.10/SUNLouvainPath_0.3.1.9010.zip",
+      "permanent_download": "https://raw.githubusercontent.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/v0.3.1.9013-beta.13/archive/beta-releases/v0.3.1.9010-beta.10/SUNLouvainPath_0.3.1.9010.zip"
+    },
+    {
+      "name": "mml_clustering-0.3.1b10-py3-none-manylinux_2_28_x86_64.whl",
+      "id": 813590420,
+      "size": 1084827,
+      "sha256": "2446a91362776a5a4dbe9a5dc5e1869705075bdcb938609fcaa05cf636bda5d2",
+      "original_download": "https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9010-beta.10/mml_clustering-0.3.1b10-py3-none-manylinux_2_28_x86_64.whl",
+      "permanent_download": "https://raw.githubusercontent.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/v0.3.1.9013-beta.13/archive/beta-releases/v0.3.1.9010-beta.10/mml_clustering-0.3.1b10-py3-none-manylinux_2_28_x86_64.whl"
+    },
+    {
+      "name": "mml_clustering-0.3.1b10-py3-none-win_amd64.whl",
+      "id": 813590311,
+      "size": 878268,
+      "sha256": "2187abfa9e3da03241ff0426331b23356b5ab591394f592844465e7c27926227",
+      "original_download": "https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9010-beta.10/mml_clustering-0.3.1b10-py3-none-win_amd64.whl",
+      "permanent_download": "https://raw.githubusercontent.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/v0.3.1.9013-beta.13/archive/beta-releases/v0.3.1.9010-beta.10/mml_clustering-0.3.1b10-py3-none-win_amd64.whl"
+    },
+    {
+      "name": "mml_clustering-0.3.1b10.tar.gz",
+      "id": 813590546,
+      "size": 191046,
+      "sha256": "415ef761bfae013b634d239d3cac6c1eba988edcde7e95fc1683505dafce2f4f",
+      "original_download": "https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9010-beta.10/mml_clustering-0.3.1b10.tar.gz",
+      "permanent_download": "https://raw.githubusercontent.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/v0.3.1.9013-beta.13/archive/beta-releases/v0.3.1.9010-beta.10/mml_clustering-0.3.1b10.tar.gz"
+    }
+  ]
+}
