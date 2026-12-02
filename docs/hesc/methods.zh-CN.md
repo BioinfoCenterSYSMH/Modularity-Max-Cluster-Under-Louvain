@@ -33,3 +33,5 @@ Rscript score_silhouette.R hesc-pca.csv silhouette_scores.csv
 ```
 
 评分 CSV 每行是一种划分。得分留空时，状态列记录该指标的适用条件。`sccaf_correct_seed*` 三列分别记录每次 249 个测试细胞中预测正确的数量。`first_r_lower` 是该划分首次出现区间的精确下端点，`first_r_included` 标记在该端点能否取得该划分。
+
+[复现 v0.3.0 分析使用的 R 包](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/tag/v0.3.0)

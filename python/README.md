@@ -12,10 +12,10 @@ Use Python 3.10 or later. Install the wheel for your platform from the release.
 
 ~~~sh
 # Windows x64
-python -m pip install "https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9013-beta.13/mml_clustering-0.3.1b13-py3-none-win_amd64.whl"
+python -m pip install "https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9013-beta.13-mml/mml_clustering-0.3.1b13-py3-none-win_amd64.whl"
 
 # Linux x86-64 (glibc 2.28+)
-python -m pip install "https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9013-beta.13/mml_clustering-0.3.1b13-py3-none-manylinux_2_28_x86_64.whl"
+python -m pip install "https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9013-beta.13-mml/mml_clustering-0.3.1b13-py3-none-manylinux_2_28_x86_64.whl"
 ~~~
 
 NumPy, SciPy and pandas are installed as dependencies. To work with H5AD files, also install AnnData with `python -m pip install anndata`. For a source build, install a C++17 compiler and Boost headers including JSON and Multiprecision (Boost 1.75 or later), then run `python -m pip install mml_clustering-0.3.1b13.tar.gz`. Set `CXX` or `BOOST_INCLUDEDIR` to select a compiler or header directory. The native worker runs on the local machine and uses a private temporary directory for numeric arrays.
@@ -80,6 +80,6 @@ print(r.queries)
 
 The default Simple engine follows Beta 13's deterministic Louvain rules. The Seurat engine implements the exact-arithmetic Beta 13 paths for Louvain (1), multilevel-refinement Louvain (2) and Leiden RBConfiguration (4). `r.raw` holds optimizer memberships before singleton postprocessing. `r.query_idents` provides the queried memberships. Louvain supports `n_start`, `n_iter`, `random_seed`, `group_singletons` and `modularity_fxn`; objective 2 has an upper resolution of 1. Leiden interprets positive entries as directed unit arcs, accepts `initial_membership` (one-based) and `node_sizes`, and scores classical modularity on the weighted off-diagonal SNN. Seurat's dotted control names are also accepted.
 
-The existing Lean theorem on the projected graph covers the deterministic Simple reference algorithm, including complete coverage and a polynomial arithmetic-operation bound. The Python binding and packaged executables are checked against the frozen R outputs. [Formal proofs](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9013-beta.13/MML_Beta13_Lean.zip)
+The existing Lean theorem on the projected graph covers the deterministic Simple reference algorithm, including complete coverage and a polynomial arithmetic-operation bound. The Python binding and packaged executables are checked against the frozen R outputs. [Formal proofs](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9013-beta.13-mml/MML_Beta13_Lean.zip)
 
 Developers: Junbo Wang, Guobin Li and Jianyou Liao. GPT assisted with development. The authors take responsibility for the released work. Distributed under GPL-3.0. [License](COPYING)
