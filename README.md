@@ -2,6 +2,8 @@
 
 **English** · **[简体中文](README.zh-CN.md)**
 
+**[Source code for the pending MML update](pending/README.md)** · This branch adds the regular R package (9047), the engineering R package (9048), and two Python implementations under `pending/`.
+
 **MML enumerates the partitions. Researchers choose how to evaluate them.** On a Jaccard shared nearest-neighbor (SNN) graph with fixed neighbor count $k$, fix the Louvain visit order, move, contraction and tie rules, and vary only the resolution $r$. MML lists in polynomial time every distinct final partition reachable at any real $r\geq 0$, including those reached at a single critical value.
 
 Define a score for your research question and apply it to every eligible partition. You can compare assignments by several criteria or select the best for a particular criterion using the same output. Classical Newman–Girvan modularity $Q$ is one optional metric. Its scores are included in the R package.
