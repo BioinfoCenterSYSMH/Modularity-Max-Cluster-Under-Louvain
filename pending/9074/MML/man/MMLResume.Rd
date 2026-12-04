@@ -24,3 +24,4 @@ MMLCheckpointStatus(checkpoint_dir)
 }
 \value{A native column-oriented path including membership, intervals, scores and recommendation, or a checkpoint status on pause. MMLPause returns a logical value. Status reports committed intervals, whose costs can differ.}
 \details{MMLPause requests a stop at the next completed tile. A process killed mid-tile repeats that tile at restart. Only one writer may use a directory. Use a fresh directory for a changed input, range or algorithm. Output assembly can be repeated from tiles. Protect the directory against filesystem failure and simultaneous changes by other software. To attach a completed path to the original Seurat object, repeat the initiating EnumerateLouvain call with the same checkpoint directory.}
+\description{Save completed exact resolution intervals, resume the remaining intervals in a new process, and choose the number of native workers for the new allocation.}
