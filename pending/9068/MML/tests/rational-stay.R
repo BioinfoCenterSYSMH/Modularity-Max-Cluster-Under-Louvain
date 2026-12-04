@@ -1,3 +1,11 @@
+# This fixture checks the original scanner's positive internal skip counters.
+# Keep the original assertions and restore the caller's environment when sourced.
+(function() {
+saved_master <- Sys.getenv("MML_CERT_BLOCKS", unset = NA_character_)
+on.exit(if (is.na(saved_master)) Sys.unsetenv("MML_CERT_BLOCKS") else
+    Sys.setenv(MML_CERT_BLOCKS = saved_master), add = TRUE)
+Sys.setenv(MML_CERT_BLOCKS = "0")
+
 # Two identical non-matching components exercise composition, worker merging,
 # and the copy made when an explicit cap retains all results in the range.
 library(MML)
@@ -22,3 +30,5 @@ stopifnot(all(counts %in% names(uncapped$search_plan)),
           identical(capped$intervals, serial$intervals),
           identical(capped$scores, serial$scores),
           identical(capped$recommendation, serial$recommendation))
+
+})()

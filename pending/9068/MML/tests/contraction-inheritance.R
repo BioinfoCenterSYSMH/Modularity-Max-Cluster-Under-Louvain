@@ -1,3 +1,11 @@
+# This fixture checks the original scanner's positive internal skip counters.
+# Keep the original assertions and restore the caller's environment when sourced.
+(function() {
+saved_master <- Sys.getenv("MML_CERT_BLOCKS", unset = NA_character_)
+on.exit(if (is.na(saved_master)) Sys.unsetenv("MML_CERT_BLOCKS") else
+    Sys.setenv(MML_CERT_BLOCKS = saved_master), add = TRUE)
+Sys.setenv(MML_CERT_BLOCKS = "0")
+
 library(MML)
 
 scan_cpp <- MML:::enumerate_capped_parallel_cpp
@@ -77,3 +85,5 @@ for (cap in c(0L, 4L, 5L)) {
     check_path(found, point_members[, seq_len(n)], point_bounds[seq_len(n + 1L)],
                cap != 4L, point_scores[seq_len(n)], 1L)
 }
+
+})()

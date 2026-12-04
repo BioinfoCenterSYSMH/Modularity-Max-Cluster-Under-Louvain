@@ -23,3 +23,9 @@ remotes::install_github("BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain
   ref = "pending/mml-9048", subdir = "pending/9068/MML", upgrade = "never")
 stopifnot(as.character(utils::packageVersion("MML")) == "0.3.1.9068")
 ```
+
+### 最终安装检验
+
+最终 9068 源包的 SHA-256 为 `db800f602cd5904fd6de17325b803bfb52941542145b3025bda92014bfcc2307`。在 Windows R 4.6.0 中，默认环境及启用实验算法分别运行 `R CMD check --no-manual --no-build-vignettes`，两次均返回 OK。初次启用新算法时，一项旧加速器测试要求旧路径的内部计数为正。最终包将两项旧加速器测试放回各自对应的环境，保留原有断言，并为新开关及回退增加独立测试。生产代码和公开示例数据保持原样。重新安装 Windows 包（SHA-256 为 `89551aeb1ab8798ec7df54038a9391600ac448c0568c063468f723fa210b1af7`）后，单线程和十线程均复现 1,000 细胞全域结果，并重现 Özel 宽窗的 64 种划分。
+
+[给定两处分辨率时的决策复用原型](research/fixed-r/README.zh-CN.md)另行提供，附合成例子。可安装包保留上文的连续枚举算法。

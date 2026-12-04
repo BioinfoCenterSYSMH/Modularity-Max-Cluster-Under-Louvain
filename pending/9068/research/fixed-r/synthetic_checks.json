@@ -1,0 +1,8 @@
+{
+  "tested": 13940,
+  "accepted": 8750,
+  "distinct_decisions": 4061,
+  "accepted_with_changed_weights": 773,
+  "accepted_with_changed_volumes": 3891,
+  "newly_eligible_groups": 2009
+}
