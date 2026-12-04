@@ -9,3 +9,15 @@ local({
   fields <- c("membership","intervals","scores","recommendation")
   stopifnot(identical(z[fields],y[fields]))
 })
+
+# Frozen Linux triangles use the plural field name. R's partial $ matching
+# would otherwise find types when testing whether the exact type key exists.
+local({
+  g <- list(n=2L,i=1L,j=2L,types=1L,values=1,overlap=1,k=1L)
+  d <- tempfile("mml-plural-")
+  x <- MMLCheckpointStart(g,d,workers=1L,max_clusters=Inf)
+  names(g)[names(g)=="types"] <- "type"
+  y <- MMLCheckpointStart(g,d,workers=2L,max_clusters=Inf)
+  cols <- c("membership","scores","intervals","recommendation")
+  stopifnot(identical(x[cols],y[cols]))
+})

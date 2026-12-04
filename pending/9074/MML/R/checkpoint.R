@@ -26,7 +26,7 @@ cp_int <- function(x,n,lo=1,hi=.Machine$integer.max) {
 cp_config <- function(graph,cells,lo,hi,splits,parts,cap) {
     n <- cp_int(graph$n,"n")
     if(is.null(cells) && !is.null(graph$cells)) cells <- graph$cells
-    if(is.null(graph$type)) graph$type <- graph$types
+    if(is.null(graph[["type",exact=TRUE]])) graph[["type"]] <- graph[["types",exact=TRUE]]
     g <- graph[c("n","i","j","type","values","overlap","k")]
     if(any(vapply(g,is.null,logical(1)))) stop("The triangle needs n/i/j/type (or types)/values/overlap/k.")
     if(is.null(cells)) cells <- as.character(seq_len(n))
