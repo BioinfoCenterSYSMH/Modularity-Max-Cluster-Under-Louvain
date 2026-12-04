@@ -17,3 +17,5 @@ stopifnot(as.character(utils::packageVersion("MML")) == "0.3.1.9066")
 ```
 
 [Proof for the original certificate](research/certificate-9064.en.md) · [Proof for conflict merging](research/certificate-9066.en.md) · [Optional post-processing for lossless membership compression](research/compact.R)
+
+[Additional validation](independent-verification.md)

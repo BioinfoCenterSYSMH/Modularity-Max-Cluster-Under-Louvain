@@ -1,0 +1,15 @@
+{
+  "critical_r_values_sum": 16718,
+  "evaluations": 33436,
+  "max_contractions": 2,
+  "correct_fixed_r": 33436,
+  "tied_visits": 48987,
+  "tied_source": 33298,
+  "output_intervals": 4272,
+  "single_point_intervals": 0,
+  "graphs": 1023,
+  "tied_non_source": 15689,
+  "negative_winner_visits": 264,
+  "negative_tied_source": 264,
+  "seconds": 1.14125439999043
+}
