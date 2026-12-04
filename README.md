@@ -2,6 +2,8 @@
 
 **English** · **[简体中文](README.zh-CN.md)**
 
+**[Latest engineering candidate: MML 0.3.1.9052](pending/9052/README.md)** · Source, installation and validation on Özel.
+
 **[Source code for the pending MML update](pending/README.md)** · This branch adds the regular R package (9047), the engineering R package (9048), and two Python implementations under `pending/`.
 
 **MML enumerates the partitions. Researchers choose how to evaluate them.** On a Jaccard shared nearest-neighbor (SNN) graph with fixed neighbor count $k$, fix the Louvain visit order, move, contraction and tie rules, and vary only the resolution $r$. MML lists in polynomial time every distinct final partition reachable at any real $r\geq 0$, including those reached at a single critical value.
