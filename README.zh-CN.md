@@ -2,6 +2,8 @@
 
 **[English](README.md)** · **简体中文**
 
+**[MML 0.3.1.9058 工程版更新](pending/9058/README.zh-CN.md)** · 源码、安装方法及 Özel 上与 9052 的耗时对照。
+
 **[最新工程候选版 MML 0.3.1.9052](pending/9052/README.zh-CN.md)** · 源码、安装方法及 Özel 验证结果。
 
 **[MML 待更新源码与使用说明](pending/README.zh-CN.md)** · 本分支在 `pending/` 下新增 R 常规版（9047）、R 工程版（9048）和两套 Python 实现。
