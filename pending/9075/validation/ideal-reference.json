@@ -1,0 +1,24 @@
+[
+  {
+    "fully_observed_model": 6.3732133945791825,
+    "grant_unobserved_speedup": 10.06691677674502,
+    "paid_cycles": 48686185304,
+    "measured_mixed_savings": 3716271931,
+    "categories": {
+      "mixed": 9733004667,
+      "covered_pure": 37330723801,
+      "partly_seen": 2802933707
+    }
+  },
+  {
+    "fully_observed_model": 6.224016860709332,
+    "grant_unobserved_speedup": 9.397579351117187,
+    "paid_cycles": 49701389641,
+    "measured_mixed_savings": 4067766559,
+    "categories": {
+      "mixed": 10746237699,
+      "covered_pure": 37648202934,
+      "partly_seen": 2696676336
+    }
+  }
+]

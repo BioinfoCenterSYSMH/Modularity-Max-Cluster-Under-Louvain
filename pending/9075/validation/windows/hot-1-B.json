@@ -1,0 +1,20 @@
+{
+  "wall": 12.93,
+  "cpu": 12.92,
+  "hash": "1aa30b028558ca8b4f9f282d6a304f0408db8439e7943760175eb421c150e653",
+  "P": 53,
+  "segments": 55,
+  "certificate": {
+    "tested": 210,
+    "solved": 185,
+    "units_merged": 43,
+    "units_certified": 4876,
+    "seconds": 0.031407
+  },
+  "peak_sampled_RSS_bytes": 1100079104,
+  "domain": [
+    "0",
+    "650483579662438537394028074406419/4069828078343199830573722606739744"
+  ],
+  "arm": "B"
+}

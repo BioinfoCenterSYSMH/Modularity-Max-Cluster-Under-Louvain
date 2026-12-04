@@ -46,3 +46,5 @@
 - 9048：`fcda6fb3b936fb109aef0a9a391f0541431f95ed55db5ec6e431ddc01ba5b598`
 
 R 包内的 README 保留了 9014 的历史说明，工程监测器的 README 保留了 9016 的说明。各包的 DESCRIPTION 记录本次版本号，待更新版本的使用方法见本页。
+
+- [0.3.1.9075 · 实验性终态割证书](9075/README.zh-CN.md)

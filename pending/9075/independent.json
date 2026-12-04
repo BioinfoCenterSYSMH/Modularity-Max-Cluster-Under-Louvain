@@ -1,0 +1,9 @@
+{
+  "attempts": 237,
+  "certified": 135,
+  "multi_block_certificates": 86,
+  "fixed_comparisons": 717,
+  "unresolved": 102,
+  "tie_counterexample": true,
+  "all_breakpoints_small_n": true
+}
