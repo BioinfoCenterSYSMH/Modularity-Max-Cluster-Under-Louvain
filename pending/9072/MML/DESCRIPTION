@@ -1,0 +1,45 @@
+Package: MML
+Type: Package
+Title: MML Exact Louvain and Leiden Resolution Paths on Seurat Graphs
+Version: 0.3.1.9072
+Authors@R: c(
+    person("Junbo", "Wang", role = c("aut", "cre"),
+           email = "99457639+SYSUWangJunbo@users.noreply.github.com"),
+    person("Guobin", "Li", role = "aut", email = "434471183@qq.com"),
+    person("Jianyou", "Liao", role = "aut"))
+Description: Enumerates the distinct partitions produced as the resolution
+    varies on a fixed graph. The default weight model preserves compatible
+    Jaccard fractions and projects other edge weights onto a bounded Jaccard
+    alphabet, reporting the largest absolute change.
+    The Simple engine uses a deterministic visit
+    order and can prune the resolution range using a cluster count bound.
+    It continues from shared move states at resolution boundaries, reuses
+    sums of edge weights to candidate communities, and carries eligible
+    stay decisions across graph contraction. Exact rational bounds can
+    certify a stay throughout a resolution branch at the original graph level.
+    The Seurat engine tracks exact-arithmetic versions of the two Louvain
+    algorithms in 'Seurat' 5.5, including comparisons between random starts
+    at a fixed seed. It also traces the exact resolution decisions of
+    a Leiden RBConfiguration optimizer on the directed support of an SNN,
+    following the default 'leidenbase' route in 'Seurat' 5.5.
+    Simple estimates initial work ranges using graph-specific edge thresholds
+    and shares independent branch continuations among worker threads.
+    Both engines can search disjoint intervals in parallel
+    and store the retained partitions, resolution intervals and classical
+    Newman-Girvan modularity scores in a Seurat object's tools slot.
+License: GPL-3
+URL:
+        https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain
+BugReports: https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/issues
+Encoding: UTF-8
+Depends: R (>= 4.2.0)
+Imports: Matrix, parallelly, Rcpp, SeuratObject (>= 4.1.0), withr (>=
+        2.5.1)
+LinkingTo: BH, Rcpp
+Suggests: Seurat
+SystemRequirements: C++17
+NeedsCompilation: yes
+Author: Junbo Wang [aut, cre],
+  Guobin Li [aut],
+  Jianyou Liao [aut]
+Maintainer: Junbo Wang <99457639+SYSUWangJunbo@users.noreply.github.com>
