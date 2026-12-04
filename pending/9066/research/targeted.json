@@ -1,0 +1,39 @@
+{
+  "trials": 726,
+  "counters": {
+    "attempts": 680,
+    "certified": 680,
+    "size_fallback": 0,
+    "certificate_fallback": 0,
+    "budget_fallback": 0,
+    "certified_traces": 6029,
+    "certified_visits": 160593,
+    "negative_winner_visits": 255,
+    "certified_nontrivial_blocks": 882,
+    "certified_active_vertices": 4788,
+    "explicit_boundary_visits": 27,
+    "explicit_boundary_tests": 16,
+    "conflicts": 3,
+    "certified_after_merge": 2
+  },
+  "counterexample": {
+    "membership": [1, 2, 3, 2, 4, 5, 5, 4, 3],
+    "fallback": {
+      "attempts": 1,
+      "certified": 1,
+      "size_fallback": 0,
+      "certificate_fallback": 0,
+      "budget_fallback": 0,
+      "certified_traces": 4,
+      "certified_visits": 35,
+      "negative_winner_visits": 4,
+      "certified_nontrivial_blocks": 2,
+      "certified_active_vertices": 8,
+      "explicit_boundary_visits": 1,
+      "explicit_boundary_tests": 3,
+      "conflicts": 1,
+      "certified_after_merge": 1
+    }
+  },
+  "singleton_interval_seen": true
+}

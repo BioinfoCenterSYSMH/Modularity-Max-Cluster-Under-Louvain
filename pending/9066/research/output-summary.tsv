@@ -1,0 +1,5 @@
+window	partitions	intervals	dense_B	compact_B	raw_ratio	gzip_ratio	median_anchor_changes	encode_s	recover_s
+half	55	57	9756293	2105077	4.635	2.679	1770.5	0.06	0.05
+mid	21	21	3725144	200186	18.608	18.283	28	0.03	0.02
+high	6	6	1064782	181893	5.854	5.805	5	0.01	0.02
+high1000	10	10	1774008	182291	9.732	9.882	5	0.05	0.05
