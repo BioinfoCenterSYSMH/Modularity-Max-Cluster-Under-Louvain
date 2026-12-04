@@ -62,3 +62,5 @@ remotes::install_github("BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain
   ref = "pending/mml-9048", subdir = "pending/9072/MML", upgrade = "never")
 stopifnot(as.character(utils::packageVersion("MML")) == "0.3.1.9072")
 ```
+
+Run `python mathcheck.py` in this directory to reproduce the independent small-state rational checks. It writes aggregate counts to `qa/math.json`.

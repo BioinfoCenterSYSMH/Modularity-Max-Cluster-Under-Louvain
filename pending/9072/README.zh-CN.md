@@ -62,3 +62,5 @@ remotes::install_github("BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain
   ref = "pending/mml-9048", subdir = "pending/9072/MML", upgrade = "never")
 stopifnot(as.character(utils::packageVersion("MML")) == "0.3.1.9072")
 ```
+
+在本目录运行 `python mathcheck.py` 可独立复算小状态的有理数证书检验。程序将计数保存在 `qa/math.json`。

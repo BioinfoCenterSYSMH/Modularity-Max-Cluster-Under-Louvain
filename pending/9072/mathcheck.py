@@ -58,4 +58,5 @@ for trial in range(16000):
  for c in set(A0+B0+a+b):
   assert sum(deg[i]*((B0[i]==c)-(A0[i]==c)) for i in range(n))==sum(deg[i]*((b[i]==c)-(a[i]==c)) for i in range(n))
 assert all(stats[k] for k in ('global','local','lost_ref_winner','certified_ties','certified_negative','singleton_tests','new_candidate','certified_new'))
+(Path(__file__).resolve().parent/'qa').mkdir(exist_ok=True)
 d=Path(__file__).resolve().parent;(d/'qa/math.json').write_text(json.dumps(stats,indent=2));print(stats)
