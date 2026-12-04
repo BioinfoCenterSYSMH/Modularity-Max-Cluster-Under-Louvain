@@ -1,0 +1,5 @@
+# Progress estimation sources
+
+- [Anderson et al., Clairvoyant Restarts in Branch-and-Bound Search Using Online Tree-Size Estimation](https://danielanderson.net/papers/AAAI-AndersonD.7399.pdf). The linked paper examines progress estimation for tree search. Its distribution of search mass is conceptually distinct from both exact resolution length and CPU time.
+- [Hendel et al., Estimating the Size of Branch-and-Bound Trees](https://doi.org/10.1287/ijoc.2021.1103) and [SCIP's training and evaluation tutorial](https://scipopt.org/doc/html/TRAINESTIMATION.php) compare search progress estimators on logged runs. Here chronological holdout, empirical range coverage and abstention are assessed against remaining wall time.
+- [Knuth, Estimating the efficiency of backtrack programs](https://doi.org/10.1090/S0025-5718-1975-0373371-6) estimates tree work by sampling paths. Subtree size, unique work after sharing, and critical-path wall time are different quantities in MML. This implementation uses the actual run and reusable completed histories. It performs no extra Louvain enumeration for prediction.

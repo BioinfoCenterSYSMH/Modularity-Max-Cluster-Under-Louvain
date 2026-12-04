@@ -1,0 +1,198 @@
+{
+  "cross-family": {
+    "0.1": {
+      "trials": 12,
+      "issued": 8,
+      "mae_wall_s": 5.898461160278321,
+      "median_relative_error": 3.5323891084595926,
+      "mean_abs_pctpoint_error": 23.575,
+      "empirical_coverage": 0
+    },
+    "0.2": {
+      "trials": 12,
+      "issued": 8,
+      "mae_wall_s": 5.466326586914063,
+      "median_relative_error": 3.775967224122248,
+      "mean_abs_pctpoint_error": 34.5625,
+      "empirical_coverage": 0
+    },
+    "0.4": {
+      "trials": 12,
+      "issued": 8,
+      "mae_wall_s": 4.499557440185547,
+      "median_relative_error": 4.612905973873417,
+      "mean_abs_pctpoint_error": 42.775,
+      "empirical_coverage": 0
+    },
+    "0.6": {
+      "trials": 12,
+      "issued": 8,
+      "mae_wall_s": 3.437538293457031,
+      "median_relative_error": 6.063112096880149,
+      "mean_abs_pctpoint_error": 44.3,
+      "empirical_coverage": 0
+    },
+    "0.8": {
+      "trials": 12,
+      "issued": 4,
+      "mae_wall_s": 2.215048278808594,
+      "median_relative_error": 22.714861482597314,
+      "mean_abs_pctpoint_error": 65.375,
+      "empirical_coverage": 0
+    },
+    "all": {
+      "trials": 60,
+      "issued": 36,
+      "mae_wall_s": 4.535423915608724,
+      "median_relative_error": 6.453307960752363,
+      "mean_abs_pctpoint_error": 39.53333333333333,
+      "empirical_coverage": 0
+    }
+  },
+  "same-family": {
+    "0.1": {
+      "trials": 12,
+      "issued": 12,
+      "mae_wall_s": 0.9440716451009112,
+      "median_relative_error": 0.04327248730849837,
+      "mean_abs_pctpoint_error": 1.5333333333333332,
+      "empirical_coverage": 1
+    },
+    "0.2": {
+      "trials": 12,
+      "issued": 12,
+      "mae_wall_s": 0.5464179524739584,
+      "median_relative_error": 0.10781977432336459,
+      "mean_abs_pctpoint_error": 2.9833333333333334,
+      "empirical_coverage": 1
+    },
+    "0.4": {
+      "trials": 12,
+      "issued": 12,
+      "mae_wall_s": 0.40480926513671883,
+      "median_relative_error": 0.08620292288453092,
+      "mean_abs_pctpoint_error": 2.4083333333333337,
+      "empirical_coverage": 1
+    },
+    "0.6": {
+      "trials": 12,
+      "issued": 12,
+      "mae_wall_s": 0.27471571451822907,
+      "median_relative_error": 0.1273308777372043,
+      "mean_abs_pctpoint_error": 6.791666666666667,
+      "empirical_coverage": 0.9166666666666666
+    },
+    "0.8": {
+      "trials": 12,
+      "issued": 12,
+      "mae_wall_s": 0.19558275960286478,
+      "median_relative_error": 0.25574189426851923,
+      "mean_abs_pctpoint_error": 12.925000000000002,
+      "empirical_coverage": 0.8333333333333334
+    },
+    "all": {
+      "trials": 60,
+      "issued": 60,
+      "mae_wall_s": 0.4731194673665365,
+      "median_relative_error": 0.10463595891577532,
+      "mean_abs_pctpoint_error": 5.328333333333334,
+      "empirical_coverage": 0.95
+    }
+  },
+  "historical_nf_prior_only": {
+    "0.1": {
+      "trials": 94,
+      "issued": 56,
+      "mae_wall_s": 64.98796428571431,
+      "median_relative_error": 0.07986216938251396,
+      "mean_abs_pctpoint_error": 1.1510316302291155,
+      "empirical_coverage": 1
+    },
+    "0.2": {
+      "trials": 94,
+      "issued": 56,
+      "mae_wall_s": 64.9879642857143,
+      "median_relative_error": 0.08984494055532821,
+      "mean_abs_pctpoint_error": 2.302063260458231,
+      "empirical_coverage": 0.9821428571428571
+    },
+    "0.4": {
+      "trials": 94,
+      "issued": 55,
+      "mae_wall_s": 66.13021818181818,
+      "median_relative_error": 0.11739950589241256,
+      "mean_abs_pctpoint_error": 4.534414420119853,
+      "empirical_coverage": 0.9818181818181818
+    },
+    "0.6": {
+      "trials": 94,
+      "issued": 52,
+      "mae_wall_s": 69.46153846153847,
+      "median_relative_error": 0.14237301340249223,
+      "mean_abs_pctpoint_error": 5.4792066561662,
+      "empirical_coverage": 0.9807692307692307
+    },
+    "0.8": {
+      "trials": 94,
+      "issued": 40,
+      "mae_wall_s": 15.994062499999991,
+      "median_relative_error": 0.18584606247549812,
+      "mean_abs_pctpoint_error": 5.269078635340687,
+      "empirical_coverage": 0.975
+    },
+    "all": {
+      "trials": 470,
+      "issued": 259,
+      "mae_wall_s": 58.562071428571436,
+      "median_relative_error": 0.1060900107969221,
+      "mean_abs_pctpoint_error": 3.623351345634568,
+      "empirical_coverage": 0.9845559845559846
+    }
+  },
+  "by_worker": {
+    "('cross-family', 1)": {
+      "trials": 30,
+      "issued": 18,
+      "mae_wall_s": 7.241570387098524,
+      "median_relative_error": 6.805672887459913,
+      "mean_abs_pctpoint_error": 40.58888888888889,
+      "empirical_coverage": 0
+    },
+    "('cross-family', 4)": {
+      "trials": 30,
+      "issued": 18,
+      "mae_wall_s": 1.8292774441189235,
+      "median_relative_error": 6.22072510482414,
+      "mean_abs_pctpoint_error": 38.477777777777774,
+      "empirical_coverage": 0
+    },
+    "('same-family', 1)": {
+      "trials": 30,
+      "issued": 30,
+      "mae_wall_s": 0.8641162434895833,
+      "median_relative_error": 0.1867987391862661,
+      "mean_abs_pctpoint_error": 6.800000000000001,
+      "empirical_coverage": 0.9
+    },
+    "('same-family', 4)": {
+      "trials": 30,
+      "issued": 30,
+      "mae_wall_s": 0.08212269124348963,
+      "median_relative_error": 0.07696500892835235,
+      "mean_abs_pctpoint_error": 3.856666666666668,
+      "empirical_coverage": 1
+    }
+  },
+  "stability": {
+    "cross-family": {
+      "adjacent_issued_pairs": 28,
+      "backward_revisions": 0,
+      "largest_drop_pp": 0
+    },
+    "same-family": {
+      "adjacent_issued_pairs": 48,
+      "backward_revisions": 1,
+      "largest_drop_pp": 1.5
+    }
+  }
+}

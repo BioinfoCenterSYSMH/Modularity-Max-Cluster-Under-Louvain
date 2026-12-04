@@ -1,0 +1,6 @@
+useDynLib(MML, .registration=TRUE)
+importFrom(Rcpp,evalCpp)
+export(EnumerateLouvain)
+export(MMLResults)
+export(VerifyLouvainExample)
+export(MMLMonitored)

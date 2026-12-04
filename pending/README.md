@@ -48,3 +48,5 @@ R source archive SHA-256 values used for the validation above are listed below f
 The R package READMEs retain the historical 9014 notes, and the engineering monitor README retains the 9016 notes. Each package’s DESCRIPTION identifies the current version. This guide covers the update candidates.
 
 - [0.3.1.9075 · Experimental terminal cut certificate](9075/README.md)
+
+- [0.3.1.9076 · Exact search coverage and empirical ETA](9076/README.md)

@@ -1,0 +1,11 @@
+{
+  "observed_Beijing": "2026-12-04T19:57:28+08:00",
+  "elapsed_s": 20888.0,
+  "leaves": 150160,
+  "leaves_per_min_recent": 313.7,
+  "busy_cores": 9.99,
+  "current_GiB": 19.31,
+  "peak_GiB": 19.38,
+  "completion_fraction": null,
+  "eta": null
+}

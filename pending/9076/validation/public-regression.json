@@ -1,0 +1,29 @@
+{
+  "workers": {
+    "1": {
+      "workers": 1,
+      "elapsed_sec": 14.38,
+      "output_sha256": "44457bb2bca5f24736a44a0da2fdd83c7be2ad30d2082dd85b2bb8512b47deaa",
+      "distinct_partitions": 2796,
+      "interval_rows": 2882
+    },
+    "10": {
+      "workers": 10,
+      "elapsed_sec": 1.49,
+      "output_sha256": "44457bb2bca5f24736a44a0da2fdd83c7be2ad30d2082dd85b2bb8512b47deaa",
+      "distinct_partitions": 2796,
+      "interval_rows": 2882
+    }
+  },
+  "exact_endpoint_cases": 42,
+  "endpoint_sha256": "92579294837b81b2bd904da8dafb525caac5eab92df7edb3186c2eb3abf4b66c",
+  "seams": {
+    "n_cases": 608,
+    "point_queries": 101,
+    "cases_with_point_intervals": 125,
+    "elapsed_s": 0.42,
+    "ref_sha": "722c9b77753207c497f0da6f647de5953f806ebb81527c0f9ddf0ae17bbb8467",
+    "dll_sha": "c76fe320e09ee9ffaaa398699b39f9f7c883ecfc94d4de4d11addf8d2c4e0cb2"
+  },
+  "windows_r_check": "Status: OK"
+}
