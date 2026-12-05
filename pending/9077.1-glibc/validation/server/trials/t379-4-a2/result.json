@@ -1,0 +1,27 @@
+{
+  "tile": 379,
+  "arena": 2,
+  "lo": "350",
+  "hi": "17501/50",
+  "full_wall": 10.729,
+  "full_cpu": 53.236,
+  "prep": 1.736,
+  "native": 8.967,
+  "native_cpu": 51.475,
+  "seal": 0.011000000000001,
+  "merge": 0.0149999999999988,
+  "scheduler": {
+    "mode": "dynamic_branches",
+    "pool_wall_seconds": 8.935686923,
+    "worker_busy_seconds": [6.365678487, 7.007220747, 6.37916962, 8.317117418, 8.039952549, 8.909889214, 8.008284153, 8.375169579, 6.487793314, 6.907789184],
+    "root_jobs": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+    "branch_jobs": [0, 1, 0, 0, 1, 1, 0, 1, 0, 0],
+    "prefix_jobs_received": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  },
+  "peak_rss_kib": 5019128,
+  "partitions": 6,
+  "intervals": 6,
+  "identical_four_tables": true,
+  "dll": "64577c943493f7194acfd8d2fbd0c4a25f53327f938ce66481563665ce4ef741",
+  "reference_sha": "79635a7ab42a56c1ff94cb7c89836efa0cc321c812b81aaa3cc8788a365d0d73"
+}

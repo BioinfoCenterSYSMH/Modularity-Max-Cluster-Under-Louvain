@@ -1,0 +1,28 @@
+{
+  "verified_at": "2026-12-05T23:50:40+08:00",
+  "selected_arena": 12,
+  "workers": 10,
+  "memory_limit_bytes": 107374182400,
+  "memory_pass": true,
+  "previous_tiles_verified_unchanged": true,
+  "sealed_before_resume": 53,
+  "sha256_verified_old_bytes": 789167085,
+  "old_index_and_sha256_digest": "e9a248245c3f6cf97ac6ec336589966019de00c89b593294bcc91b8f0e80f4e1",
+  "new_tiles_sealed": 2,
+  "sealed_observed": 55,
+  "planned": 487,
+  "independently_rehashed_new_tiles": [
+    [
+      "tile-000048",
+      "2281f1c5799b301966386c545b064de87bc2d5f74628b28351a2991aa6c78ddb",
+      22161831
+    ]
+  ],
+  "peak_busy_cores_since_restart": 9.996,
+  "peak_memory_bytes_at_observation": 7243907072,
+  "oom": false,
+  "resumed_at": "2026-12-05T23:49:48+08:00",
+  "job_id_short": "b4742c0f2189",
+  "known_scope": "[0, Inf), all cluster counts",
+  "env_verified_in_R_process": true
+}

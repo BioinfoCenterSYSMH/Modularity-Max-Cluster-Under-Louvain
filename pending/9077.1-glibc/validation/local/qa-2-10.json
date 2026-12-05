@@ -1,0 +1,45 @@
+{
+  "label": "candidate",
+  "package": "MML",
+  "version": "0.3.1.9077.1",
+  "input_fingerprint": "00b085dce09e4b2a8f21092f574c3bfa6483a0ce85bd193f74584de669c777ec",
+  "historical_beta5_rds": "fa7eb90df470ac5936c6be8e955eccddcbe75aa9b83983e4ec6db6b4c4555a85",
+  "dll_sha256": "278ff3213a954611ba3effaad9072f5e5d7d4ab2e1fd60dcce8e744c53a76a65",
+  "cells": 1000,
+  "edges": 45159,
+  "elapsed_sec": 4.27,
+  "workers": 10,
+  "groups_min": 1,
+  "groups_max": 1000,
+  "r_range": ["0", "Inf"],
+  "distinct_partitions": 2796,
+  "interval_rows": 2882,
+  "singleton_point_intervals": 1,
+  "fields_sha256": {
+    "partitions": "6cfcff6b3ab3132d360d3c002ab887b50eb3c28bb9518598aa82961d80e0fd9e",
+    "intervals": "c90cea9f466fb9ab6cabfe4d5dcd58ebe41454b8cae3d8bf52ca9166379b8760",
+    "scores": "01e6f985663826885f90b173c445dec374357c6650a94699a5fb39afe2f205da",
+    "recommendation": "c22b9abd6c201bada5580a19ba443427d46d2aa2a8856bd3a6c7377a9a4a52a8"
+  },
+  "output_sha256": "85edc39be1764d2ee33cad1fbad8ca2dd60dc4df472e554c58baa6b4f6b4e4ea",
+  "recommended": [
+    {
+      "status": "minimum_attained",
+      "recommended_resolution": "2623632846115639673432832/2283204350694990206183917",
+      "recommended_resolution_numeric": 1.14910119425667,
+      "partition": "P28",
+      "infimum": "2623632846115639673432832/2283204350694990206183917",
+      "representative_resolution": "2623632846115639673432832/2283204350694990206183917",
+      "representative_partition": "P28"
+    }
+  ],
+  "optimum": [
+    {
+      "partition": "P28",
+      "n_clusters": 7,
+      "modularity": 0.676424717607911,
+      "modularity_exact": "1846390871728319800331093603447147/2729632468573656860206246867137424",
+      "is_max": true
+    }
+  ]
+}
