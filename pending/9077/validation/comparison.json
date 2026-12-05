@@ -1,0 +1,89 @@
+{
+  "natural": {
+    "off": {
+      "wall_s": 8.905,
+      "process_cpu_per_wall": 3.2172623176160515,
+      "peak_gib": 2.8881778717041016,
+      "prefix_transfers": [
+        0,
+        0
+      ],
+      "receivers": [
+        0,
+        0
+      ]
+    },
+    "on": {
+      "wall_s": 9.5,
+      "process_cpu_per_wall": 3.015946785140643,
+      "peak_gib": 3.048086166381836,
+      "prefix_transfers": [
+        0,
+        0
+      ],
+      "receivers": [
+        0,
+        0
+      ]
+    },
+    "speedup": 0.9373684210526315
+  },
+  "prefix": {
+    "off": {
+      "wall_s": 43.69,
+      "process_cpu_per_wall": 0.9586705653689347,
+      "peak_gib": 1.4832382202148438,
+      "prefix_transfers": [
+        0,
+        0
+      ],
+      "receivers": [
+        0,
+        0
+      ]
+    },
+    "on": {
+      "wall_s": 11.565,
+      "process_cpu_per_wall": 2.7367018572240336,
+      "peak_gib": 2.8969650268554688,
+      "prefix_transfers": [
+        15,
+        15
+      ],
+      "receivers": [
+        4,
+        4
+      ]
+    },
+    "speedup": 3.7777777777777777
+  },
+  "ten": {
+    "off": {
+      "wall_s": 44.335,
+      "process_cpu_per_wall": 0.9600748955174614,
+      "peak_gib": 1.4834480285644531,
+      "prefix_transfers": [
+        0,
+        0
+      ],
+      "receivers": [
+        0,
+        0
+      ]
+    },
+    "on": {
+      "wall_s": 9.825,
+      "process_cpu_per_wall": 4.19180281497507,
+      "peak_gib": 4.644380569458008,
+      "prefix_transfers": [
+        16,
+        16
+      ],
+      "receivers": [
+        9,
+        9
+      ]
+    },
+    "speedup": 4.512468193384224
+  }
+}

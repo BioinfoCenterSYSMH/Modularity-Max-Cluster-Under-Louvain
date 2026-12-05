@@ -1,0 +1,28 @@
+{
+  "time_beijing": [
+    "2026-12-05T22:08:04+08:00",
+    "2026-12-05T22:08:06+08:00"
+  ],
+  "probe_window": {
+    "lower": "25440680733609376816932358137174577/47968199234819146466799895176838",
+    "adjacent_sample_boundary": "86713833529109676890931157370/163497393266207342447728213",
+    "upper": "1531331614590665250023087866691252/2886097264700815774983607374455",
+    "suggested_test_endpoint_ownership": "closed finite window; test the middle point and both sides independently",
+    "interpretation": "Adjacent sampled working bounds bracketing a deep-fork increment. Production event-level parent range and endpoint ownership are not recorded; narrow-window re-entry may change the prefix and eliminate the event. The original root with the component and worker context is the reference."
+  },
+  "root_domain": {
+    "root": 9,
+    "worker": 9,
+    "lower": "86415446207614969097618598836060220111840/283130672509150350270515828484434203481",
+    "upper": "Inf",
+    "left_closed": true,
+    "right_closed": false
+  },
+  "counter_deltas": {
+    "deep_forks": 1,
+    "deep_children": 2,
+    "recorded_leaves": 1,
+    "donations_accepted": 0,
+    "branches_received": 0
+  }
+}

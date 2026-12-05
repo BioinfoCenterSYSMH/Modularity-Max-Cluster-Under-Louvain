@@ -1,0 +1,42 @@
+{
+  "version": "0.3.1.9077",
+  "elapsed": 43.97,
+  "cpu": 42.26,
+  "workers": 4,
+  "lo": "25440680733609376816932358137174577/47968199234819146466799895176838",
+  "hi": "1531331614590665250023087866691252/2886097264700815774983607374455",
+  "partitions": 17,
+  "segments": 17,
+  "prefix": "0",
+  "forced": "1",
+  "scheduler": {
+    "mode": "dynamic_branches",
+    "pool_wall_seconds": 43.2308823,
+    "worker_busy_seconds": [
+      2.2999999985e-06,
+      43.2298962,
+      1.399999995e-06,
+      1.1999999998e-06
+    ],
+    "root_jobs": [
+      0,
+      1,
+      0,
+      0
+    ],
+    "branch_jobs": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "prefix_jobs_received": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "reference_md5": "12b91d7935f7efcf4e15e17b0ffac3e1",
+  "peak_working_set_bytes": 1592725504
+}
