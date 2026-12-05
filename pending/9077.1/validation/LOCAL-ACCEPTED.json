@@ -1,0 +1,64 @@
+{
+  "package": "0.3.1.9077.1",
+  "archive_sha256": "c97cf0bad3856737ca66cbfc0d7031e77aab26e47fd650b03fb7730694d83903",
+  "hard_kill": {
+    "run": "kill-1796482471741787600",
+    "committed_before_restart": 1,
+    "old_receipts_unchanged": true,
+    "cells": 1000,
+    "tiles": 10,
+    "partitions": 2796,
+    "intervals": 2882,
+    "output_sha256": "44457bb2bca5f24736a44a0da2fdd83c7be2ad30d2082dd85b2bb8512b47deaa",
+    "active_native_threads": [
+      1,
+      10,
+      10,
+      10,
+      10,
+      10,
+      10,
+      10,
+      10,
+      10
+    ]
+  },
+  "graceful_pause": {
+    "run": "graceful-1796482476656222700",
+    "committed_before_restart": 8,
+    "old_receipts_unchanged": true,
+    "cells": 1000,
+    "tiles": 10,
+    "partitions": 2796,
+    "intervals": 2882,
+    "output_sha256": "44457bb2bca5f24736a44a0da2fdd83c7be2ad30d2082dd85b2bb8512b47deaa",
+    "active_native_threads": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      10,
+      10
+    ]
+  },
+  "exact_seams": {
+    "graphs": 42,
+    "exact_interior_cuts": 251,
+    "isolated_points": 0
+  },
+  "isolated_tests": 23,
+  "small_cases": 48,
+  "Ozel_cells": 44256,
+  "Ozel_partitions": 6,
+  "Ozel_intervals": 6,
+  "Ozel_window": "[350,350.02]",
+  "Ozel_resume_workers": [
+    1,
+    4
+  ],
+  "Ozel_four_tables_verified": true
+}

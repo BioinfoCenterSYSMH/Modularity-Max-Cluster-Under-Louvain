@@ -1,0 +1,12 @@
+{
+  "graceful": {
+    "committed": 10,
+    "prefix_transfers": 0,
+    "max_active_workers": 10
+  },
+  "kill": {
+    "committed": 10,
+    "prefix_transfers": 0,
+    "max_active_workers": 10
+  }
+}

@@ -1,0 +1,19 @@
+a<-commandArgs(TRUE)
+d<-normalizePath(a[1],winslash="/"); lib<-file.path(d,"binary-smoke-lib")
+stopifnot(dir.create(lib))
+zip<-file.path(d,"package-check","MML_0.3.1.9077.1.zip")
+install.packages(zip,lib=lib,type="win.binary",repos=NULL)
+.libPaths(c(lib,.libPaths()));library(MML)
+stopifnot(as.character(packageVersion("MML"))=="0.3.1.9077.1")
+g<-list(n=4L,i=c(1L,2L,3L,1L),j=c(2L,3L,4L,4L),type=c(1L,2L,1L,2L),
+        values=c(1/3,1),overlap=1:2,k=2L)
+ck<-file.path(d,"binary-smoke-checkpoint")
+s<-MMLCheckpointStart(g,ck,workers=1L,max_clusters=Inf,split_points=c("1/4","1","2"),stop_after=1L)
+stopifnot(s$committed==1L,s$planned>1L)
+r<-MMLResume(ck,workers=4L)
+orig<-do.call(MML:::enumerate_capped_columns_cpp,c(g,list(split_points=character(),r_max="Inf",workers=1L,max_clusters=0L)))
+f<-c("membership","intervals","scores","recommendation")
+stopifnot(identical(r[f],orig[f]))
+jsonlite::write_json(list(version=as.character(packageVersion("MML")),windows_zip_sha256=digest::digest(file=zip,algo="sha256"),
+     dll_sha256=digest::digest(file=getLoadedDLLs()[["MML"]][["path"]],algo="sha256"),committed_before=1L,committed_after=MMLCheckpointStatus(ck)$committed,
+     partitions=length(r$membership),intervals=nrow(r$intervals),four_tables_verified=TRUE),file.path(d,"test","binary-smoke.json"),auto_unbox=TRUE,pretty=TRUE)

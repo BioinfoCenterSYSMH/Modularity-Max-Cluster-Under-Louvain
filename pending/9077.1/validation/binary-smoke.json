@@ -1,0 +1,10 @@
+{
+  "version": "0.3.1.9077.1",
+  "windows_zip_sha256": "9b50d2414ffa30102cc658affc19e36ff736a171fe49cc982fd2a75952a3dab3",
+  "dll_sha256": "53996b629b2f10cf09cd6e96a377d15fa8bfcc389ff2db17a6a2f0215d6c3b9f",
+  "committed_before": 1,
+  "committed_after": 4,
+  "partitions": 3,
+  "intervals": 3,
+  "four_tables_verified": true
+}
