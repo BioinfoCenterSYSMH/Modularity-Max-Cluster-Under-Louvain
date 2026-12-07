@@ -1,0 +1,40 @@
+{
+  "channel": "beta",
+  "package": "MML",
+  "language": "R",
+  "version": "0.3.1.9077.1",
+  "branch": "beta",
+  "staging_branch": "pending/mml-9048",
+  "source_directory": "pending/9077.1/MML",
+  "artifacts_commit": "c6306e2e252646c1c84a06c15699351dbc1cf444",
+  "artifacts": {
+    "zip": {
+      "path": "pending/9077.1/downloads/MML_0.3.1.9077.1.zip",
+      "download_url": "https://raw.githubusercontent.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/c6306e2e252646c1c84a06c15699351dbc1cf444/pending/9077.1/downloads/MML_0.3.1.9077.1.zip",
+      "sha256": "9b50d2414ffa30102cc658affc19e36ff736a171fe49cc982fd2a75952a3dab3"
+    },
+    "tar.gz": {
+      "path": "pending/9077.1/downloads/MML_0.3.1.9077.1.tar.gz",
+      "download_url": "https://raw.githubusercontent.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/c6306e2e252646c1c84a06c15699351dbc1cf444/pending/9077.1/downloads/MML_0.3.1.9077.1.tar.gz",
+      "sha256": "c97cf0bad3856737ca66cbfc0d7031e77aab26e47fd650b03fb7730694d83903"
+    }
+  },
+  "checkpoint_guide": "pending/9077.1/README.md",
+  "linux_glibc_guide": "pending/9077.1-glibc/README.md",
+  "windows_binary_verification": {
+    "date": "2026-12-07",
+    "r_version": "4.6.0",
+    "examples": {
+      "ten_cells": {
+        "cells": 10,
+        "partitions": 12,
+        "intervals": 12
+      },
+      "hesc": {
+        "cells": 498,
+        "partitions": 975,
+        "intervals": 992
+      }
+    }
+  }
+}

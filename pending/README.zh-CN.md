@@ -2,6 +2,14 @@
 
 [English](README.md) · **简体中文**
 
+## 最新 Beta · MML 0.3.1.9077.1（R 包）
+
+[Windows 安装包，适用 R 4.6（.zip）](https://raw.githubusercontent.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/c6306e2e252646c1c84a06c15699351dbc1cf444/pending/9077.1/downloads/MML_0.3.1.9077.1.zip) · [R 源码包（.tar.gz）](https://raw.githubusercontent.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/c6306e2e252646c1c84a06c15699351dbc1cf444/pending/9077.1/downloads/MML_0.3.1.9077.1.tar.gz) · [断点续跑说明](9077.1/README.zh-CN.md) · [Linux 线程设置](9077.1-glibc/README.zh-CN.md)
+
+使用 Simple Louvain 时，可以保存已完成的分辨率区间，中断后继续运行，也可以在恢复时更改线程数。
+
+### 历史版本与项目资料
+
 **[工程候选版 MML 0.3.1.9074](9074/README.zh-CN.md)**
 
 **[工程候选版 MML 0.3.1.9072](9072/README.zh-CN.md)**

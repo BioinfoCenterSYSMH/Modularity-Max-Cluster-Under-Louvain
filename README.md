@@ -2,6 +2,21 @@
 
 **English** · **[简体中文](README.zh-CN.md)**
 
+## Latest beta · MML 0.3.1.9077.1 for R
+
+[Windows binary for R 4.6 (.zip)](https://raw.githubusercontent.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/c6306e2e252646c1c84a06c15699351dbc1cf444/pending/9077.1/downloads/MML_0.3.1.9077.1.zip) · [R source package (.tar.gz)](https://raw.githubusercontent.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/c6306e2e252646c1c84a06c15699351dbc1cf444/pending/9077.1/downloads/MML_0.3.1.9077.1.tar.gz) · [Checkpoint and resume guide](pending/9077.1/README.md) · [Linux thread settings](pending/9077.1-glibc/README.md)
+
+With Simple Louvain, you can save completed resolution intervals, resume an interrupted run and change the worker count when you resume. To install the source from the `beta` branch, run
+
+```r
+remotes::install_github("BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain",
+                        ref = "beta", subdir = "pending/9077.1/MML")
+```
+
+After installation, run `MML::VerifyLouvainExample("hesc")` to check the bundled 498-cell example. It yields 975 distinct partitions across 992 intervals covering all nonnegative resolutions.
+
+### Earlier versions and project documentation
+
 **[Engineering candidate MML 0.3.1.9074](pending/9074/README.md)**
 
 **[Engineering candidate MML 0.3.1.9072](pending/9072/README.md)**

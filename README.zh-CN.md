@@ -2,6 +2,21 @@
 
 **[English](README.md)** · **简体中文**
 
+## 最新 Beta · MML 0.3.1.9077.1（R 包）
+
+[Windows 安装包，适用 R 4.6（.zip）](https://raw.githubusercontent.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/c6306e2e252646c1c84a06c15699351dbc1cf444/pending/9077.1/downloads/MML_0.3.1.9077.1.zip) · [R 源码包（.tar.gz）](https://raw.githubusercontent.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/c6306e2e252646c1c84a06c15699351dbc1cf444/pending/9077.1/downloads/MML_0.3.1.9077.1.tar.gz) · [断点续跑说明](pending/9077.1/README.zh-CN.md) · [Linux 线程设置](pending/9077.1-glibc/README.zh-CN.md)
+
+使用 Simple Louvain 时，可以保存已完成的分辨率区间，中断后继续运行，也可以在恢复时更改线程数。 可用以下命令从 `beta` 分支安装源码。
+
+```r
+remotes::install_github("BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain",
+                        ref = "beta", subdir = "pending/9077.1/MML")
+```
+
+安装后，运行 `MML::VerifyLouvainExample("hesc")` 可核对内置的 498 细胞示例。该示例覆盖全部非负分辨率，得到 975 种分群和 992 段区间。
+
+### 历史版本与项目资料
+
 **[工程候选版 MML 0.3.1.9074](pending/9074/README.zh-CN.md)**
 
 **[工程候选版 MML 0.3.1.9072](pending/9072/README.zh-CN.md)**
