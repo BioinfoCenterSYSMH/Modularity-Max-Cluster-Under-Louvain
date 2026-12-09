@@ -1,0 +1,11 @@
+{
+  "file": "intermediates/har/members.npy",
+  "shape": [
+    7612,
+    2947
+  ],
+  "dtype": "<i4",
+  "order": "C",
+  "sha256": "26ca8742942aabcd60694fe5a838f65a2d727fe0e7f5d14252723c6b8ac89360",
+  "index": "candidates.csv: matrix_row"
+}

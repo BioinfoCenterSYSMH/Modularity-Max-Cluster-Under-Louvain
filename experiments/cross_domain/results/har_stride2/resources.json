@@ -1,0 +1,11 @@
+{
+  "returncode": 0,
+  "wall_s": 35.841974200000095,
+  "peak_sampled_tree_rss_bytes": 306188288,
+  "largest_process_peak_working_set_bytes": 310095872,
+  "peak_scratch_bytes": 0,
+  "peak_child_count": 1,
+  "sample_period_s": 0.25,
+  "scratch": "F:\\MMLProj\\.mml-cross-domain\\scratch\\har_stride2",
+  "reason": ""
+}

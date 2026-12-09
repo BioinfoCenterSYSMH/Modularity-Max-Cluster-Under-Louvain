@@ -1,0 +1,3 @@
+# The freeze manifest hashes exported bytes, including line endings.
+results/** -text whitespace=trailing-space,cr-at-eol
+results/figures/*.svg -whitespace

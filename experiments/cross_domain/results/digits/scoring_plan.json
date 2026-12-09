@@ -1,0 +1,11 @@
+{
+  "mode": "exact",
+  "pilot_seconds": [
+    0.0035548999999264197,
+    0.0019808000001830806,
+    0.004701500000010128
+  ],
+  "projected_seconds": 31.94077649933888,
+  "focal_n": 1797,
+  "pilot_candidate_count": 8985
+}

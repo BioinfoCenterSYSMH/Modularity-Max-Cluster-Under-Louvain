@@ -1,0 +1,6 @@
+fb96d0a29d23d68305b22c8b011fe0129a3cd66d Designate MML 0.3.1.9077.1 as the latest R beta
+9c064e986029d1d9b6633b190075edd857a3f937 Add restartable MML 9077.1 with verified worker-count changes
+26e0b98bec8a07a4dc6f61256588ba1d1f2d7353 Stage MML 9047 and 9048 with Python implementations for review
+132050c50911e322aff86f955000203d4736a343 Release Beta 13 under the MML R package name
+3747db2732cd5ec067741fd540add66c1ec29f7b Recommend MML Beta 13 and publish its Python sources
+f018525dac1ee6593552a760bcc6250f55e450e9 Publish the Python distribution of MML Beta 10 for SciPy and AnnData

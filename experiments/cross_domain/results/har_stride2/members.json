@@ -1,0 +1,11 @@
+{
+  "file": "intermediates/har_stride2/members.npy",
+  "shape": [
+    3464,
+    1475
+  ],
+  "dtype": "<i4",
+  "order": "C",
+  "sha256": "d506580be2649d83d6ee6b6d911d2d5be5ccc74ea3e6c5e59cf509f9ae4bb7aa",
+  "index": "candidates.csv: matrix_row"
+}

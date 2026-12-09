@@ -1,0 +1,15 @@
+132050c50911e322aff86f955000203d4736a343 refs/remotes/origin/HEAD
+fb96d0a29d23d68305b22c8b011fe0129a3cd66d refs/remotes/origin/beta
+4daabeac386c507a80e2d6d000ffff651810f056 refs/remotes/origin/docs/research-page
+132050c50911e322aff86f955000203d4736a343 refs/remotes/origin/main
+778ca1778d1e9fc90d14731a55389ace3fa546d1 refs/remotes/origin/old
+fb96d0a29d23d68305b22c8b011fe0129a3cd66d refs/remotes/origin/pending/mml-9048
+7dc49a55479e4a96225b00c2d1f553f89aacf8d5 refs/remotes/origin/proof/seurat-exact-louvain-7dc49a5
+730aa959deba23d2e4e7cf966992a3af304a6bf7 refs/tags/v0.2.1
+319479f9e6b8a8876ce6df484957a861a8664437 refs/tags/v0.3.0
+494e058a02a9ce977e91464c955c6e3b4980e03f refs/tags/v0.3.1.9001-beta.1
+5d8efd67cde80f3a4995c501460da5f93a14a029 refs/tags/v0.3.1.9004-beta.4
+690d75d3a43766e55e0ca8114c21d53297638989 refs/tags/v0.3.1.9005-beta.5
+f5ff48d4f5fb6b02e6171cd10aceb294ee3f4339 refs/tags/v0.3.1.9010-beta.10
+778ca1778d1e9fc90d14731a55389ace3fa546d1 refs/tags/v0.3.1.9013-beta.13
+93f1e82ee933aae0401509c5d977fc213ce658a3 refs/tags/v0.3.1.9013-beta.13-mml

@@ -1,0 +1,42 @@
+{
+  "full_halfline_intervals": 7703,
+  "isolated_full": 1,
+  "isolated_window": 0,
+  "closed_window_intervals": 427,
+  "boundaries_and_interiors_verified": 855,
+  "window_unique": 394,
+  "independent_point_matches": 670,
+  "closed_window_call_s": 2.1015833999999813,
+  "closed_window_settings": {
+    "engine": "MML-9044-Simple-FFI-1",
+    "weights": "jaccard",
+    "k": 20,
+    "lower": "0",
+    "upper": "6",
+    "max_clusters": null,
+    "workers_requested": 4,
+    "workers_used": 4,
+    "split_points": [
+      "40166140762105342602572416/14212220947786610250856905",
+      "8299328834970016415256525456/2169050977384581501988118105",
+      "254971699999078845322781120/52205971937273269282447691"
+    ],
+    "timings": {
+      "input_seconds": 0.0003941999998460233,
+      "native_seconds": 2.073109000000386,
+      "graph_seconds": 0.0067717,
+      "plan_seconds": 0.0036219,
+      "initial_seconds": 0.0048518,
+      "enumeration_seconds": 2.0565718,
+      "score_seconds": 0.0004818,
+      "output_transfer_seconds": 0.0018624999997882696,
+      "dataframe_seconds": 0.001228999999966618,
+      "total_seconds": 2.076594699999987
+    },
+    "graph": null,
+    "graph_prepare_seconds": 0.02471060000016223,
+    "end_to_end_seconds": 2.1013256000001093
+  },
+  "distance_matrix_seconds": 0.7872360000001208,
+  "persistent_intermediate_bytes": 90658138
+}

@@ -1,0 +1,18 @@
+.....partition    lower    upper  lower_closed  upper_closed  n_clusters
+       P1        0      2/9          True         False           1
+       P2      2/9  162/371          True         False           2
+       P3  162/371  729/938          True         False           2
+       P4  729/938    81/92          True         False           3
+       P5    81/92  243/136          True         False           3
+       P6  243/136    81/32          True         False           4
+       P7    81/32    45/17          True         False           5
+       P8    45/17    45/17          True          True           5
+       P9    45/17  405/136         False         False           5
+      P10  405/136   405/98          True         False           7
+      P11   405/98 1620/289          True         False           8
+      P12 1620/289      Inf          True         False          10
+          status recommended_resolution  recommended_resolution_numeric partition infimum representative_resolution representative_partition
+minimum_attained                  81/92                        0.880435        P5   81/92                     81/92                       P5
+Smoke n=96, partitions 143 silhouette seconds 0.0133931999998822 {'mode': 'exact', 'pilot_seconds': [0.0002544999997553532, 0.0002038000002357876, 0.0001913000000968168], 'projected_seconds': 0.09782400011317804, 'focal_n': 96, 'pilot_candidate_count': 480}
+..
+7 passed in 1.25s

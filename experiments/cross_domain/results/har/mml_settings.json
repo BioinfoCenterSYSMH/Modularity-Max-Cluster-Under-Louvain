@@ -1,0 +1,30 @@
+{
+  "engine": "MML-9044-Simple-FFI-1",
+  "weights": "jaccard",
+  "k": 20,
+  "lower": "0",
+  "upper": "Inf",
+  "max_clusters": null,
+  "workers_requested": 4,
+  "workers_used": 4,
+  "split_points": [
+    "81365968970294278580946328/17883077124517565650057435",
+    "362028782960152518713888/45350951839233587603995",
+    "389651108932761558291084/22371525211898249363375"
+  ],
+  "timings": {
+    "input_seconds": 0.000335700000050565,
+    "native_seconds": 35.17949060000001,
+    "graph_seconds": 0.0049495,
+    "plan_seconds": 0.0020002,
+    "initial_seconds": 0.0062348,
+    "enumeration_seconds": 35.1576628,
+    "score_seconds": 0.0077979,
+    "output_transfer_seconds": 0.05907280000019455,
+    "dataframe_seconds": 0.004541899999821908,
+    "total_seconds": 35.243441000000075
+  },
+  "graph": null,
+  "graph_prepare_seconds": 0.01993670000001657,
+  "end_to_end_seconds": 35.26348169999983
+}

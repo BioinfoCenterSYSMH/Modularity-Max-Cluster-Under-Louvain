@@ -1,0 +1,16 @@
+{
+  "graph_build_check": 0.159166599999935,
+  "distance_and_pilot": 0.058456800000385556,
+  "mml_call": 9.530693300000166,
+  "index_export_members": 0.38440159999981915,
+  "silhouette_all_unique": 16.254095700000107,
+  "grid_replay_sum": 0.0006349000000227534,
+  "replay_and_select_export": 0.059463900000082504,
+  "posthoc_ari_and_composition": 1.8627704999998969,
+  "independent_grid_calls": {
+    "r1": 0.02021950000016659,
+    "grid_1": 0.1373346000004858,
+    "grid_0.1": 1.2572630999993635,
+    "grid_0.01": 12.116750199998478
+  }
+}

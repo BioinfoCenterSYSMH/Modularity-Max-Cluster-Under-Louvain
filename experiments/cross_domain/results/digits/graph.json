@@ -1,0 +1,36 @@
+{
+  "n": 1797,
+  "dimensions": 64,
+  "k": 20,
+  "edges": 106936,
+  "components": 1,
+  "component_sizes": [
+    1797
+  ],
+  "boundary_tie_rows": 95,
+  "weight_histogram_edges": {
+    "1": 29243,
+    "2": 16849,
+    "3": 12187,
+    "4": 9752,
+    "5": 8179,
+    "6": 6877,
+    "7": 5780,
+    "8": 4724,
+    "9": 3809,
+    "10": 2930,
+    "11": 2106,
+    "12": 1578,
+    "13": 1145,
+    "14": 754,
+    "15": 528,
+    "16": 315,
+    "17": 130,
+    "18": 43,
+    "19": 7
+  },
+  "row_id_sha256": "67a20cc9a4089e17305c2563b9f49897c4fbe4cee8eaac614bccebe6aa3704b9",
+  "features_sha256": "23a53393488b04f92efc45ebc92767e2dcfdf206ba37a928f497d261e42267d2",
+  "neighbor_positions_sha256": "28bb0858b84259acd9ccc33f6790cca117e16ab13b31882f5d7f200f3c69740a",
+  "csr_sha256": "5e7184bf9c0414db959685f6fbb9010ac59982ae1c1744cec832fb8ef77ee921"
+}

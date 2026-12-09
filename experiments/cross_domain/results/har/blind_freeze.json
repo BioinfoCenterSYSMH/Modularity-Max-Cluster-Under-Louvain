@@ -1,0 +1,11 @@
+{
+  "files": {
+    "graph.json": "6a7b58d6606f6c7430aab4108866ee04b6722ced6e912f350fce40dedcbda693",
+    "rows.csv": "19adc490e6d3a0f4e216824f2951faa22033e674a6b596b54f9ef146e0976c8d",
+    "scoring_plan.json": "2aebfe5104ffa0b87ba9ff8e02b817de400ae53bfffd46874ecc7e0425c3f8ef",
+    "focal.csv": "e03320e0f3fefb7646e8068d535e68d63189a17d5758f04af8a661c09baa72c0",
+    "intervals.csv": "ce37cab47d76b7db53626d6aa19f7d0d4d87d230e78f3a7c9f09952944903d4a",
+    "candidates.csv": "7c540700a6995cfc5f81e6e486e32d0d39eb92ae04437e45efca7b8b181d3bfc",
+    "blind_selection.csv": "26be9916bfccba58401e05104f121b56fb7ab3166d82fbc45f9824b180b5c344"
+  }
+}

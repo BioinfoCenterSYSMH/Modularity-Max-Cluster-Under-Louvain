@@ -1,0 +1,11 @@
+{
+  "returncode": 0,
+  "wall_s": 156.44342330000018,
+  "peak_sampled_tree_rss_bytes": 540135424,
+  "largest_process_peak_working_set_bytes": 562659328,
+  "peak_scratch_bytes": 0,
+  "peak_child_count": 2,
+  "sample_period_s": 0.25,
+  "scratch": "F:\\MMLProj\\.mml-cross-domain\\scratch\\har",
+  "reason": ""
+}
