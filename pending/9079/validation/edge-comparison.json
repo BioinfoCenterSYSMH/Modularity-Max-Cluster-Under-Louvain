@@ -1,0 +1,10 @@
+{
+  "configurations": 128,
+  "compact": 88,
+  "wide": 40,
+  "full_before_grouping": 209,
+  "excluded_ranges": 80,
+  "filtered_traces": 218,
+  "complete_identical": true,
+  "reduced_final_equal": true
+}

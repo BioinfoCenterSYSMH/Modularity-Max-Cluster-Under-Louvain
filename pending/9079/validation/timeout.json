@@ -1,0 +1,15 @@
+{
+  "version": "0.3.1.9078",
+  "cells": 406,
+  "starts": 10,
+  "workers": 1,
+  "max_clusters": 101,
+  "r_max": "Inf",
+  "limit_seconds": 1800,
+  "completed": false,
+  "time": "2026-12-12T13:50:56.976323+08:00",
+  "exit": 1,
+  "timeout": true,
+  "elapsed": 1800.125,
+  "peak_commit": 496259072
+}

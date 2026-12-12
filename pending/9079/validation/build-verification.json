@@ -1,0 +1,27 @@
+{
+  "version": "0.3.1.9079",
+  "source_files_compared": 85,
+  "archive_comparison": "Identical after normalizing CRLF and DESCRIPTION wrapping and removing the Packaged field.",
+  "source_sha256": "df798b04a3da160687e0e206837b5a640a8dec30da98f22290503c846211c26e",
+  "zip_sha256": "12aae3179fdde247e2c6af205a4cee67fb8a59a5044b0ca2b182309e9dc7435c",
+  "zip_dll_sha256": "2c6a0633a5caa8fc2df42579119c05acc740558898cd275216972468713fc7d3",
+  "tested_dll_sha256": "8b47f0a2f6694c4f47ed9a472a0a25de5acb2d1828a2be5f71afea332548b60c",
+  "common_text_sha256": "75dd2280ccc12b9ed9ad119362ead300f3f9b370d9bb63afb27e21b85386e469",
+  "different_byte_offsets": [
+    136,
+    137,
+    216,
+    217,
+    2413060,
+    2413061
+  ],
+  "differences": "PE linker timestamp, PE checksum and export timestamp only. ZIP independently installed and tested.",
+  "zip_tests": [
+    "seurat-cap.R",
+    "seurat-engine.R",
+    "seurat-reference.R"
+  ],
+  "source_check": "Status: OK",
+  "check_scripts": 12,
+  "check_environment": "Two logical CPUs. Initial one-CPU check failed a two-worker assertion in the Simple tests. Same archive rechecked on two CPUs."
+}

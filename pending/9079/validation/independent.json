@@ -1,0 +1,13 @@
+{
+  "cap": {
+    "graph_objective_pairs": 1458,
+    "points_and_interiors": 9520,
+    "admissible_states": 47204
+  },
+  "filter": {
+    "exact_tie": 10000,
+    "positive": 19970,
+    "near_tie": 10000,
+    "negative": 20030
+  }
+}

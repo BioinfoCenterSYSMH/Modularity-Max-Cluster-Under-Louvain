@@ -1,0 +1,166 @@
+{
+  "single_worker": true,
+  "starts": 10,
+  "iterations": 10,
+  "seed": 0,
+  "measured": "Public call plus membership key generation, single run per graph and setting. Peak process commit includes R and its dependencies.",
+  "r1": {
+    "baseline": {
+      "version": "0.3.1.9078",
+      "wall": 36.95,
+      "cpu": 36.7,
+      "peak_commit_bytes": 495788032,
+      "object_bytes": 318472,
+      "distinct": 11,
+      "intervals": 12,
+      "cap": "Inf",
+      "upper": "1",
+      "plan": {
+        "mode": "seurat_exact_trace",
+        "scan_r_max": "1",
+        "scan_upper_closed": true,
+        "scan_split_points": [],
+        "effective_workers": 1,
+        "exact_point_runs": 929,
+        "right_limit_runs": 1854
+      }
+    },
+    "candidate": {
+      "version": "0.3.1.9079",
+      "wall": 7.2,
+      "cpu": 7.17,
+      "peak_commit_bytes": 495316992,
+      "object_bytes": 320032,
+      "distinct": 11,
+      "intervals": 12,
+      "cap": "Inf",
+      "upper": "1",
+      "plan": {
+        "mode": "seurat_exact_trace",
+        "scan_r_max": "1",
+        "scan_upper_closed": true,
+        "scan_split_points": [],
+        "effective_workers": 1,
+        "exact_point_runs": 929,
+        "right_limit_runs": 1854,
+        "compact_weights": true,
+        "filtered_traces": 0,
+        "certified_exclusions": [],
+        "filtered_before_grouping": 0
+      }
+    },
+    "seven_fields_identical": true,
+    "ratio": 5.13194444444444,
+    "hash": "e5dc368745a95061f3b2b715243a9fe58692ea7fda416236637ef6a7944bf4b4"
+  },
+  "r5": {
+    "baseline": {
+      "version": "0.3.1.9078",
+      "wall": 611.03,
+      "cpu": 605.37,
+      "peak_commit_bytes": 516067328,
+      "object_bytes": 5074616,
+      "distinct": 1023,
+      "intervals": 1263,
+      "cap": "Inf",
+      "upper": "5",
+      "plan": {
+        "mode": "seurat_exact_trace",
+        "scan_r_max": "5",
+        "scan_upper_closed": true,
+        "scan_split_points": [],
+        "effective_workers": 1,
+        "exact_point_runs": 5581,
+        "right_limit_runs": 11663
+      }
+    },
+    "candidate": {
+      "version": "0.3.1.9079",
+      "wall": 97.95,
+      "cpu": 97.36,
+      "peak_commit_bytes": 515469312,
+      "object_bytes": 5076176,
+      "distinct": 1023,
+      "intervals": 1263,
+      "cap": "Inf",
+      "upper": "5",
+      "plan": {
+        "mode": "seurat_exact_trace",
+        "scan_r_max": "5",
+        "scan_upper_closed": true,
+        "scan_split_points": [],
+        "effective_workers": 1,
+        "exact_point_runs": 5581,
+        "right_limit_runs": 11663,
+        "compact_weights": true,
+        "filtered_traces": 0,
+        "certified_exclusions": [],
+        "filtered_before_grouping": 0
+      }
+    },
+    "seven_fields_identical": true,
+    "ratio": 6.23818274629913,
+    "hash": "a76d5749b1c03cc9af6e3e62eb76712c4a721cfe91d31fcaa44a0520d23a67da"
+  },
+  "continuous": {
+    "default": {
+      "version": "0.3.1.9079",
+      "wall": 219.14,
+      "cpu": 212.9,
+      "peak_commit_bytes": 538431488,
+      "object_bytes": 12172624,
+      "distinct": 2360,
+      "intervals": 2714,
+      "cap": "101",
+      "upper": "Inf",
+      "plan": {
+        "mode": "seurat_exact_trace",
+        "scan_r_max": "Inf",
+        "scan_upper_closed": false,
+        "scan_split_points": [],
+        "effective_workers": 1,
+        "exact_point_runs": 7819,
+        "right_limit_runs": 18227,
+        "compact_weights": true,
+        "filtered_traces": 0,
+        "certified_exclusions": [],
+        "filtered_before_grouping": 1
+      }
+    },
+    "final_only": {
+      "version": "0.3.1.9079",
+      "wall": 216.55,
+      "cpu": 212.21,
+      "peak_commit_bytes": 533381120,
+      "object_bytes": 5754448,
+      "distinct": 2360,
+      "intervals": 2714,
+      "cap": "101",
+      "upper": "Inf",
+      "plan": {
+        "mode": "seurat_exact_trace",
+        "scan_r_max": "Inf",
+        "scan_upper_closed": false,
+        "scan_split_points": "521125073616228361/980405334121550",
+        "effective_workers": 1,
+        "exact_point_runs": 7819,
+        "right_limit_runs": 18226,
+        "compact_weights": true,
+        "filtered_traces": 0,
+        "certified_exclusions": [
+          {
+            "lower": "521125073616228361/980405334121550",
+            "upper": "Inf"
+          }
+        ],
+        "filtered_before_grouping": 1
+      }
+    },
+    "equal_final": true,
+    "raw_labelings": 3060,
+    "max_retained": 65,
+    "filtered": 1,
+    "more_than_101_raw": 1433,
+    "rescued_by_singleton_processing": 1432
+  }
+}

@@ -1,0 +1,167 @@
+{
+  "complete_identical": true,
+  "final_only_equal": true,
+  "zip_smoke": true,
+  "trials": [
+    {
+      "version": "0.3.1.9079",
+      "n": 406,
+      "workers": 1,
+      "upper": "Inf",
+      "cap": "101",
+      "keep_raw": true,
+      "n_start": 1,
+      "seconds": 16.8,
+      "cpu_seconds": 15.51,
+      "peak_bytes": 454197248,
+      "bytes": 5608552,
+      "partitions": 906,
+      "intervals": 961,
+      "raw_labelings": 1554,
+      "query_status": ["ok", "ok", "ok", "ok", "ok", "filtered_max_clusters"],
+      "plan": {
+        "mode": "seurat_exact_trace",
+        "scan_r_max": "Inf",
+        "scan_upper_closed": false,
+        "scan_split_points": [],
+        "effective_workers": 1,
+        "exact_point_runs": 989,
+        "right_limit_runs": 2672,
+        "compact_weights": true,
+        "filtered_traces": 0,
+        "certified_exclusions": [],
+        "filtered_before_grouping": 1
+      },
+      "digest": "cc4b5a3cc58b28fc025729b05952bf6bbb99ce8545df1e40c2120c66c0a68487"
+    },
+    {
+      "version": "0.3.1.9079",
+      "n": 406,
+      "workers": 1,
+      "upper": "Inf",
+      "cap": "101",
+      "keep_raw": false,
+      "n_start": 1,
+      "seconds": 17.73,
+      "cpu_seconds": 15.54,
+      "peak_bytes": 435765248,
+      "bytes": 2331640,
+      "partitions": 906,
+      "intervals": 961,
+      "raw_labelings": [],
+      "query_status": ["ok", "ok", "ok", "ok", "ok", "filtered_max_clusters"],
+      "plan": {
+        "mode": "seurat_exact_trace",
+        "scan_r_max": "Inf",
+        "scan_upper_closed": false,
+        "scan_split_points": "521125073616228361/980405334121550",
+        "effective_workers": 1,
+        "exact_point_runs": 989,
+        "right_limit_runs": 2671,
+        "compact_weights": true,
+        "filtered_traces": 0,
+        "certified_exclusions": [
+          {
+            "lower": "521125073616228361/980405334121550"
+          }
+        ],
+        "filtered_before_grouping": 1
+      },
+      "digest": "fab0aa226001aa6bc758642a6cfca5d8911de1986bb19039e82bfd07eef530be"
+    },
+    {
+      "version": "0.3.1.9079",
+      "n": 406,
+      "workers": 1,
+      "upper": "Inf",
+      "cap": "101",
+      "keep_raw": false,
+      "n_start": 1,
+      "seconds": 16.4,
+      "cpu_seconds": 15.25,
+      "peak_bytes": 435867648,
+      "bytes": 2331640,
+      "partitions": 906,
+      "intervals": 961,
+      "raw_labelings": [],
+      "query_status": ["ok", "ok", "ok", "ok", "ok", "filtered_max_clusters"],
+      "plan": {
+        "mode": "seurat_exact_trace",
+        "scan_r_max": "Inf",
+        "scan_upper_closed": false,
+        "scan_split_points": "521125073616228361/980405334121550",
+        "effective_workers": 1,
+        "exact_point_runs": 989,
+        "right_limit_runs": 2671,
+        "compact_weights": true,
+        "filtered_traces": 0,
+        "certified_exclusions": [
+          {
+            "lower": "521125073616228361/980405334121550"
+          }
+        ],
+        "filtered_before_grouping": 1
+      },
+      "digest": "fab0aa226001aa6bc758642a6cfca5d8911de1986bb19039e82bfd07eef530be"
+    },
+    {
+      "version": "0.3.1.9079",
+      "n": 406,
+      "workers": 1,
+      "upper": "Inf",
+      "cap": "101",
+      "keep_raw": true,
+      "n_start": 1,
+      "seconds": 16.28,
+      "cpu_seconds": 15.35,
+      "peak_bytes": 453812224,
+      "bytes": 5608552,
+      "partitions": 906,
+      "intervals": 961,
+      "raw_labelings": 1554,
+      "query_status": ["ok", "ok", "ok", "ok", "ok", "filtered_max_clusters"],
+      "plan": {
+        "mode": "seurat_exact_trace",
+        "scan_r_max": "Inf",
+        "scan_upper_closed": false,
+        "scan_split_points": [],
+        "effective_workers": 1,
+        "exact_point_runs": 989,
+        "right_limit_runs": 2672,
+        "compact_weights": true,
+        "filtered_traces": 0,
+        "certified_exclusions": [],
+        "filtered_before_grouping": 1
+      },
+      "digest": "cc4b5a3cc58b28fc025729b05952bf6bbb99ce8545df1e40c2120c66c0a68487"
+    },
+    {
+      "version": "0.3.1.9078",
+      "n": 406,
+      "workers": 1,
+      "upper": "Inf",
+      "cap": "101",
+      "keep_raw": true,
+      "n_start": 1,
+      "seconds": 149.08,
+      "cpu_seconds": 141.32,
+      "peak_bytes": 453066752,
+      "bytes": 5606992,
+      "partitions": 906,
+      "intervals": 961,
+      "raw_labelings": 1554,
+      "query_status": ["ok", "ok", "ok", "ok", "ok", "filtered_max_clusters"],
+      "plan": {
+        "mode": "seurat_exact_trace",
+        "scan_r_max": "Inf",
+        "scan_upper_closed": false,
+        "scan_split_points": [],
+        "effective_workers": 1,
+        "exact_point_runs": 989,
+        "right_limit_runs": 2672
+      },
+      "digest": "cc4b5a3cc58b28fc025729b05952bf6bbb99ce8545df1e40c2120c66c0a68487"
+    }
+  ],
+  "note": "The comparison uses successful fresh calls pinned to logical CPU 18. An earlier trial changed CPU affinity and its logging process exited with an error. It is excluded."
+}

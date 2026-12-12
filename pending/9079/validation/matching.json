@@ -1,0 +1,43 @@
+{
+  "type": "constructed 203-pair graph, weights 1 to 203, 406 vertices",
+  "complete_final_match": true,
+  "intervals": 101,
+  "cap": 101,
+  "keep_raw": [true, false, false, true],
+  "wall_seconds": [0.98, 0.64, 0.72, 2.31],
+  "complete": {
+    "mode": "seurat_exact_trace",
+    "scan_r_max": "Inf",
+    "scan_upper_closed": false,
+    "scan_split_points": [],
+    "effective_workers": 1,
+    "exact_point_runs": 0,
+    "right_limit_runs": 204,
+    "compact_weights": true,
+    "filtered_traces": 0,
+    "certified_exclusions": [],
+    "filtered_before_grouping": 103
+  },
+  "final_only": {
+    "mode": "seurat_exact_trace",
+    "scan_r_max": "Inf",
+    "scan_upper_closed": false,
+    "scan_split_points": ["406", "41412"],
+    "effective_workers": 1,
+    "exact_point_runs": 0,
+    "right_limit_runs": 101,
+    "compact_weights": true,
+    "filtered_traces": 0,
+    "certified_exclusions": [
+      {
+        "lower": "0",
+        "upper": "406"
+      },
+      {
+        "lower": "41412",
+        "upper": "Inf"
+      }
+    ],
+    "filtered_before_grouping": 1
+  }
+}

@@ -2,6 +2,10 @@
 
 **English** · [简体中文](README.zh-CN.md)
 
+## Seurat Louvain with a final cluster limit · MML 0.3.1.9079 for R
+
+Search all nonnegative resolutions with a cap on the number of clusters after singleton reassignment. The optional final-only mode can skip entire intervals with a proven lower bound. [Downloads, proof and timings](9079/README.md)
+
 ## Seurat Louvain candidate · MML 0.3.1.9078 for R
 
 This candidate accelerates both Seurat Louvain algorithms by reusing decisions across certified resolution intervals. The comparison with 9077.1 includes exact memberships, interval boundaries, elapsed time and memory. [Installation, results and downloads](9078/README.md)
