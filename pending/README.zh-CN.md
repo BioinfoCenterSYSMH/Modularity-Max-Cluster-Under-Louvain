@@ -2,6 +2,10 @@
 
 [English](README.md) · **简体中文**
 
+## Seurat Louvain 测试版 · MML 0.3.1.9078（R 包）
+
+新版会复用一段分辨率内已确定的选择，加快 Seurat 的两种 Louvain 算法。与 9077.1 的对照记录包含逐细胞归属、精确区间端点、耗时和内存。[安装、实测结果与下载](9078/README.zh-CN.md)
+
 ## 最新 Beta · MML 0.3.1.9077.1（R 包）
 
 [Windows 安装包，适用 R 4.6（.zip）](https://raw.githubusercontent.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/c6306e2e252646c1c84a06c15699351dbc1cf444/pending/9077.1/downloads/MML_0.3.1.9077.1.zip) · [R 源码包（.tar.gz）](https://raw.githubusercontent.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/c6306e2e252646c1c84a06c15699351dbc1cf444/pending/9077.1/downloads/MML_0.3.1.9077.1.tar.gz) · [断点续跑说明](9077.1/README.zh-CN.md) · [Linux 线程设置](9077.1-glibc/README.zh-CN.md)

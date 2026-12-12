@@ -1,0 +1,16 @@
+{
+  "query": "381/100",
+  "old_exact_equals_new": true,
+  "old_exact_equals_native": false,
+  "raw_optimizer_equal_to_native": false,
+  "exact_id": "P260",
+  "native_id": "P258",
+  "P238": {
+    "lower": "989925162953266721728279492/263663158525677170912521525",
+    "upper": "59883190788358616660002172305/15936355638455461311285181774",
+    "lower_closed": false,
+    "upper_closed": false,
+    "verified_all_320_members": true,
+    "endpoint_partitions": ["P237", "P239"]
+  }
+}

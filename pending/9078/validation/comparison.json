@@ -1,0 +1,38 @@
+{
+  "chung": {
+    "calls": 6,
+    "rows": 317,
+    "partitions": 7,
+    "intervals": 7,
+    "seven_fields_identical": true
+  },
+  "organoid": {
+    "calls": 4,
+    "rows": 320,
+    "partitions": 2,
+    "intervals": 2,
+    "seven_fields_identical": true
+  },
+  "nk": {
+    "calls": 2,
+    "rows": 405,
+    "partitions": 3,
+    "intervals": 3,
+    "seven_fields_identical": true
+  },
+  "small_graph_settings": 48,
+  "chung_frozen": {
+    "intervals": 6,
+    "exact_bounds": true,
+    "memberships": true,
+    "r": "1/20",
+    "groups": 4,
+    "ARI": 0.378936895026157
+  },
+  "nk_native": {
+    "resolution": "157/200",
+    "exact_optimizer_label_hash": "a5edd741ebd1075022e7e1972ea918229ae76a2c27468911f589cf297f623aad",
+    "native_label_hash": "a5edd741ebd1075022e7e1972ea918229ae76a2c27468911f589cf297f623aad",
+    "same": true
+  }
+}

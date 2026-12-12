@@ -1,0 +1,514 @@
+{
+  "date": "2026-12-12",
+  "os": "Windows 10 x64",
+  "R": "4.6.0",
+  "Seurat": "5.5.0",
+  "baseline": "0.3.1.9077.1",
+  "candidate": "0.3.1.9078",
+  "timing": "system.time(MMLResults(EnumerateLouvain(...)))[['elapsed']]; seconds",
+  "memory": "Peak working set of the complete R process through enumeration return; includes loaded dependencies",
+  "nk_environment": "Additional single pair; low-priority regressions also scheduled on two logical CPUs during this test",
+  "groups": {
+    "chung-1": {
+      "arms": {
+        "A": {
+          "mean_seconds": 29.65,
+          "mean_process_peak_MiB": 435.296875
+        },
+        "B": {
+          "mean_seconds": 0.375,
+          "mean_process_peak_MiB": 435.53515625
+        }
+      },
+      "time_ratio": 79.06666666666666,
+      "trials": [
+        {
+          "version": "0.3.1.9077.1",
+          "dataset": "chung",
+          "n": 317,
+          "r_max": "1/10",
+          "workers": 1,
+          "elapsed": 29.64,
+          "peak_working_set_bytes": 456347648,
+          "native_matches": [
+            true,
+            true,
+            true
+          ],
+          "queries": [
+            "1/100",
+            "1/20",
+            "1/10"
+          ],
+          "partitions": 7,
+          "intervals": 7,
+          "search": {
+            "mode": "seurat_exact_trace",
+            "scan_r_max": "1/10",
+            "scan_upper_closed": true,
+            "scan_split_points": [],
+            "effective_workers": 1,
+            "exact_point_runs": 407,
+            "right_limit_runs": 407
+          },
+          "sha256": "62e3eecedcc12b9e36bb8c200f9e050f81193bc66eaa47dc392ce77ba2b3761e",
+          "arm": "A"
+        },
+        {
+          "version": "0.3.1.9078",
+          "dataset": "chung",
+          "n": 317,
+          "r_max": "1/10",
+          "workers": 1,
+          "elapsed": 0.37,
+          "peak_working_set_bytes": 456601600,
+          "native_matches": [
+            true,
+            true,
+            true
+          ],
+          "queries": [
+            "1/100",
+            "1/20",
+            "1/10"
+          ],
+          "partitions": 7,
+          "intervals": 7,
+          "search": {
+            "mode": "seurat_exact_trace",
+            "scan_r_max": "1/10",
+            "scan_upper_closed": true,
+            "scan_split_points": [],
+            "effective_workers": 1,
+            "exact_point_runs": 19,
+            "right_limit_runs": 60
+          },
+          "sha256": "62e3eecedcc12b9e36bb8c200f9e050f81193bc66eaa47dc392ce77ba2b3761e",
+          "arm": "B"
+        },
+        {
+          "version": "0.3.1.9078",
+          "dataset": "chung",
+          "n": 317,
+          "r_max": "1/10",
+          "workers": 1,
+          "elapsed": 0.38,
+          "peak_working_set_bytes": 456781824,
+          "native_matches": [
+            true,
+            true,
+            true
+          ],
+          "queries": [
+            "1/100",
+            "1/20",
+            "1/10"
+          ],
+          "partitions": 7,
+          "intervals": 7,
+          "search": {
+            "mode": "seurat_exact_trace",
+            "scan_r_max": "1/10",
+            "scan_upper_closed": true,
+            "scan_split_points": [],
+            "effective_workers": 1,
+            "exact_point_runs": 19,
+            "right_limit_runs": 60
+          },
+          "sha256": "62e3eecedcc12b9e36bb8c200f9e050f81193bc66eaa47dc392ce77ba2b3761e",
+          "arm": "B"
+        },
+        {
+          "version": "0.3.1.9077.1",
+          "dataset": "chung",
+          "n": 317,
+          "r_max": "1/10",
+          "workers": 1,
+          "elapsed": 29.66,
+          "peak_working_set_bytes": 456536064,
+          "native_matches": [
+            true,
+            true,
+            true
+          ],
+          "queries": [
+            "1/100",
+            "1/20",
+            "1/10"
+          ],
+          "partitions": 7,
+          "intervals": 7,
+          "search": {
+            "mode": "seurat_exact_trace",
+            "scan_r_max": "1/10",
+            "scan_upper_closed": true,
+            "scan_split_points": [],
+            "effective_workers": 1,
+            "exact_point_runs": 407,
+            "right_limit_runs": 407
+          },
+          "sha256": "62e3eecedcc12b9e36bb8c200f9e050f81193bc66eaa47dc392ce77ba2b3761e",
+          "arm": "A"
+        }
+      ]
+    },
+    "chung-2": {
+      "arms": {
+        "A": {
+          "mean_seconds": 22.01,
+          "mean_process_peak_MiB": 435.77734375
+        },
+        "B": {
+          "mean_seconds": 0.27,
+          "mean_process_peak_MiB": 435.60546875
+        }
+      },
+      "time_ratio": 81.51851851851852,
+      "trials": [
+        {
+          "version": "0.3.1.9077.1",
+          "dataset": "chung",
+          "n": 317,
+          "r_max": "1/10",
+          "workers": 2,
+          "elapsed": 22.01,
+          "peak_working_set_bytes": 456945664,
+          "native_matches": [
+            true,
+            true,
+            true
+          ],
+          "queries": [
+            "1/100",
+            "1/20",
+            "1/10"
+          ],
+          "partitions": 7,
+          "intervals": 7,
+          "search": {
+            "mode": "seurat_exact_trace",
+            "scan_r_max": "1/10",
+            "scan_upper_closed": true,
+            "scan_split_points": "1/40",
+            "effective_workers": 2,
+            "exact_point_runs": 407,
+            "right_limit_runs": 408
+          },
+          "sha256": "62e3eecedcc12b9e36bb8c200f9e050f81193bc66eaa47dc392ce77ba2b3761e",
+          "arm": "A"
+        },
+        {
+          "version": "0.3.1.9078",
+          "dataset": "chung",
+          "n": 317,
+          "r_max": "1/10",
+          "workers": 2,
+          "elapsed": 0.27,
+          "peak_working_set_bytes": 456765440,
+          "native_matches": [
+            true,
+            true,
+            true
+          ],
+          "queries": [
+            "1/100",
+            "1/20",
+            "1/10"
+          ],
+          "partitions": 7,
+          "intervals": 7,
+          "search": {
+            "mode": "seurat_exact_trace",
+            "scan_r_max": "1/10",
+            "scan_upper_closed": true,
+            "scan_split_points": "1/40",
+            "effective_workers": 2,
+            "exact_point_runs": 19,
+            "right_limit_runs": 61
+          },
+          "sha256": "62e3eecedcc12b9e36bb8c200f9e050f81193bc66eaa47dc392ce77ba2b3761e",
+          "arm": "B"
+        }
+      ]
+    },
+    "nk-1": {
+      "arms": {
+        "A": {
+          "mean_seconds": 700.02,
+          "mean_process_peak_MiB": 466.71484375
+        },
+        "B": {
+          "mean_seconds": 18.94,
+          "mean_process_peak_MiB": 467.69140625
+        }
+      },
+      "time_ratio": 36.95987328405491,
+      "trials": [
+        {
+          "version": "0.3.1.9078",
+          "dataset": "nk",
+          "n": 405,
+          "r_max": "157/200",
+          "workers": 1,
+          "elapsed": 18.94,
+          "peak_working_set_bytes": 490409984,
+          "native_matches": true,
+          "queries": "157/200",
+          "partitions": 3,
+          "intervals": 3,
+          "search": {
+            "mode": "seurat_exact_trace",
+            "scan_r_max": "157/200",
+            "scan_upper_closed": true,
+            "scan_split_points": [],
+            "effective_workers": 1,
+            "exact_point_runs": 877,
+            "right_limit_runs": 1567
+          },
+          "sha256": "f1d85fe55bd197ad326bd6211bda3774ecb75b20a8cf85cf7c5648a718f6694b",
+          "arm": "B"
+        },
+        {
+          "version": "0.3.1.9077.1",
+          "dataset": "nk",
+          "n": 405,
+          "r_max": "157/200",
+          "workers": 1,
+          "elapsed": 700.02,
+          "peak_working_set_bytes": 489385984,
+          "native_matches": true,
+          "queries": "157/200",
+          "partitions": 3,
+          "intervals": 3,
+          "search": {
+            "mode": "seurat_exact_trace",
+            "scan_r_max": "157/200",
+            "scan_upper_closed": true,
+            "scan_split_points": [],
+            "effective_workers": 1,
+            "exact_point_runs": 4163,
+            "right_limit_runs": 4163
+          },
+          "sha256": "f1d85fe55bd197ad326bd6211bda3774ecb75b20a8cf85cf7c5648a718f6694b",
+          "arm": "A"
+        }
+      ]
+    },
+    "organoid-1": {
+      "arms": {
+        "A": {
+          "mean_seconds": 35.16,
+          "mean_process_peak_MiB": 435.787109375
+        },
+        "B": {
+          "mean_seconds": 0.3,
+          "mean_process_peak_MiB": 435.830078125
+        }
+      },
+      "time_ratio": 117.19999999999999,
+      "trials": [
+        {
+          "version": "0.3.1.9077.1",
+          "dataset": "organoid",
+          "n": 320,
+          "r_max": "1/20",
+          "workers": 1,
+          "elapsed": 35.21,
+          "peak_working_set_bytes": 456822784,
+          "native_matches": [
+            true,
+            true
+          ],
+          "queries": [
+            "1/100",
+            "1/20"
+          ],
+          "partitions": 2,
+          "intervals": 2,
+          "search": {
+            "mode": "seurat_exact_trace",
+            "scan_r_max": "1/20",
+            "scan_upper_closed": true,
+            "scan_split_points": [],
+            "effective_workers": 1,
+            "exact_point_runs": 282,
+            "right_limit_runs": 282
+          },
+          "sha256": "5e3a72ee2da3ea80fb82ab9119a50092b95b2a8d8e5f99747ea977cfba732edd",
+          "arm": "A"
+        },
+        {
+          "version": "0.3.1.9078",
+          "dataset": "organoid",
+          "n": 320,
+          "r_max": "1/20",
+          "workers": 1,
+          "elapsed": 0.3,
+          "peak_working_set_bytes": 456859648,
+          "native_matches": [
+            true,
+            true
+          ],
+          "queries": [
+            "1/100",
+            "1/20"
+          ],
+          "partitions": 2,
+          "intervals": 2,
+          "search": {
+            "mode": "seurat_exact_trace",
+            "scan_r_max": "1/20",
+            "scan_upper_closed": true,
+            "scan_split_points": [],
+            "effective_workers": 1,
+            "exact_point_runs": 15,
+            "right_limit_runs": 37
+          },
+          "sha256": "5e3a72ee2da3ea80fb82ab9119a50092b95b2a8d8e5f99747ea977cfba732edd",
+          "arm": "B"
+        },
+        {
+          "version": "0.3.1.9078",
+          "dataset": "organoid",
+          "n": 320,
+          "r_max": "1/20",
+          "workers": 1,
+          "elapsed": 0.3,
+          "peak_working_set_bytes": 457142272,
+          "native_matches": [
+            true,
+            true
+          ],
+          "queries": [
+            "1/100",
+            "1/20"
+          ],
+          "partitions": 2,
+          "intervals": 2,
+          "search": {
+            "mode": "seurat_exact_trace",
+            "scan_r_max": "1/20",
+            "scan_upper_closed": true,
+            "scan_split_points": [],
+            "effective_workers": 1,
+            "exact_point_runs": 15,
+            "right_limit_runs": 37
+          },
+          "sha256": "5e3a72ee2da3ea80fb82ab9119a50092b95b2a8d8e5f99747ea977cfba732edd",
+          "arm": "B"
+        },
+        {
+          "version": "0.3.1.9077.1",
+          "dataset": "organoid",
+          "n": 320,
+          "r_max": "1/20",
+          "workers": 1,
+          "elapsed": 35.11,
+          "peak_working_set_bytes": 457089024,
+          "native_matches": [
+            true,
+            true
+          ],
+          "queries": [
+            "1/100",
+            "1/20"
+          ],
+          "partitions": 2,
+          "intervals": 2,
+          "search": {
+            "mode": "seurat_exact_trace",
+            "scan_r_max": "1/20",
+            "scan_upper_closed": true,
+            "scan_split_points": [],
+            "effective_workers": 1,
+            "exact_point_runs": 282,
+            "right_limit_runs": 282
+          },
+          "sha256": "5e3a72ee2da3ea80fb82ab9119a50092b95b2a8d8e5f99747ea977cfba732edd",
+          "arm": "A"
+        }
+      ]
+    }
+  },
+  "compatibility": {
+    "chung": {
+      "calls": 6,
+      "rows": 317,
+      "partitions": 7,
+      "intervals": 7,
+      "seven_fields_identical": true
+    },
+    "organoid": {
+      "calls": 4,
+      "rows": 320,
+      "partitions": 2,
+      "intervals": 2,
+      "seven_fields_identical": true
+    },
+    "nk": {
+      "calls": 2,
+      "rows": 405,
+      "partitions": 3,
+      "intervals": 3,
+      "seven_fields_identical": true
+    },
+    "small_graph_settings": 48,
+    "chung_frozen": {
+      "intervals": 6,
+      "exact_bounds": true,
+      "memberships": true,
+      "r": "1/20",
+      "groups": 4,
+      "ARI": 0.378936895026157
+    },
+    "nk_native": {
+      "resolution": "157/200",
+      "exact_optimizer_label_hash": "a5edd741ebd1075022e7e1972ea918229ae76a2c27468911f589cf297f623aad",
+      "native_label_hash": "a5edd741ebd1075022e7e1972ea918229ae76a2c27468911f589cf297f623aad",
+      "same": true
+    }
+  },
+  "organoid_full": {
+    "distinct_partitions": 308,
+    "intervals": 434,
+    "runtime_seconds": 151.14,
+    "native_points": 401,
+    "matches": 400,
+    "mismatches": [
+      {
+        "r": "381/100",
+        "mml": "P260",
+        "native": "P258"
+      }
+    ]
+  },
+  "organoid_point_check": {
+    "query": "381/100",
+    "old_exact_equals_new": true,
+    "old_exact_equals_native": false,
+    "raw_optimizer_equal_to_native": false,
+    "exact_id": "P260",
+    "native_id": "P258",
+    "P238": {
+      "lower": "989925162953266721728279492/263663158525677170912521525",
+      "upper": "59883190788358616660002172305/15936355638455461311285181774",
+      "lower_closed": false,
+      "upper_closed": false,
+      "verified_all_320_members": true,
+      "endpoint_partitions": [
+        "P237",
+        "P239"
+      ]
+    }
+  },
+  "row_verification": {
+    "rows": 1728,
+    "certificates": 5937,
+    "point_right_differences": 568
+  },
+  "simple_1k": [
+    "1 workers; 2796 partitions; 2882 intervals; identical",
+    "4 workers; 2796 partitions; 2882 intervals; identical"
+  ],
+  "source_check": "Status: OK"
+}
