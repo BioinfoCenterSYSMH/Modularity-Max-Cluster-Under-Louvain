@@ -2,6 +2,10 @@
 
 **English** · [简体中文](README.zh-CN.md)
 
+## Faster Seurat Louvain paths · MML 0.3.1.9080 for R
+
+Resume at the first decision that can change, keep the seeded visit order and evaluate exact ties. On the 406-cell graph the full two-worker comparison took 176.68 seconds in 9079 and 85.64 seconds in 9080, with identical outputs. [Downloads, polynomial bound, correctness and timings](9080/README.md)
+
 ## Seurat Louvain with a final cluster limit · MML 0.3.1.9079 for R
 
 Search all nonnegative resolutions with a cap on the number of clusters after singleton reassignment. The optional final-only mode can skip entire intervals with a proven lower bound. [Downloads, proof and timings](9079/README.md)

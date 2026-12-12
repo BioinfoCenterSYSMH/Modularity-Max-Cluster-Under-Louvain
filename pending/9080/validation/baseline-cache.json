@@ -1,0 +1,22 @@
+{
+  "version": "0.3.1.9079",
+  "phase": "baseline",
+  "graphs": 8,
+  "configurations": 64,
+  "weight_width": {
+    "compact": 56,
+    "wide": 8
+  },
+  "baseline_results_sha256": "d9db5dfbee52119f0a2dab962d8f0414b550b38a7887deeb2e62aa0799fd9536",
+  "query_count": 2380,
+  "raw_intervals": 1786,
+  "final_intervals": 1123,
+  "endpoint_queries": 1672,
+  "interior_point_intervals": 150,
+  "filtered_queries": 603,
+  "parallel_cases": 0,
+  "opt_out_cases": 0,
+  "complete_fields": ["partitions", "intervals", "scores", "recommendation", "queries", "query_idents", "raw"],
+  "final_only_fields": ["partitions", "intervals", "scores", "recommendation", "queries", "query_idents"],
+  "passed": true
+}

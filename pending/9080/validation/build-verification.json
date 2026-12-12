@@ -1,0 +1,36 @@
+{
+  "version": "0.3.1.9080",
+  "source_files_compared": 87,
+  "archive_comparison": "Identical after normalizing CRLF and DESCRIPTION wrapping and removing the Packaged field.",
+  "changed_or_new_since_9079": [
+    "DESCRIPTION",
+    "R/RcppExports.R",
+    "R/enumerate.R",
+    "R/seurat.R",
+    "man/EnumerateLouvain.Rd",
+    "src/RcppExports.cpp",
+    "src/seurat_optimizer.h",
+    "src/seurat_path.cpp",
+    "src/seurat_reuse.h",
+    "src/seurat_row.h",
+    "src/seurat_trace.h",
+    "tests/seurat-continuation.R"
+  ],
+  "source_sha256": "0ebb296197786edad440333b1b06dd75a1635b385b7a72aba2b019bfbd9785cc",
+  "zip_sha256": "9d7b8b7309dac1d30294a9ac4117a780bf7222f7c3e527dc4337a996f693fb34",
+  "zip_dll_sha256": "bc0cfcc06f5ae2289edcd1fe667dfe00f06e61348768e26a997813d1324b77b3",
+  "dll_crosscheck": [
+    "binary build",
+    "official Windows package install",
+    "independent ZIP regression"
+  ],
+  "zip_tests": [
+    "seurat-cap.R",
+    "seurat-engine.R",
+    "seurat-reference.R",
+    "seurat-continuation.R"
+  ],
+  "source_check": "Status: OK",
+  "check_scripts": 13,
+  "check_environment": "Windows x64, R 4.6.0, two logical CPUs, --no-manual --no-build-vignettes"
+}

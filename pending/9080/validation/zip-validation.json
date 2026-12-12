@@ -1,0 +1,89 @@
+{
+  "zip_sha256": "9d7b8b7309dac1d30294a9ac4117a780bf7222f7c3e527dc4337a996f693fb34",
+  "dll_sha256": "bc0cfcc06f5ae2289edcd1fe667dfe00f06e61348768e26a997813d1324b77b3",
+  "affinity": [
+    16,
+    17
+  ],
+  "suites": {
+    "parity": {
+      "graphs": 36,
+      "configurations": 288,
+      "weight_width": {
+        "compact": 224,
+        "wide": 64
+      },
+      "baseline_results_sha256": "b80b576cbf807e750fae1fa3f8f16f1dc820113f4bbdddd5b0d3f274aa0241ed",
+      "query_count": 4952,
+      "raw_intervals": 1612,
+      "final_intervals": 1016,
+      "endpoint_queries": 1700,
+      "interior_point_intervals": 32,
+      "filtered_queries": 784,
+      "parallel_cases": 280,
+      "opt_out_cases": 288,
+      "passed": true,
+      "script_sha256": "c93f6f6c039786f535abd52ae3c3a0065be66e53460f1d6bc7def6d0dc90c657",
+      "reference_rds_sha256": "839ed5916ba0e91c017846f20d5dd0b491b9436792fd16265ef8529cb4c74223",
+      "matching_tsv_sha256": "08ae60a89a7507de0dfc68ff3793aa5e975e93606062762ab824d376022e9e85",
+      "validation_seconds": 21.797
+    },
+    "cache": {
+      "graphs": 8,
+      "configurations": 64,
+      "weight_width": {
+        "compact": 56,
+        "wide": 8
+      },
+      "baseline_results_sha256": "d9db5dfbee52119f0a2dab962d8f0414b550b38a7887deeb2e62aa0799fd9536",
+      "query_count": 2380,
+      "raw_intervals": 1786,
+      "final_intervals": 1123,
+      "endpoint_queries": 1672,
+      "interior_point_intervals": 150,
+      "filtered_queries": 603,
+      "parallel_cases": 64,
+      "opt_out_cases": 64,
+      "passed": true,
+      "script_sha256": "c93f6f6c039786f535abd52ae3c3a0065be66e53460f1d6bc7def6d0dc90c657",
+      "reference_rds_sha256": "884c5147e15f117db7fc17f992428713e68d396a1ae9b07bdf41159c16bff5f7",
+      "matching_tsv_sha256": "eca8c45e30dfd25bb287093330373716b1371463d1f35093fae525d46d0824ad",
+      "validation_seconds": 12.75
+    },
+    "hierarchy": {
+      "graphs": 3,
+      "configurations": 12,
+      "baseline_results_sha256": "cb599bec429857c46f2f6e6df8b7af87847ec5eda73688ecf4242410e46a0a34",
+      "opt_out_cases": 12,
+      "passed": true,
+      "script_sha256": "77f83c9efb08aed9293acb92443d651b62c442106f0becfff8ea657a5c1c1e0d",
+      "reference_rds_sha256": "f7c5af1756c89e808f572479115de0cc13380c3c50b14f8623b6ecc23c090d3d",
+      "reuse": {
+        "hits": 5459,
+        "starts": 3792,
+        "closed_hits": 363,
+        "right_resumes": 1612,
+        "point_resumes": 285,
+        "replay_moves": 124487,
+        "prefix_visits": 250776,
+        "evaluated": 1905447,
+        "arc_reads": 62003137,
+        "moves": 294385,
+        "stable_skips": 23609,
+        "skip_runs": 3412,
+        "notices": 18998,
+        "graph_hits": 1612,
+        "coarse_stops": 516,
+        "overflow": 0,
+        "contractions": 9803
+      },
+      "raw_intervals": 432,
+      "final_intervals": 64,
+      "validation_seconds": 7.468
+    }
+  },
+  "start_utc8": "2026-12-12T19:01:20+0800",
+  "end_utc8": "2026-12-12T19:02:02+0800",
+  "validation_seconds": 42.015,
+  "passed": true
+}

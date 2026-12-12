@@ -1,0 +1,13 @@
+{
+  "coarse": {
+    "accepted": 14050,
+    "inconclusive": 85950,
+    "exact_ties": 16535
+  },
+  "stay": {
+    "initial_certificates": 3996,
+    "neighbor_moves": 85356,
+    "retained": 19776,
+    "retained_with_new_opponent": 2316
+  }
+}
