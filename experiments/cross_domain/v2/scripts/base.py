@@ -15,7 +15,7 @@ from scipy.spatial.distance import pdist, squareform
 ROOT = Path(__file__).resolve().parents[1]
 REPO = Path(os.environ["MML_SOURCE"]) if "MML_SOURCE" in os.environ else ROOT.parents[2]
 V1 = REPO / "experiments/cross_domain"
-sys.path.insert(0, str(V1))
+sys.path.insert(1, str(V1))  # Keep V2 scripts ahead of the V1 plotting module.
 import common as old
 import mml_native as native
 
