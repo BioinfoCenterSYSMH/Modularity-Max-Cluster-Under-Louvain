@@ -20,7 +20,7 @@ The points show elapsed time in the enumeration engine for four prebuilt SNN gra
 
 **MML for R.** Install `MML` version 0.3.1.9013 from the [Windows x64 binary for R 4.6.x](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9013-beta.13-mml/MML_0.3.1.9013.zip) or [R source package](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9013-beta.13-mml/MML_0.3.1.9013.tar.gz).
 
-**MML for Python.** With Python 3.10 or later, install `mml-clustering` 0.3.1b13 and use `import mml_clustering` to run MML on SciPy sparse matrices and AnnData SNN graphs. [Windows x64 wheel](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9013-beta.13-mml/mml_clustering-0.3.1b13-py3-none-win_amd64.whl) · [Linux x86-64 wheel](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9013-beta.13-mml/mml_clustering-0.3.1b13-py3-none-manylinux_2_28_x86_64.whl) · [Python source package](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9013-beta.13-mml/mml_clustering-0.3.1b13.tar.gz) · [Installation and examples](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/v0.3.1.9013-beta.13-mml/python/README.md)
+**MML for Python.** With Python 3.10 or later, install `mml-clustering` 0.3.1b13 and use `import mml_clustering` to run MML on SciPy sparse matrices and AnnData SNN graphs. [Windows x64 wheel](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9013-beta.13-mml/mml_clustering-0.3.1b13-py3-none-win_amd64.whl) · [Linux x86-64 wheel](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9013-beta.13-mml/mml_clustering-0.3.1b13-py3-none-manylinux_2_28_x86_64.whl) · [Python source package](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9013-beta.13-mml/mml_clustering-0.3.1b13.tar.gz) · [Installation and examples](python/README.md)
 
 [Beta 13 release notes](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/tag/v0.3.1.9013-beta.13-mml) · [SHA-256 checksums](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9013-beta.13-mml/SHA256SUMS) · [Download the Lean proofs](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9013-beta.13-mml/MML_Beta13_Lean.zip) · [Beta release archive](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/v0.3.1.9013-beta.13-mml/archive/beta-releases/README.md) · [Stable release v0.3.0](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/tag/v0.3.0) · [Mathematical proof](docs/MATHEMATICAL_PROOF.md) · [Lean sources](lean/)
 
@@ -125,7 +125,7 @@ mml$scores[mml$scores$is_max, c("partition", "n_clusters", "modularity")]
 # P6    8    0.8633487
 ```
 
-For your own SNN graph, `EnumerateLouvain()` searches all nonnegative resolutions by default. Beta 13 retains partitions with at most 101 clusters unless you set `max_clusters = Inf` to include every cluster count. Set `workers = 1L` for sequential execution or set `workers` to the desired thread count. The Simple default `split_points = "auto"` chooses graph-specific cuts. Supply a vector of split points to select the initial intervals yourself. With a finite `r_max`, the candidates cover the selected range. [R package and parallel options](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/v0.3.1.9013-beta.13-mml/MML/README.md)
+For your own SNN graph, `EnumerateLouvain()` searches all nonnegative resolutions by default. Beta 13 retains partitions with at most 101 clusters unless you set `max_clusters = Inf` to include every cluster count. Set `workers = 1L` for sequential execution or set `workers` to the desired thread count. The Simple default `split_points = "auto"` chooses graph-specific cuts. Supply a vector of split points to select the initial intervals yourself. With a finite `r_max`, the candidates cover the selected range. [R package and parallel options](MML/README.md)
 
 ## Authors
 
@@ -133,7 +133,9 @@ For your own SNN graph, `EnumerateLouvain()` searches all nonnegative resolution
 - **Guobin Li** · [434471183@qq.com](mailto:434471183@qq.com)
 - **Jianyou Liao** · [liaojy3@mail.sysu.edu.cn](mailto:liaojy3@mail.sysu.edu.cn)
 
-Junbo Wang, Guobin Li, and Jianyou Liao developed MML with assistance from GPT-6.2 Astra. All three authors take joint responsibility for the reported results. **A manuscript is in preparation. Please contact the authors before citing this work.**
+All three authors take joint responsibility for the reported results.
+
+**A manuscript is in preparation. Please contact the authors before citing this work.**
 
 [Louvain algorithm · Blondel et al., 2008](https://doi.org/10.1088/1742-5468/2008/10/P10008) · [Classical modularity · Newman & Girvan, 2004](https://doi.org/10.1103/PhysRevE.69.026113) · [Resolution parameter · Reichardt & Bornholdt, 2006](https://doi.org/10.1103/PhysRevE.74.016110)
 

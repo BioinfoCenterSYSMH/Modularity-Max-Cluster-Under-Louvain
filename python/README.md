@@ -82,4 +82,4 @@ The default Simple engine follows Beta 13's deterministic Louvain rules. The Seu
 
 The existing Lean theorem on the projected graph covers the deterministic Simple reference algorithm, including complete coverage and a polynomial arithmetic-operation bound. The Python binding and packaged executables are checked against the frozen R outputs. [Formal proofs](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9013-beta.13-mml/MML_Beta13_Lean.zip)
 
-Developers: Junbo Wang, Guobin Li and Jianyou Liao. GPT assisted with development. The authors take responsibility for the released work. Distributed under GPL-3.0. [License](COPYING)
+Developed by Junbo Wang, Guobin Li, and Jianyou Liao. [GPL-3.0 license](COPYING)

@@ -20,7 +20,7 @@ MML 的 Simple Louvain 引擎根据输入图选择初始分辨率区间。搜索
 
 **MML 的 R 包。** 包名为 `MML`，版本为 0.3.1.9013。[Windows x64 安装包，适用 R 4.6.x](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9013-beta.13-mml/MML_0.3.1.9013.zip) · [R 源码包](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9013-beta.13-mml/MML_0.3.1.9013.tar.gz)
 
-**MML 的 Python 包。** Python 3.10 及以上用户可安装 `mml-clustering` 0.3.1b13，用 `import mml_clustering` 在 SciPy 稀疏矩阵和 AnnData 的 SNN 图上运行 MML。[Windows x64 wheel](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9013-beta.13-mml/mml_clustering-0.3.1b13-py3-none-win_amd64.whl) · [Linux x86-64 wheel](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9013-beta.13-mml/mml_clustering-0.3.1b13-py3-none-manylinux_2_28_x86_64.whl) · [Python 源码包](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9013-beta.13-mml/mml_clustering-0.3.1b13.tar.gz) · [中文安装说明与示例](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/v0.3.1.9013-beta.13-mml/python/README.zh-CN.md)
+**MML 的 Python 包。** Python 3.10 及以上用户可安装 `mml-clustering` 0.3.1b13，用 `import mml_clustering` 在 SciPy 稀疏矩阵和 AnnData 的 SNN 图上运行 MML。[Windows x64 wheel](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9013-beta.13-mml/mml_clustering-0.3.1b13-py3-none-win_amd64.whl) · [Linux x86-64 wheel](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9013-beta.13-mml/mml_clustering-0.3.1b13-py3-none-manylinux_2_28_x86_64.whl) · [Python 源码包](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9013-beta.13-mml/mml_clustering-0.3.1b13.tar.gz) · [中文安装说明与示例](python/README.zh-CN.md)
 
 [Beta 13 发布说明](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/tag/v0.3.1.9013-beta.13-mml) · [SHA-256 校验值](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9013-beta.13-mml/SHA256SUMS) · [下载 Lean 证明包](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9013-beta.13-mml/MML_Beta13_Lean.zip) · [Beta 版本归档](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/v0.3.1.9013-beta.13-mml/archive/beta-releases/README.md) · [稳定版 v0.3.0](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/tag/v0.3.0) · [数学推导](docs/MATHEMATICAL_PROOF.md) · [Lean 源码](lean/)
 
@@ -125,7 +125,7 @@ mml$scores[mml$scores$is_max, c("partition", "n_clusters", "modularity")]
 # P6    8    0.8633487
 ```
 
-对自己的 SNN 图可使用 `EnumerateLouvain()`。Beta 13 默认保留群数不超过 101 的划分，设置 `max_clusters = Inf` 可保留所有群数。默认搜索范围为 $[0,\infty)$。设置 `workers = 1L` 可用单线程运行，也可用 `workers` 指定线程数。Simple 默认采用 `split_points = "auto"`，根据图选择切点。传入切点向量即可指定初始区间。设置有限的 `r_max` 后，候选划分覆盖所选范围。[R 包与并行参数](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/v0.3.1.9013-beta.13-mml/MML/README.md)
+对自己的 SNN 图可使用 `EnumerateLouvain()`。Beta 13 默认保留群数不超过 101 的划分，设置 `max_clusters = Inf` 可保留所有群数。默认搜索范围为 $[0,\infty)$。设置 `workers = 1L` 可用单线程运行，也可用 `workers` 指定线程数。Simple 默认采用 `split_points = "auto"`，根据图选择切点。传入切点向量即可指定初始区间。设置有限的 `r_max` 后，候选划分覆盖所选范围。[R 包与并行参数](MML/README.md)
 
 ## 作者
 
@@ -133,7 +133,9 @@ mml$scores[mml$scores$is_max, c("partition", "n_clusters", "modularity")]
 - **李国斌（Guobin Li）** · [434471183@qq.com](mailto:434471183@qq.com)
 - **廖建友（Jianyou Liao）** · [liaojy3@mail.sysu.edu.cn](mailto:liaojy3@mail.sysu.edu.cn)
 
-王俊博、李国斌、廖建友共同开发 MML，开发过程中使用了 GPT-6.2 Astra 辅助。三位作者对本项目报告的结果共同负责。**论文正在写作中，引用前请联系作者。**
+三位作者对报告的结果共同负责。
+
+**论文正在撰写中，引用本项工作前请联系作者。**
 
 [Louvain 算法 · Blondel 等，2008](https://doi.org/10.1088/1742-5468/2008/10/P10008) · [经典模块度 · Newman 与 Girvan，2004](https://doi.org/10.1103/PhysRevE.69.026113) · [分辨率参数 · Reichardt 与 Bornholdt，2006](https://doi.org/10.1103/PhysRevE.74.016110)
 
