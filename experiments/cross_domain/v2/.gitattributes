@@ -1,0 +1,4 @@
+results/** -text whitespace=trailing-space,cr-at-eol
+results/figures/*.svg -whitespace
+scripts/*.py text eol=lf
+configs/*.json text eol=lf

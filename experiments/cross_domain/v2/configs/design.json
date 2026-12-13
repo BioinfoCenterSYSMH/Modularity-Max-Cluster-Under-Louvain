@@ -1,0 +1,47 @@
+{
+  "version": 2,
+  "cohorts": [
+    "digits",
+    "har"
+  ],
+  "k": [
+    10,
+    20,
+    30
+  ],
+  "workers": 4,
+  "point_workers": 1,
+  "initial_resolutions": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "adaptive_budgets": [
+    61,
+    601
+  ],
+  "minimum_width": "1/100000000",
+  "priority": "largest width then smallest left endpoint; split unequal endpoints only",
+  "eligibility": [
+    2,
+    101
+  ],
+  "seeds": [
+    20261213,
+    20261214
+  ],
+  "validation_seed": 87123,
+  "threads": 1,
+  "ram_limit_gib": 65,
+  "baseline_commit": "421571e736f2b5c32b69ac4b27f989819bc2edbf",
+  "source_tree": "3b1e41412734b39c1050e34425d6d50e008b8467",
+  "remote_pending_at_fetch": "df6adf97fbeed82f116329a4c1114104c95b3df5",
+  "frozen": "2026-12-13 Asia/Shanghai",
+  "ties": "exact fractions for Q and width, equal float64 scores for geometry, digest-ascending display",
+  "db": "Euclidean centroid scatter; identical centroids, all-zero scatter and invalid cluster counts flagged and excluded",
+  "unlimited": "k20 V1 Q and silhouette with their original valid domains. No oracle information in search or blind selection."
+}
