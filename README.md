@@ -214,41 +214,49 @@ Here six candidates remain. A lower `r_max` shortens the range. A lower `max_clu
 <details>
 <summary>How do I use Seurat Louvain or Leiden in R?</summary>
 
-Use `louvain_engine = "seurat"` to follow Seurat 5.5. The `algorithm` number matches `FindClusters()`. `r_max = 1` sets the search range. `resolution = 0.8` asks which result occurs at that point. The output shows 0.8 as the exact fraction `4/5`.
+Keep the same 80 cells and choose the algorithm you would use in Seurat 5.5. **You can leave the resolution unspecified.** MML searches all nonnegative resolutions and returns the different clusterings. The default limit of 101 clusters includes every possibility for 80 cells.
 
-**Louvain** uses `algorithm = 1`. Use `2` for multilevel refinement.
+**Louvain** uses `algorithm = 1`. Choose `2` for Louvain with multilevel refinement.
 
 ```r
-lou <- EnumerateLouvain(
-  object = pbmc, graph = "RNA_snn", k = 30, weights = "jaccard",
-  louvain_engine = "seurat", r_max = 1,
-  seurat.control = list(algorithm = 1, resolution = 0.8)
+lou_obj <- EnumerateLouvain(
+  object = pbmc, graph = "RNA_snn", k = 30,
+  louvain_engine = "seurat",
+  seurat.control = list(algorithm = 1)
 )
-MMLResults(lou)$queries
+lou <- MMLResults(lou_obj)
+nrow(lou$scores)
+subset(lou$scores, is_max, select = c(partition, n_clusters, modularity))
 ```
 
 ```text
-  resolution status raw_partition partition    cluster_name
-1        4/5     ok          Raw2        P2 RNA_snn_res.0.8
+[1] 73
+  partition n_clusters modularity
+3        P3          3  0.1433019
 ```
 
-**Leiden** uses `algorithm = 4` with the `leidenbase` modularity model.
+The first number counts all 73 clusterings. The table shows the highest modularity among them. P3 has three clusters.
+
+**Leiden** uses `algorithm = 4`. Change just the algorithm and repeat the same steps.
 
 ```r
-lei <- EnumerateLouvain(
-  object = pbmc, graph = "RNA_snn", k = 30, weights = "jaccard",
-  louvain_engine = "seurat", r_max = 1,
-  seurat.control = list(algorithm = 4, resolution = 0.8)
+lei_obj <- EnumerateLouvain(
+  object = pbmc, graph = "RNA_snn", k = 30,
+  louvain_engine = "seurat",
+  seurat.control = list(algorithm = 4)
 )
-MMLResults(lei)$queries
+lei <- MMLResults(lei_obj)
+nrow(lei$scores)
+subset(lei$scores, is_max, select = c(partition, n_clusters, modularity))
 ```
 
 ```text
-  resolution status raw_partition partition    cluster_name
-1        4/5     ok          Raw1        P1 RNA_snn_res.0.8
+[1] 373
+    partition n_clusters modularity
+365      P365          2  0.1344452
 ```
 
-`partition` identifies the result after singleton handling. Use `head(MMLResults(lei)$query_idents)` for individual labels. For Louvain, `keep.raw = FALSE` inside `seurat.control` lets MML filter by the final cluster count earlier when you do not need the raw labels.
+Leiden found 373 clusterings. P365 has the highest modularity and divides the cells into two groups. To see the labels, run `head(lei$partitions["P365"])`. The numbers after P identify solutions within each run.
 
 </details>
 
@@ -404,41 +412,46 @@ This searches from 0 through 1, keeps solutions with at most three clusters and 
 <details>
 <summary>How do I use Seurat Louvain or Leiden in Python?</summary>
 
-Use the same SNN matrix. Set `r_max` to the search limit and `resolution` to the value you want to look up inside that range. Here 0.8 is shown as `4/5`.
+Use the same ten-cell graph. Choose an algorithm and let MML search all nonnegative resolutions. The first line of output counts the solutions. The table shows every solution with the highest modularity.
 
-**Louvain** uses `algorithm` 1. Choose 2 for multilevel refinement.
+**Louvain** uses algorithm 1. Choose 2 for multilevel refinement.
 
 ```python
-lou = enumerate_louvain(
-    snn, cell_names=cells, k=k, weights="jaccard",
-    louvain_engine="seurat", r_max=1,
-    seurat_control={"algorithm": 1, "resolution": 0.8},
+louvain = enumerate_louvain(
+    snn, cell_names=cells, k=k,
+    louvain_engine="seurat",
+    seurat_control={"algorithm": 1},
 )
-print(lou.queries)
+print(len(louvain.scores))
+print(louvain.scores.loc[louvain.scores["is_max"]])
 ```
 
 ```text
-  resolution status raw_partition partition cluster_name
-0        4/5     ok          Raw3        P3  snn_res.0.8
+8
+  partition  n_clusters  modularity modularity_exact  is_max
+3        P4           3     0.40916       5369/13122    True
 ```
 
-**Leiden** uses `algorithm` 4.
+**Leiden** uses algorithm 4.
 
 ```python
-lei = enumerate_louvain(
-    snn, cell_names=cells, k=k, weights="jaccard",
-    louvain_engine="seurat", r_max=1,
-    seurat_control={"algorithm": 4, "resolution": 0.8},
+leiden = enumerate_louvain(
+    snn, cell_names=cells, k=k,
+    louvain_engine="seurat",
+    seurat_control={"algorithm": 4},
 )
-print(lei.queries)
+print(len(leiden.scores))
+print(leiden.scores.loc[leiden.scores["is_max"]])
 ```
 
 ```text
-  resolution status raw_partition partition cluster_name
-0        4/5     ok          Raw4        P3  snn_res.0.8
+7
+  partition  n_clusters  modularity modularity_exact  is_max
+3        P4           3     0.40916       5369/13122    True
+4        P5           3     0.40916       5369/13122    True
 ```
 
-Both runs call their result P3. The numbering starts again with each run. To compare cell memberships, inspect `lou.query_idents` and `lei.query_idents`.
+Louvain found eight solutions and Leiden found seven. Leiden has two winners with the same modularity. Run `print(leiden.partitions[["P4", "P5"]])` to compare their cell labels.
 
 </details>
 

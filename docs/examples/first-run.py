@@ -40,18 +40,20 @@ small = enumerate_louvain(
 )
 print(len(small.scores))
 
-# 8. Optional. Query Seurat Louvain at 0.8. 可选，查询 Louvain。
-lou = enumerate_louvain(
-    snn, cell_names=cells, k=k, weights="jaccard",
-    louvain_engine="seurat", r_max=1,
-    seurat_control={"algorithm": 1, "resolution": 0.8},
+# 8. Optional. Enumerate Seurat Louvain solutions. 可选，枚举 Seurat Louvain 分群方案。
+louvain = enumerate_louvain(
+    snn, cell_names=cells, k=k,
+    louvain_engine="seurat",
+    seurat_control={"algorithm": 1},
 )
-print(lou.queries)
+print(len(louvain.scores))
+print(louvain.scores.loc[louvain.scores["is_max"]])
 
-# 9. Optional. Query Leiden at 0.8. 可选，查询 Leiden。
-lei = enumerate_louvain(
-    snn, cell_names=cells, k=k, weights="jaccard",
-    louvain_engine="seurat", r_max=1,
-    seurat_control={"algorithm": 4, "resolution": 0.8},
+# 9. Optional. Enumerate Leiden solutions. 可选，枚举 Leiden 分群方案。
+leiden = enumerate_louvain(
+    snn, cell_names=cells, k=k,
+    louvain_engine="seurat",
+    seurat_control={"algorithm": 4},
 )
-print(lei.queries)
+print(len(leiden.scores))
+print(leiden.scores.loc[leiden.scores["is_max"]])

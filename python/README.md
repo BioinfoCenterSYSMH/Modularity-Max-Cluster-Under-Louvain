@@ -233,58 +233,61 @@ The message about `[0, 1]` confirms the requested range. Five clusterings meet t
 
 ## 7. Use Seurat Louvain or Leiden
 
-Keep the same graph. Set `louvain_engine="seurat"` for either algorithm. In both calls, `r_max=1` searches from 0 to 1. Inside `seurat_control`, `"resolution": 0.8` asks which result occurs at 0.8 within that range.
+Use the same graph and set `louvain_engine="seurat"`. Choose the algorithm you would use in Seurat 5.5. You can search all nonnegative resolutions without choosing a value first. The default cap of 101 clusters includes all possible counts on this ten-cell graph.
 
 ### Louvain
 
-Choose algorithm 1 for Louvain, as in Seurat 5.5 `FindClusters()`. Change `1` to `2` for Louvain with multilevel refinement.
+Use algorithm 1 for Louvain or 2 for Louvain with multilevel refinement. Count the rows in `scores`, then select the rows marked `is_max` to see all winners.
 
 ```python
 louvain = enumerate_louvain(
-    snn, cell_names=cells, k=k, weights="jaccard",
-    r_max=1, louvain_engine="seurat",
-    seurat_control={"algorithm": 1, "resolution": 0.8,
-                    "random_seed": 0, "n_start": 10, "n_iter": 10},
+    snn, cell_names=cells, k=k,
+    louvain_engine="seurat",
+    seurat_control={"algorithm": 1},
 )
-print(louvain.queries)
+print(len(louvain.scores))
+print(louvain.scores.loc[louvain.scores["is_max"]])
 ```
 
 ```text
-  resolution status raw_partition partition cluster_name
-0        4/5     ok          Raw3        P3  snn_res.0.8
+8
+  partition  n_clusters  modularity modularity_exact  is_max
+3        P4           3     0.40916       5369/13122    True
 ```
 
-`4/5` is the exact fraction for 0.8. The `queries` table links it to P3. Raw3 is the result before the step that handles groups containing only one cell. Try `print(louvain.query_idents.head())` to see the final cell labels.
+MML found eight distinct clusterings. P4 has the highest classical modularity. Use `print(louvain.partitions["P4"])` to see each cell's group and `print(louvain.intervals)` to see where the solution occurs.
 
 ### Leiden
 
-Set the algorithm to 4. Here we give the random seed and the iteration count explicitly.
+Change the algorithm number to 4.
 
 ```python
 leiden = enumerate_louvain(
-    snn, cell_names=cells, k=k, weights="jaccard",
-    r_max=1, louvain_engine="seurat",
-    seurat_control={"algorithm": 4, "resolution": 0.8,
-                    "random_seed": 1, "n_iter": 10},
+    snn, cell_names=cells, k=k,
+    louvain_engine="seurat",
+    seurat_control={"algorithm": 4},
 )
-print(leiden.queries)
-print(leiden.query_idents.head())
+print(len(leiden.scores))
+print(leiden.scores.loc[leiden.scores["is_max"]])
 ```
 
 ```text
-  resolution status raw_partition partition cluster_name
-0        4/5     ok          Raw4        P3  snn_res.0.8
-        cell snn_res.0.8
-cell1  cell1           1
-cell2  cell2           1
-cell3  cell3           1
-cell4  cell4           1
-cell5  cell5           3
+7
+  partition  n_clusters  modularity modularity_exact  is_max
+3        P4           3     0.40916       5369/13122    True
+4        P5           3     0.40916       5369/13122    True
 ```
 
-`query_idents` has one row per cell. The left margin and the `cell` column both show cell names. The final column gives the group label at 0.8.
+Leiden found seven clusterings. Two tie for the highest modularity. Compare the two columns with `print(leiden.partitions[["P4", "P5"]])`. Each run assigns its own P numbers. Compare the memberships when you switch algorithms. The `raw` field keeps the results before singleton handling.
 
-Each run assigns its own P numbers and group labels. To compare two runs, check which cells share a group. `raw` keeps the results before singleton handling. To look up two resolutions in one run, use `"resolution": ["1/2", "4/5"]`.
+<details>
+<summary>Optional · How does my previous resolution compare?</summary>
+
+Suppose you previously used 0.8 in Seurat. MML includes a lookup at 0.8 by default. Run `print(louvain.queries)` to see that 0.8 (4/5) gives P3. In this run P4 has higher modularity. `print(louvain.query_idents.head())` shows the first few cell labels at the queried value.
+
+To look up other values, add `"resolution": ["1/2", "4/5"]` to `seurat_control`. Use `"resolution": None` to skip lookups. These options leave the enumeration unchanged. Only `r_max` sets the upper limit on the requested resolution range.
+
+</details>
 
 <details>
 <summary>Match your Seurat settings</summary>

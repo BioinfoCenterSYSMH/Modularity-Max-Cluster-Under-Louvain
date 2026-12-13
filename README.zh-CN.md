@@ -214,41 +214,49 @@ nrow(MMLResults(small)$scores)
 <details>
 <summary>怎样在 R 中使用 Seurat Louvain 或 Leiden？</summary>
 
-把 `louvain_engine` 改成 `"seurat"`，就能按 Seurat 5.5 的方式运行。`algorithm` 与 `FindClusters()` 的算法编号一致。`r_max = 1` 表示搜索到 1，`resolution = 0.8` 则是问“在 0.8 这个位置会得到哪一种方案”。输出用精确分数 `4/5` 表示 0.8。
+继续用刚才的 80 个细胞，选择与 Seurat 5.5 对应的算法。**不用事先选分辨率。** MML 会搜索所有非负分辨率，列出不同的分群。默认上限是 101 群，这批数据只有 80 个细胞，所以不会因群数超限而漏掉方案。
 
-**Louvain** 用 `algorithm = 1`。把 1 改成 2 可增加多层细化。
+**Louvain** 用 `algorithm = 1`。把 1 改成 2 可以增加多层细化。
 
 ```r
-lou <- EnumerateLouvain(
-  object = pbmc, graph = "RNA_snn", k = 30, weights = "jaccard",
-  louvain_engine = "seurat", r_max = 1,
-  seurat.control = list(algorithm = 1, resolution = 0.8)
+lou_obj <- EnumerateLouvain(
+  object = pbmc, graph = "RNA_snn", k = 30,
+  louvain_engine = "seurat",
+  seurat.control = list(algorithm = 1)
 )
-MMLResults(lou)$queries
+lou <- MMLResults(lou_obj)
+nrow(lou$scores)
+subset(lou$scores, is_max, select = c(partition, n_clusters, modularity))
 ```
 
 ```text
-  resolution status raw_partition partition    cluster_name
-1        4/5     ok          Raw2        P2 RNA_snn_res.0.8
+[1] 73
+  partition n_clusters modularity
+3        P3          3  0.1433019
 ```
 
-**Leiden** 用 `algorithm = 4`，对应 `leidenbase` 的模块度模型。
+第一行表示共找到 73 种方案。下面的表列出模块度最高的方案 P3，它把细胞分成了三群。
+
+**Leiden** 用 `algorithm = 4`。只改算法编号，再按同样的步骤查看结果。
 
 ```r
-lei <- EnumerateLouvain(
-  object = pbmc, graph = "RNA_snn", k = 30, weights = "jaccard",
-  louvain_engine = "seurat", r_max = 1,
-  seurat.control = list(algorithm = 4, resolution = 0.8)
+lei_obj <- EnumerateLouvain(
+  object = pbmc, graph = "RNA_snn", k = 30,
+  louvain_engine = "seurat",
+  seurat.control = list(algorithm = 4)
 )
-MMLResults(lei)$queries
+lei <- MMLResults(lei_obj)
+nrow(lei$scores)
+subset(lei$scores, is_max, select = c(partition, n_clusters, modularity))
 ```
 
 ```text
-  resolution status raw_partition partition    cluster_name
-1        4/5     ok          Raw1        P1 RNA_snn_res.0.8
+[1] 373
+    partition n_clusters modularity
+365      P365          2  0.1344452
 ```
 
-看 `partition` 一列可以找到归并单例后的方案编号。运行 `head(MMLResults(lei)$query_idents)` 可查看每个细胞的群号。若用 Louvain 且只关心最终结果，可在 `seurat.control` 内增加 `keep.raw = FALSE`，让算法更早按最终群数筛选。
+Leiden 找到 373 种方案。模块度最高的 P365 把细胞分成了两群。运行 `head(lei$partitions["P365"])` 可以查看前几个细胞的群号。每次运行都会为方案单独编号。
 
 </details>
 
@@ -404,41 +412,46 @@ print(len(small.scores))
 <details>
 <summary>怎样在 Python 中使用 Seurat Louvain 或 Leiden？</summary>
 
-继续用刚才的图。`r_max` 决定搜索到哪里，`resolution` 指定在这个范围内查询哪一个位置。这里的 0.8 在表中显示为 `4/5`。
+继续用刚才 10 个细胞的图。选好算法后，MML 会搜索所有非负分辨率。输出第一行是找到的方案数，下面的表列出所有模块度最高的方案。
 
-**Louvain** 的 `algorithm` 编号是 1，改成 2 可以增加多层细化。
+**Louvain** 的算法编号是 1，改成 2 可以增加多层细化。
 
 ```python
-lou = enumerate_louvain(
-    snn, cell_names=cells, k=k, weights="jaccard",
-    louvain_engine="seurat", r_max=1,
-    seurat_control={"algorithm": 1, "resolution": 0.8},
+louvain = enumerate_louvain(
+    snn, cell_names=cells, k=k,
+    louvain_engine="seurat",
+    seurat_control={"algorithm": 1},
 )
-print(lou.queries)
+print(len(louvain.scores))
+print(louvain.scores.loc[louvain.scores["is_max"]])
 ```
 
 ```text
-  resolution status raw_partition partition cluster_name
-0        4/5     ok          Raw3        P3  snn_res.0.8
+8
+  partition  n_clusters  modularity modularity_exact  is_max
+3        P4           3     0.40916       5369/13122    True
 ```
 
-**Leiden** 的 `algorithm` 编号是 4。
+**Leiden** 的算法编号是 4。
 
 ```python
-lei = enumerate_louvain(
-    snn, cell_names=cells, k=k, weights="jaccard",
-    louvain_engine="seurat", r_max=1,
-    seurat_control={"algorithm": 4, "resolution": 0.8},
+leiden = enumerate_louvain(
+    snn, cell_names=cells, k=k,
+    louvain_engine="seurat",
+    seurat_control={"algorithm": 4},
 )
-print(lei.queries)
+print(len(leiden.scores))
+print(leiden.scores.loc[leiden.scores["is_max"]])
 ```
 
 ```text
-  resolution status raw_partition partition cluster_name
-0        4/5     ok          Raw4        P3  snn_res.0.8
+7
+  partition  n_clusters  modularity modularity_exact  is_max
+3        P4           3     0.40916       5369/13122    True
+4        P5           3     0.40916       5369/13122    True
 ```
 
-两次查询都显示 P3，但每次运行都会重新编号。要比较细胞归属，请分别查看 `lou.query_idents` 和 `lei.query_idents`。
+Louvain 找到 8 种方案，Leiden 找到 7 种。Leiden 的 P4 和 P5 模块度并列最高。可以用 `print(leiden.partitions[["P4", "P5"]])` 比较每个细胞在这两种方案中的群号。
 
 </details>
 

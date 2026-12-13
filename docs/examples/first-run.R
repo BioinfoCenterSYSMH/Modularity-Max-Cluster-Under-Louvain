@@ -44,18 +44,22 @@ small <- EnumerateLouvain(
 )
 print(nrow(MMLResults(small)$scores))
 
-# 9. Optional. Query Seurat Louvain at 0.8. 可选，查询 Louvain。
-lou <- EnumerateLouvain(
-  object = pbmc, graph = "RNA_snn", k = 30, weights = "jaccard",
-  louvain_engine = "seurat", r_max = 1,
-  seurat.control = list(algorithm = 1, resolution = 0.8)
+# 9. Optional. Enumerate Seurat Louvain solutions. 可选，枚举 Seurat Louvain 分群方案。
+lou_obj <- EnumerateLouvain(
+  object = pbmc, graph = "RNA_snn", k = 30,
+  louvain_engine = "seurat",
+  seurat.control = list(algorithm = 1)
 )
-print(MMLResults(lou)$queries)
+lou <- MMLResults(lou_obj)
+print(nrow(lou$scores))
+print(subset(lou$scores, is_max, select = c(partition, n_clusters, modularity)))
 
-# 10. Optional. Query Leiden at 0.8. 可选，查询 Leiden。
-lei <- EnumerateLouvain(
-  object = pbmc, graph = "RNA_snn", k = 30, weights = "jaccard",
-  louvain_engine = "seurat", r_max = 1,
-  seurat.control = list(algorithm = 4, resolution = 0.8)
+# 10. Optional. Enumerate Leiden solutions. 可选，枚举 Leiden 分群方案。
+lei_obj <- EnumerateLouvain(
+  object = pbmc, graph = "RNA_snn", k = 30,
+  louvain_engine = "seurat",
+  seurat.control = list(algorithm = 4)
 )
-print(MMLResults(lei)$queries)
+lei <- MMLResults(lei_obj)
+print(nrow(lei$scores))
+print(subset(lei$scores, is_max, select = c(partition, n_clusters, modularity)))

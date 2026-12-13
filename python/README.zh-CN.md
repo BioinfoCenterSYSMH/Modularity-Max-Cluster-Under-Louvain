@@ -233,58 +233,61 @@ print(len(small.scores))
 
 ## 7. 使用 Seurat Louvain 或 Leiden
 
-继续用同一张图。两种算法都要设置 `louvain_engine="seurat"`。下面两次调用都用 `r_max=1` 搜索从 0 到 1 的范围，再通过 `seurat_control` 里的 `"resolution": 0.8` 查询这个范围内 0.8 处的结果。
+继续使用刚才那张图，把 `louvain_engine` 设为 `"seurat"`，再按 Seurat 5.5 的编号选择算法。无需预先指定分辨率，MML 会搜索所有非负分辨率。示例只有 10 个细胞，默认的 101 群上限足以覆盖所有群数。
 
 ### Louvain
 
-和 Seurat 5.5 的 `FindClusters()` 一样，算法 1 对应 Louvain。将 `1` 改成 `2` 可使用带多层细化的 Louvain。
+算法 1 是 Louvain，改成 2 可以增加多层细化。先数一数 `scores` 有多少行，再筛出 `is_max` 为真的行，查看全部最高分方案。
 
 ```python
 louvain = enumerate_louvain(
-    snn, cell_names=cells, k=k, weights="jaccard",
-    r_max=1, louvain_engine="seurat",
-    seurat_control={"algorithm": 1, "resolution": 0.8,
-                    "random_seed": 0, "n_start": 10, "n_iter": 10},
+    snn, cell_names=cells, k=k,
+    louvain_engine="seurat",
+    seurat_control={"algorithm": 1},
 )
-print(louvain.queries)
+print(len(louvain.scores))
+print(louvain.scores.loc[louvain.scores["is_max"]])
 ```
 
 ```text
-  resolution status raw_partition partition cluster_name
-0        4/5     ok          Raw3        P3  snn_res.0.8
+8
+  partition  n_clusters  modularity modularity_exact  is_max
+3        P4           3     0.40916       5369/13122    True
 ```
 
-`4/5` 就是 0.8 的精确分数表示。`queries` 表告诉你，这个位置对应 P3。Raw3 是处理只含一个细胞的群之前的方案。运行 `print(louvain.query_idents.head())` 可以查看最终的细胞标签。
+MML 共找到 8 种分群，其中 P4 的经典模块度最高。用 `print(louvain.partitions["P4"])` 查看每个细胞的群号，用 `print(louvain.intervals)` 查看 P4 出现在哪些区间。
 
 ### Leiden
 
-将算法编号设为 4。这里也明确指定了随机种子和迭代次数。
+把算法编号换成 4。
 
 ```python
 leiden = enumerate_louvain(
-    snn, cell_names=cells, k=k, weights="jaccard",
-    r_max=1, louvain_engine="seurat",
-    seurat_control={"algorithm": 4, "resolution": 0.8,
-                    "random_seed": 1, "n_iter": 10},
+    snn, cell_names=cells, k=k,
+    louvain_engine="seurat",
+    seurat_control={"algorithm": 4},
 )
-print(leiden.queries)
-print(leiden.query_idents.head())
+print(len(leiden.scores))
+print(leiden.scores.loc[leiden.scores["is_max"]])
 ```
 
 ```text
-  resolution status raw_partition partition cluster_name
-0        4/5     ok          Raw4        P3  snn_res.0.8
-        cell snn_res.0.8
-cell1  cell1           1
-cell2  cell2           1
-cell3  cell3           1
-cell4  cell4           1
-cell5  cell5           3
+7
+  partition  n_clusters  modularity modularity_exact  is_max
+3        P4           3     0.40916       5369/13122    True
+4        P5           3     0.40916       5369/13122    True
 ```
 
-`query_idents` 每行一个细胞。左边的行名和 `cell` 列都显示细胞名，最后一列是分辨率 0.8 时的群号。
+Leiden 找到 7 种方案，其中有两种并列最高。运行 `print(leiden.partitions[["P4", "P5"]])` 就能对照两列群号。每次运行都会单独为方案编号，跨算法比较时要看细胞归属。`raw` 保存归并单细胞群之前的结果。
 
-每次运行都会单独为方案和群编号。要比较两次运行的结果，请看哪些细胞分在一起。`raw` 保留处理单细胞群之前的结果。一次查询两个位置可以写 `"resolution": ["1/2", "4/5"]`。
+<details>
+<summary>进阶选读 · 以前用的分辨率对应哪个方案？</summary>
+
+假如你以前在 Seurat 里用的是 0.8，MML 默认会附带一次对 0.8 的查询。运行 `print(louvain.queries)` 就能看到，0.8（即 4/5）对应 P3。这次枚举还找到了模块度更高的 P4。用 `print(louvain.query_idents.head())` 可以查看查询位置上前几个细胞的群号。
+
+要查询其他位置，可以在 `seurat_control` 中加入 `"resolution": ["1/2", "4/5"]`。用 `"resolution": None` 可以关闭附加查询。查询设置不会改变枚举结果。要限制搜索范围，请设置 `r_max`。
+
+</details>
 
 <details>
 <summary>如何对齐 Seurat 的设置</summary>

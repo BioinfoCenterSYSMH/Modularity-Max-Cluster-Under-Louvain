@@ -251,62 +251,78 @@ This search uses up to two workers and keeps six clusterings. `r_max = 1` covers
 
 ## 6. Match Seurat Louvain or Leiden · 使用 Seurat 的 Louvain 或 Leiden
 
-For both examples, `r_max = 1` sets the **search range** and `resolution = 0.8` asks **which result occurs at 0.8**. The exact fraction `4/5` means 0.8. Each example starts from the same original graph and uses the Seurat 5.5 rules implemented in MML.
+Start with the same 80 cells. Set `louvain_engine = "seurat"` and choose the algorithm you would use in Seurat 5.5. **You do not need to pick a resolution.** Both examples search all nonnegative resolutions. With 80 cells, every solution fits within the default cap of 101 clusters.
 
-下面两个例子中，`r_max = 1` 设定**搜索范围**，`resolution = 0.8` 则查询**在 0.8 处会得到哪个方案**。输出中的精确分数 `4/5` 就是 0.8。两次调用都从原图开始，采用 MML 实现的 Seurat 5.5 规则。
+继续用刚才的 80 个细胞。把 `louvain_engine` 设为 `"seurat"`，再按 Seurat 5.5 的编号选择算法。**无需预先选择分辨率。** 下面两个例子都覆盖所有非负分辨率。因为只有 80 个细胞，默认的 101 群上限能容纳全部方案。
 
 ### Louvain
 
+Use algorithm 1 for Louvain or 2 for Louvain with multilevel refinement. Count the rows of `scores`, then use `is_max` to display all solutions with the highest classical modularity.
+
+算法 1 是 Louvain，算法 2 增加多层细化。先统计 `scores` 的行数，再用 `is_max` 筛出所有经典模块度最高的方案。
+
 ```r
 lou_obj <- EnumerateLouvain(
-  pbmc, graph = "RNA_snn", k = 30, weights = "jaccard",
-  r_max = 1, max_clusters = Inf, louvain_engine = "seurat",
-  seurat.control = list(algorithm = 1, resolution = 0.8,
-                        random.seed = 1, n.start = 10, n.iter = 10)
+  object = pbmc, graph = "RNA_snn", k = 30,
+  louvain_engine = "seurat",
+  seurat.control = list(algorithm = 1)
 )
 lou <- MMLResults(lou_obj)
-lou$queries
+nrow(lou$scores)
+subset(lou$scores, is_max, select = c(partition, n_clusters, modularity))
 ```
 
 ```text
-  resolution status raw_partition partition    cluster_name
-1        4/5     ok          Raw2        P2 RNA_snn_res.0.8
+[1] 73
+  partition n_clusters modularity
+3        P3          3  0.1433019
 ```
 
-Use `algorithm = 1` for Louvain or `2` for Louvain with multilevel refinement. Match the seed, number of starts and iteration limit in `FindClusters()`. `Raw2` identifies the optimizer output before singleton handling. `P2` is the final grouping at 0.8. For a limit on final groups, `keep.raw = FALSE` inside `seurat.control` allows earlier filtering when you can omit raw labels.
+Of the 73 clusterings, P3 has the highest modularity and gives three clusters. Use `head(lou$partitions["P3"])` to see the first few cells and `lou$intervals` to see the resolution ranges. Match the seed, starts and iteration limit when comparing with `FindClusters()`. If you only need final labels, adding `keep.raw = FALSE` to `seurat.control` allows earlier filtering by final cluster count.
 
-`algorithm = 1` 使用 Louvain，`2` 增加多层细化。比较 `FindClusters()` 时，请对齐种子、启动次数和迭代上限。`Raw2` 是处理单细胞群之前的方案编号，`P2` 是 0.8 处的最终方案。若设了群数上限且只需要最终标签，可在 `seurat.control` 中加上 `keep.raw = FALSE`，让算法更早筛选。
+73 种方案中，P3 的模块度最高，分为三群。用 `head(lou$partitions["P3"])` 可以查看前几个细胞的群号，用 `lou$intervals` 查看各方案覆盖的分辨率区间。与 `FindClusters()` 比较时，请对齐种子、启动次数和迭代上限。若只需要最终标签，可在 `seurat.control` 内加入 `keep.raw = FALSE`，让算法更早按最终群数筛选。
 
 ### Leiden
 
+Change the algorithm number to 4. 把算法编号换成 4。
+
 ```r
 lei_obj <- EnumerateLouvain(
-  pbmc, graph = "RNA_snn", k = 30, weights = "jaccard",
-  r_max = 1, max_clusters = Inf, louvain_engine = "seurat",
-  seurat.control = list(algorithm = 4, resolution = 0.8,
-                        random.seed = 1, n.iter = 10)
+  object = pbmc, graph = "RNA_snn", k = 30,
+  louvain_engine = "seurat",
+  seurat.control = list(algorithm = 4)
 )
 lei <- MMLResults(lei_obj)
-lei$queries
-print(head(lei$query_idents, 3), row.names = FALSE)
+nrow(lei$scores)
+subset(lei$scores, is_max, select = c(partition, n_clusters, modularity))
 ```
 
 ```text
-  resolution status raw_partition partition    cluster_name
-1        4/5     ok          Raw1        P1 RNA_snn_res.0.8
-           cell RNA_snn_res.0.8
- ATGCCAGAACGACT               1
- CATGGCCTGTGCAT               1
- GAACCTGATGAACC               1
+[1] 373
+    partition n_clusters modularity
+365      P365          2  0.1344452
 ```
 
-`algorithm = 4` follows Seurat's `leidenbase` modularity route (RBConfiguration). Each positive matrix entry becomes a directed unit edge. MML computes classical modularity separately on the weighted graph without self-loops. This mode supports neither the igraph backend nor CPM.
+Of the 373 clusterings, P365 has the highest modularity and gives two clusters. Use `head(lei$partitions["P365"])` to inspect the labels. Each run assigns its own partition IDs. Compare cell memberships across runs.
 
-`algorithm = 4` 对应 Seurat 的 `leidenbase` 模块度路径（RBConfiguration）。优化时，每个正值矩阵项作为一条有向单位边。另在去掉自环的加权图上计算经典模块度。此模式不支持 igraph 后端或 CPM 目标。
+373 种方案中，P365 的模块度最高，分为两群。可以用 `head(lei$partitions["P365"])` 查看群号。不同运行中的方案分别编号，比较时请看细胞归属。
 
-For either algorithm, `queries` identifies the solution and `query_idents` gives each cell's label. To compare results, check which cells are together. Each run numbers its partitions independently. Near a tie, exact arithmetic can yield a different decision from Seurat's floating-point calculation.
+Algorithm 4 follows Seurat 5.5's `leidenbase` modularity route (RBConfiguration). Each positive matrix entry becomes a directed unit edge. Classical modularity is scored on the weighted graph without self-loops. The igraph backend and CPM are outside this model. Near a tie, MML's exact arithmetic can give a different answer from Seurat's floating-point calculations.
 
-两种算法都可以用 `queries` 查看方案编号，用 `query_idents` 查看每个细胞的标签。每次运行独立编号，比较时要看哪些细胞分在一起。接近平局时，精确算术可能与 Seurat 的浮点计算给出不同结果。
+算法 4 对应 Seurat 5.5 的 `leidenbase` 模块度路径（RBConfiguration）。优化时，每个正值矩阵项对应一条有向单位边。另在去掉自环的加权图上计算经典模块度。此模式不支持 igraph 后端或 CPM 目标。接近平局时，MML 的精确算术可能与 Seurat 的浮点计算给出不同结果。
+
+<details>
+<summary>Optional · Compare a previous resolution · 进阶选读，查看以前用的分辨率对应哪个方案</summary>
+
+If you previously used 0.8, run `lou$queries`. By default MML includes a lookup at 0.8 (4/5). Here it returns P2, while the highest modularity occurs at P3. Run `head(lou$query_idents)` for the labels at the queried resolution.
+
+假如你以前用的是 0.8，运行 `lou$queries` 可以查看 MML 默认附带的查询结果。本例中，0.8（即 4/5）对应 P2，而模块度最高的是 P3。运行 `head(lou$query_idents)` 可查看查询位置上前几个细胞的群号。
+
+To look up several values, add `resolution = c(0.5, 0.8)` to `seurat.control`. Set `resolution = NULL` to skip the lookup. Neither option changes the enumerated solutions. Use `r_max` to set a search limit.
+
+若想同时查询多个位置，可以在 `seurat.control` 中加入 `resolution = c(0.5, 0.8)`。用 `resolution = NULL` 可以关闭附加查询。两种设置都不会改变枚举结果。要限制搜索范围，请设置 `r_max`。
+
+</details>
 
 ## 7. Use your own data · 换成自己的数据
 
