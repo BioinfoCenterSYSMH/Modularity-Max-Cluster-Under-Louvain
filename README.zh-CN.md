@@ -2,7 +2,7 @@
 
 [English](README.md) · **简体中文**　|　[R](#r) · [Python](#python) · [数学证明与运行时间](#数学证明与运行时间) · [下载](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/latest)
 
-## 扫了一遍分辨率，还是没找到预期的细胞亚型？
+## 做单细胞分析时，你也在反复调分辨率吗？
 
 根据标志基因，你怀疑一小群细胞属于同一个亚型。用 Seurat 依次试了 `0.1、0.2、0.3、…、1`，前一个分辨率把它们并进了大群，后一个又把它们拆散了。**中间是不是漏掉了更合适的分群？**
 

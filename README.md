@@ -2,7 +2,7 @@
 
 **English** · [简体中文](README.zh-CN.md)　|　[R](#r) · [Python](#python) · [Proofs and runtime](#proofs-and-runtime) · [Downloads](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/latest)
 
-## Could your resolution grid miss a cell population?
+## Tired of tuning the clustering resolution in single-cell RNA-seq?
 
 Your markers suggest a small subtype. You try `resolution = 0.1, 0.2, …, 1` in Seurat. At one setting the cells merge into a larger group. At the next, they split across several clusters. Did you miss a useful grouping in between?
 
