@@ -2,7 +2,9 @@
 
 [English](README.md) · **简体中文** · [MML 首页](../README.zh-CN.md)
 
-**改变分辨率后，哪些细胞会换群？** 你可以先用包里自带的 10 个细胞练习。下面会一步步调用 `enumerate_louvain()`，比较两种都把细胞分成三群的方案，再把其中一种方案的标签保存下来。无需准备数据文件。
+**改变分辨率后，哪些细胞会换群？** 这份补充练习使用 MML 自带的 10 个细胞，无需另行下载数据。下面会一步步调用 `enumerate_louvain()`，比较两种都把细胞分成三群的方案，再把其中一种方案的标签保存下来。
+
+想看更大数据集上的结果，可以试试[498 细胞 Scanpy 绘图教程](../docs/examples/python.zh-CN.md)。
 
 ## 安装
 
@@ -46,6 +48,9 @@ python -m pip install "https://github.com/BioinfoCenterSYSMH/Modularity-Max-Clus
 ```python
 from mml_clustering import load_example, enumerate_louvain
 
+# snn 是 SciPy 稀疏矩阵（scipy.sparse.csr_matrix），记录细胞间的连接强度。
+# cells 是字符串列表（list），按矩阵行列的顺序列出细胞名。
+# k 是整数（int），表示建图时使用的近邻数。
 snn, cells, k = load_example("ten_cells")
 print(snn.shape)
 print(cells[:3])
@@ -69,6 +74,7 @@ print(k)
 ## 2. 调用核心函数，搜索分群方案
 
 ```python
+# fit 是本次搜索的结果对象（MMLResult），包含分群结果和计算设置。
 fit = enumerate_louvain(
     snn,
     cell_names=cells,
@@ -78,6 +84,8 @@ fit = enumerate_louvain(
     max_clusters=float("inf"),
 )
 print(type(fit).__name__)
+# fit.scores 是评分表（pandas.DataFrame），每行记录一个分群方案的得分。
+# fit.settings 是字典（dict），记录本次实际使用的近邻数等设置。
 print(len(fit.scores))
 ```
 
@@ -122,6 +130,7 @@ print(fit.scores.head())
 所有并列最高分的方案都会在 `is_max` 列标为 `True`。下面用它从**整张评分表**筛选出这些行，再读取 `partition` 列。
 
 ```python
+# best 是一列方案编号（pandas.Series），保留所有并列最高分的方案。
 best = fit.scores.loc[fit.scores["is_max"], "partition"]
 print(best.tolist())
 ```
@@ -133,6 +142,7 @@ print(best.tolist())
 P5 的得分最高，为 0.409160。P4 和 P5 都有三群。我们选出这两列，看看前八个细胞。
 
 ```python
+# fit.partitions 是细胞归属表（pandas.DataFrame），记录各方案中每个细胞的群号。
 print(fit.partitions[["P4", "P5"]].head(8))
 ```
 
@@ -153,6 +163,7 @@ cell8   3   3
 ## 4. 查找能得到某个方案的分辨率
 
 ```python
+# fit.intervals 是区间表（pandas.DataFrame），记录每段分辨率对应的分群方案。
 print(fit.intervals.head())
 ```
 
@@ -181,6 +192,8 @@ print(fit.intervals.loc[fit.intervals["partition"] == "P8"])
 P8 的左右端点都是 45/17，且都包含在内。**这个方案只在一个分辨率出现。** 即使按 0.05 的步长一直扫到 3，也会漏掉它。
 
 ```python
+# fit.recommendation 是单行推荐表（pandas.DataFrame），列出一个最高分方案和对应的分辨率。
+# .item() 从选中的列取出唯一的值。
 print(fit.recommendation["representative_partition"].item())
 print(fit.recommendation["representative_resolution"].item())
 ```
@@ -199,6 +212,7 @@ P5
 ```python
 from pathlib import Path
 
+# Path.cwd() 返回路径对象（Path），指向将要保存文件的文件夹。
 print(Path.cwd())
 fit.partitions[["cell", "P5"]].to_csv("mml_p5.csv", index=False)
 fit.scores.to_csv("mml_scores.csv", index=False)
@@ -212,6 +226,7 @@ fit.intervals.to_csv("mml_intervals.csv", index=False)
 假设你只关心 0 到 1 的分辨率，且最多分成三群。下面把新结果命名为 `small`，原先的 `fit` 仍然可以查看。
 
 ```python
+# small 是新的结果对象（MMLResult），只保留符合两个上限的方案。
 small = enumerate_louvain(
     snn, cell_names=cells, k=k, weights="jaccard",
     r_max=1, max_clusters=3, workers=2,
@@ -240,6 +255,8 @@ print(len(small.scores))
 算法 1 是 Louvain，改成 2 可以增加多层细化。先数一数 `scores` 有多少行，再筛出 `is_max` 为真的行，查看全部最高分方案。
 
 ```python
+# louvain 是 Seurat Louvain 的结果对象（MMLResult），收录所有符合条件的分群方案。
+# seurat_control 是参数字典（dict），其中的 algorithm 指定算法。
 louvain = enumerate_louvain(
     snn, cell_names=cells, k=k,
     louvain_engine="seurat",
@@ -262,6 +279,7 @@ MML 共找到 8 种分群，其中 P4 的经典模块度最高。用 `print(louv
 把算法编号换成 4。
 
 ```python
+# leiden 是同一张图的 Leiden 结果对象（MMLResult），收录符合条件的分群方案。
 leiden = enumerate_louvain(
     snn, cell_names=cells, k=k,
     louvain_engine="seurat",
@@ -309,7 +327,10 @@ MML 使用精确算术。接近平局时，Seurat 的浮点计算可能给出不
 import anndata as ad
 import pandas as pd
 
+# adata 是单细胞数据对象（anndata.AnnData），把细胞信息和图保存在一起。
+# adata.obs 是细胞信息表（pandas.DataFrame），每行对应一个细胞。
 adata = ad.AnnData(obs=pd.DataFrame(index=cells))
+# adata.obsp 是按名称存取细胞间矩阵的映射，这里给图取名 RNA_snn。
 adata.obsp["RNA_snn"] = snn
 print(list(adata.obsp))
 ```
@@ -321,8 +342,11 @@ print(list(adata.obsp))
 换用真实数据时，把上面以 `adata` 开头的两行替换为 `adata = ad.read_h5ad("cells.h5ad")`。`list(adata.obsp)` 会列出可用的细胞间关系矩阵。把下面的 `graph` 改为实际使用的 SNN 图名，`k` 改为建图时的近邻数。Scanpy 的 `connectivities` 可能采用不同的建图方法。如果权重并非 Jaccard 相似度，请查看下方的权重选项。
 
 ```python
+# result 是结果对象（MMLResult），保存对 adata 中这张图的搜索结果。
 result = enumerate_louvain(adata, graph="RNA_snn", k=k, weights="jaccard")
+# adata.uns["mml"] 将保存一个字典（dict），包含结果表和设置。
 result.store(adata)
+# winners 是一列方案编号（pandas.Series），列出这张图的全部最高分方案。
 winners = result.scores.loc[result.scores["is_max"], "partition"]
 print(winners.tolist())
 ```
@@ -336,8 +360,12 @@ AnnData 通过 `adata.obs_names` 自动提供细胞名。`result.store(adata)` �
 本例只有一个最高分方案 P5。分析自己的数据时，请从打印的列表里选一个方案名。如果有多个方案并列，可以先比较细胞归属。如果列表为空，先检查输入图和搜索上限。
 
 ```python
+# chosen 是字符串（str），指定要保存标签的方案编号。
 chosen = "P5"
+# labels 是按细胞名索引的一列群号（pandas.Series），来自选中的方案。
 labels = result.partitions.set_index("cell")[chosen]
+# adata.obs_names 是细胞名索引（pandas.Index），用来对齐新列和原有细胞的顺序。
+# 新列 mml_group 是分类序列（pandas.Series），群号代表类别。
 adata.obs["mml_group"] = labels.reindex(adata.obs_names).astype("category")
 print(adata.obs[["mml_group"]].head())
 print(adata.obs["mml_group"].isna().sum())
@@ -380,6 +408,7 @@ Simple 默认用 `split_points="auto"` 选择起始区间。也可传入一组�
 启用多个线程、图至少有 128 个细胞、需要搜索的连通部分至少有 1,024 条边时，Simple 抽取至多 4,096 条正权边，按范围内单例阈值的分位数划分至多 16 个起始区间。阈值重复时区间会减少。单线程、小图或总整数权重达到 256 位时，从一个区间启动。各线程可接手未完成的分支，沿用细胞归属、下一次访问的位置和精确区间端点。
 
 ```python
+# plan 是字典（dict），记录 Simple 怎样在线程之间分配搜索任务。
 plan = fit.settings["search_plan"]
 print(plan["initial_plan"]["split_points"])
 print(plan["scheduler"]["branch_jobs"])
@@ -396,6 +425,7 @@ print(plan["scheduler"]["worker_busy_seconds"])
 ```python
 from mml_clustering import verify_example
 
+# ten 和 hesc 都是结果对象（MMLResult），分别保存两个内置数据集的核验结果。
 ten = verify_example("ten_cells")
 hesc = verify_example("hesc")
 print(len(hesc.scores), len(hesc.intervals))

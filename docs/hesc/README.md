@@ -1,0 +1,25 @@
+# One dataset for Seurat and Scanpy
+
+[R tutorial](../examples/r.md) · [Python tutorial](../examples/python.md) · [R 中文教程](../examples/r.zh-CN.md) · [Python 中文教程](../examples/python.zh-CN.md)
+
+Both files contain the same 498 cells in the same order from the human embryonic stem cell differentiation study [GSE85066](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE85066). Each tutorial downloads only the file it needs.
+
+两份文件包含同一批 498 个细胞，顺序相同。数据来自人胚胎干细胞分化研究。按选定语言运行教程即可自动下载所需文件。
+
+| Purpose · 用途 | [Seurat](hesc.rds) | [AnnData](hesc.h5ad) |
+| --- | --- | --- |
+| Cluster on the 20-neighbor Jaccard SNN · 分群 | `hesc[["RNA_snn"]]` | `adata.obsp["RNA_snn"]` |
+| Score on the ten original principal components · 计算几何指标 | `Embeddings(hesc, "pca")` | `adata.obsm["X_pca"]` |
+| Plot the same two coordinates · 展示分群 | `Embeddings(hesc, "umap")` | `adata.obsm["X_umap"]` |
+
+The SNN matches MML's built-in HESC graph. The [ten principal components](hesc-pca.csv) were used to build that graph. UMAP was computed separately from 30 principal components. Keep the supplied graph and coordinates for this example. To keep downloads small, the expression matrix includes only 100 variable features from [SUN's public example](https://github.com/BioinfoCenterSYSMH/SUN-Project/blob/fce0623bb02f3e6292a9421c0af23acfc6a0abc7/data/hesc_demo.rda) ([MIT license](SUN-LICENSE.txt)). Use the original expression data for a full analysis.
+
+SNN 图与 MML 自带的 HESC 示例图相同。建图用的是前 10 个主成分，UMAP 则由 30 个主成分单独计算。为方便下载，表达矩阵仅保留了 SUN 公开示例中的 100 个高变特征。复现教程时请直接使用文件自带的图和坐标。完整分析请使用原始表达数据。
+
+## Reproduce the figures · 复现教程图
+
+Run [plot.R](plot.R) or [plot.py](plot.py) in this folder after installing the tutorial packages. The R export also uses `ggplot2`, `ragg` and `svglite`. Both scripts use Arial and the same ColorBrewer Paired colors. The overview shows the Seurat panels. Each tutorial shows its own plotting library's output.
+
+安装教程所需的包后，在本目录运行对应的绘图脚本。R 导出还需要 `ggplot2`、`ragg` 和 `svglite`。两套图采用 Arial 字体和相同的 Paired 配色。首页使用 Seurat 图，两个教程分别展示各自的绘图结果。
+
+[Compare scores](methods.md) · [比较评分](methods.zh-CN.md) · [P6 and P8 memberships](winning-memberships.csv)

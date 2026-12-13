@@ -2,7 +2,9 @@
 
 **English** · [简体中文](README.zh-CN.md) · [MML overview](../README.md)
 
-**Which cells change groups when you change the resolution?** Start with the ten cells included in MML. You will run `enumerate_louvain()`, find two ways to split the cells into three groups, and save the labels for one of them. No data files are needed.
+**Which cells change groups when you change the resolution?** This extra exercise uses ten cells included in MML, so there is no dataset to download. Run `enumerate_louvain()`, compare two ways to split the cells into three groups, and save the labels for one of them.
+
+To see the results on a larger dataset, try the [498-cell Scanpy tutorial](../docs/examples/python.md).
 
 ## Install
 
@@ -46,6 +48,9 @@ Run the Python blocks **in order, in the same session**. Each output block shows
 ```python
 from mml_clustering import load_example, enumerate_louvain
 
+# snn (scipy.sparse.csr_matrix) holds the connections between cells.
+# cells (list of str) names the cells in the order of the matrix rows and columns.
+# k (int) is the number of neighbors used to build the graph.
 snn, cells, k = load_example("ten_cells")
 print(snn.shape)
 print(cells[:3])
@@ -69,6 +74,7 @@ The first line imports two functions. **`load_example()` only loads data.** The 
 ## 2. Run the clustering search
 
 ```python
+# fit (MMLResult) holds the clustering results and settings for this run.
 fit = enumerate_louvain(
     snn,
     cell_names=cells,
@@ -78,6 +84,8 @@ fit = enumerate_louvain(
     max_clusters=float("inf"),
 )
 print(type(fit).__name__)
+# fit.scores (pandas.DataFrame) has one row of scores per clustering.
+# fit.settings (dict) records the settings used, including the neighbor count.
 print(len(fit.scores))
 ```
 
@@ -122,6 +130,7 @@ Each `partition` is one complete way to group the cells. `n_clusters` counts its
 `is_max` is `True` for every highest-scoring clustering. Use it to select rows from **the whole table**, then read the `partition` column.
 
 ```python
+# best (pandas.Series) lists the IDs of all clusterings tied for the highest score.
 best = fit.scores.loc[fit.scores["is_max"], "partition"]
 print(best.tolist())
 ```
@@ -133,6 +142,7 @@ print(best.tolist())
 P5 has the highest score, 0.409160. Both P4 and P5 have three groups. Select these columns and look at the first eight cells.
 
 ```python
+# fit.partitions (pandas.DataFrame) gives each cell's group in each clustering.
 print(fit.partitions[["P4", "P5"]].head(8))
 ```
 
@@ -153,6 +163,7 @@ Follow **cell7**. In P4 it belongs to group 3 with cell8. In P5 it joins group 2
 ## 4. Find the resolutions for a clustering
 
 ```python
+# fit.intervals (pandas.DataFrame) links each resolution interval to a clustering.
 print(fit.intervals.head())
 ```
 
@@ -181,6 +192,8 @@ print(fit.intervals.loc[fit.intervals["partition"] == "P8"])
 Both endpoints are 45/17 and both are included. **P8 occurs at exactly one resolution.** Steps of 0.05 would miss it even if you searched through 3.
 
 ```python
+# fit.recommendation (pandas.DataFrame) gives a top clustering and a resolution
+# that produces it. Each .item() extracts one value from this one-row table.
 print(fit.recommendation["representative_partition"].item())
 print(fit.recommendation["representative_resolution"].item())
 ```
@@ -199,6 +212,7 @@ The first line below imports a tool for working with files. `Path.cwd()` prints 
 ```python
 from pathlib import Path
 
+# Path.cwd() returns a Path object for the folder where the files will be saved.
 print(Path.cwd())
 fit.partitions[["cell", "P5"]].to_csv("mml_p5.csv", index=False)
 fit.scores.to_csv("mml_scores.csv", index=False)
@@ -212,6 +226,7 @@ Open `mml_p5.csv` in a spreadsheet to see each cell and its group. The other two
 Suppose you only care about resolutions from 0 through 1 and at most three groups. Save this run as `small` so you can still inspect `fit`.
 
 ```python
+# small (MMLResult) holds the results of the search with both limits applied.
 small = enumerate_louvain(
     snn, cell_names=cells, k=k, weights="jaccard",
     r_max=1, max_clusters=3, workers=2,
@@ -240,6 +255,8 @@ Use the same graph and set `louvain_engine="seurat"`. Choose the algorithm you w
 Use algorithm 1 for Louvain or 2 for Louvain with multilevel refinement. Count the rows in `scores`, then select the rows marked `is_max` to see all winners.
 
 ```python
+# louvain (MMLResult) collects all eligible Seurat Louvain clusterings.
+# seurat_control is a dict. Its algorithm entry selects the method.
 louvain = enumerate_louvain(
     snn, cell_names=cells, k=k,
     louvain_engine="seurat",
@@ -262,6 +279,7 @@ MML found eight distinct clusterings. P4 has the highest classical modularity. U
 Change the algorithm number to 4.
 
 ```python
+# leiden (MMLResult) collects the Leiden clusterings for the same graph.
 leiden = enumerate_louvain(
     snn, cell_names=cells, k=k,
     louvain_engine="seurat",
@@ -309,7 +327,10 @@ MML uses exact arithmetic. Near a tie, a floating-point Seurat run may give a di
 import anndata as ad
 import pandas as pd
 
+# adata (anndata.AnnData) keeps the cell information and graph together.
+# adata.obs (pandas.DataFrame) has one row per cell.
 adata = ad.AnnData(obs=pd.DataFrame(index=cells))
+# adata.obsp is a mapping of names to cell-by-cell matrices. Name this graph RNA_snn.
 adata.obsp["RNA_snn"] = snn
 print(list(adata.obsp))
 ```
@@ -321,8 +342,11 @@ print(list(adata.obsp))
 For a real file, replace the two lines starting with `adata` with `adata = ad.read_h5ad("cells.h5ad")`. `list(adata.obsp)` shows the available cell-by-cell matrices. Set `graph` below to the name of the SNN you actually built. Replace `k` with your own neighbor count. Scanpy's `connectivities` can use a different graph construction. Check the weight options below if your graph does not use Jaccard similarities.
 
 ```python
+# result (MMLResult) holds the search results for the graph stored in adata.
 result = enumerate_louvain(adata, graph="RNA_snn", k=k, weights="jaccard")
+# adata.uns["mml"] becomes a dict of result tables and settings.
 result.store(adata)
+# winners (pandas.Series) contains every top-scoring clustering ID for this graph.
 winners = result.scores.loc[result.scores["is_max"], "partition"]
 print(winners.tolist())
 ```
@@ -336,8 +360,12 @@ AnnData provides cell names automatically through `adata.obs_names`. `result.sto
 The example has one winner, P5. For your own run, choose a name from the printed list. If several tie, compare their memberships. If none appear, check the graph and search limits first.
 
 ```python
+# chosen (str) names the clustering whose labels you want to save.
 chosen = "P5"
+# labels (pandas.Series) maps each cell name to its group in the chosen clustering.
 labels = result.partitions.set_index("cell")[chosen]
+# adata.obs_names (pandas.Index) gives the cell order for the new group column.
+# mml_group is a categorical pandas.Series. Group numbers label categories.
 adata.obs["mml_group"] = labels.reindex(adata.obs_names).astype("category")
 print(adata.obs[["mml_group"]].head())
 print(adata.obs["mml_group"].isna().sum())
@@ -380,6 +408,7 @@ Simple uses `split_points="auto"` to choose starting ranges. Pass a sequence for
 With multiple workers, at least 128 cells and 1,024 edges in components requiring a search, Simple samples up to 4,096 positive edges. Quantiles of singleton thresholds within the search range yield up to 16 initial ranges. Repeated thresholds can reduce that count. Small graphs, one worker or integer totals of at least 256 bits start with one range. Workers share unfinished branches and retain cell memberships, the next visit and interval endpoints.
 
 ```python
+# plan (dict) records how Simple divided the search among workers.
 plan = fit.settings["search_plan"]
 print(plan["initial_plan"]["split_points"])
 print(plan["scheduler"]["branch_jobs"])
@@ -396,6 +425,7 @@ print(plan["scheduler"]["worker_busy_seconds"])
 ```python
 from mml_clustering import verify_example
 
+# ten and hesc are MMLResult objects for the two built-in verification datasets.
 ten = verify_example("ten_cells")
 hesc = verify_example("hesc")
 print(len(hesc.scores), len(hesc.intervals))

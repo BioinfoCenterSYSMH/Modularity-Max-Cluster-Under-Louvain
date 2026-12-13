@@ -2,6 +2,10 @@
 
 [Installation and examples](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain#r) · [中文安装与示例](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/main/README.zh-CN.md#r) · [Package downloads](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/latest)
 
+**Extra practice with 80 cells.** Once MML is installed, you can run steps 1–6 without downloading any data. For the example with a UMAP plot, start with the [498-cell walkthrough](../docs/examples/r.md).
+
+**80 个细胞的补充练习。** 安装 MML 后，无需另外下载数据即可运行第 1–6 步。想先看 UMAP 上的分群结果，请从[498 细胞绘图示例](../docs/examples/r.zh-CN.md)开始。
+
 **Which cells belong together?** Start with 80 blood cells, find the different ways Louvain can group them, then save one grouping in Seurat. Run the R blocks in order after installing MML. The example data come with `SeuratObject`, a dependency of MML.
 
 **哪些细胞分在一起？** 从 80 个血细胞出发，找出 Louvain 能给出的不同分群，再把选中的方案保存到 Seurat 对象里。安装 MML 后按顺序运行下面的 R 代码即可。示例数据来自安装 MML 时一并安装的 `SeuratObject` 包。
@@ -10,7 +14,11 @@
 
 ```r
 library(MML)
+# pbmc is a Seurat object with 80 cells and their SNN graph.
+# pbmc 是一个 Seurat 对象，包含 80 个细胞和它们的 SNN 图。
 pbmc <- SeuratObject::pbmc_small
+# Graphs() lists graph names. [[ ]] retrieves one graph by name.
+# Graphs() 列出图名，双中括号 [[ ]] 按名称取出其中一张图。
 SeuratObject::Graphs(pbmc)
 dim(pbmc[["RNA_snn"]])
 ```
@@ -39,6 +47,8 @@ SeuratObject::Command(pbmc, "BuildSNN.RNA.pca", value = "k.param")
 ## 2. Run the search · 运行核心函数
 
 ```r
+# clustered is a Seurat object with the MML results attached.
+# clustered 仍是 Seurat 对象，里面多了 MML 的计算结果。
 clustered <- EnumerateLouvain(
   object = pbmc,
   graph = "RNA_snn",
@@ -63,6 +73,8 @@ clustered <- EnumerateLouvain(
 `EnumerateLouvain()` 默认运行 Simple Louvain，返回一个带有计算结果的 Seurat 对象。请从返回的 **`clustered`** 中读取结果。原来的 `pbmc` 还可以用来尝试其他设置。
 
 ```r
+# fit is a list of four result tables and the settings for this run.
+# fit 是一个列表，包含四张结果表和本次运行的设置。
 fit <- MMLResults(clustered)
 class(clustered)[1]
 class(fit)
@@ -85,6 +97,8 @@ names(fit)
 ### Which grouping scores highest? · 哪个方案得分最高？
 
 ```r
+# fit$scores is a data frame with one row per clustering.
+# fit$scores 是评分表（data.frame），每行是一套分群方案。
 nrow(fit$scores)
 head(fit$scores[c("partition", "n_clusters", "modularity", "is_max")])
 ```
@@ -116,6 +130,8 @@ subset(fit$scores, is_max, select = c(partition, n_clusters, modularity))
 ### Which cells are together? · 每个细胞分到了哪一群？
 
 ```r
+# fit$partitions is a data frame of cell IDs and cluster labels.
+# fit$partitions 是细胞分群表（data.frame），每行一个细胞。
 head(fit$partitions[c("cell", "P5", "P6")], 3)
 table(P5 = fit$partitions$P5, P6 = fit$partitions$P6)
 ```
@@ -142,6 +158,8 @@ Each row of `partitions` is one cell. The first three cells stay together. To co
 `intervals` 用精确分数记录每段分辨率的左右端点。同一套分群可能出现在多段区间中，所以 111 种方案对应 117 段区间。下面把长分数转成便于阅读的小数，`fit` 中的原值保持不变。
 
 ```r
+# decimal() converts fraction strings to numbers for display.
+# decimal 是一个辅助函数，把分数字符串转为便于阅读的数值。
 decimal <- function(x) {
   vapply(strsplit(x, "/", fixed = TRUE), function(parts) {
     if (length(parts) == 1) return(as.numeric(parts[1]))
@@ -149,6 +167,8 @@ decimal <- function(x) {
   }, numeric(1))
 }
 
+# ranges copies the fit$intervals data frame, one row per range.
+# ranges 是区间表 fit$intervals 的副本（data.frame），每行一段分辨率区间。
 ranges <- fit$intervals
 ranges$lower <- round(decimal(ranges$lower), 5)
 ranges$upper <- round(decimal(ranges$upper), 5)
@@ -174,6 +194,8 @@ head(ranges)
 ### Why does the recommendation show NA? · 为什么推荐值是 NA？
 
 ```r
+# rec is the one-row fit$recommendation data frame.
+# rec 是推荐表 fit$recommendation（data.frame），只有一行。
 rec <- fit$recommendation
 head(rec[c("status", "recommended_resolution", "representative_partition")])
 decimal(rec$representative_resolution)
@@ -194,6 +216,8 @@ The fifth item, `settings`, records how the search ran. Check the graph, neighbo
 第五项 `settings` 记录这次运行的参数。比较两次结果前，可以先核对图名、近邻数和算法。
 
 ```r
+# fit$settings is a list. Select three settings by name.
+# fit$settings 是参数列表。这里按名称查看三项设置。
 fit$settings[c("graph", "k_used", "louvain_engine")]
 ```
 
@@ -215,9 +239,17 @@ $louvain_engine
 `id` 保存的是字符串 `"P6"`。`fit$partitions[[id]]` 取出同名的那一列。下面按细胞名对齐标签，即使前面重新排列过表格，也能把标签写给对应的细胞。如果对象里已经有 `mml_group` 列，请另取一个新列名。
 
 ```r
+# id is the name of a partition column, here the string "P6".
+# id 是方案列名，这里是字符串 "P6"。
 id <- rec$representative_partition
+# labels is an integer vector named by cell ID.
+# labels 是整数向量，每个群号都带有对应的细胞名。
 labels <- setNames(fit$partitions[[id]], fit$partitions$cell)
+# Check that each cell has a unique match before saving.
+# 保存前检查每个细胞名能否唯一匹配。
 stopifnot(!anyDuplicated(names(labels)), all(colnames(clustered) %in% names(labels)))
+# Save one cluster label per cell in a new metadata column.
+# 按细胞名对齐群号，写入新列 mml_group。
 clustered$mml_group <- labels[colnames(clustered)]
 table(clustered$mml_group, useNA = "ifany")
 ```
@@ -234,6 +266,8 @@ The three groups account for all 80 cells. `clustered$mml_group` is a new metada
 ## 5. Reduce the search · 缩短运行时间
 
 ```r
+# small is a Seurat object holding the limited search results.
+# small 是 Seurat 对象，保存了设定上限后的搜索结果。
 small <- EnumerateLouvain(
   pbmc, graph = "RNA_snn", k = 30, weights = "jaccard",
   r_max = 1, max_clusters = 3, workers = 2
@@ -262,11 +296,15 @@ Use algorithm 1 for Louvain or 2 for Louvain with multilevel refinement. Count t
 算法 1 是 Louvain，算法 2 增加多层细化。先统计 `scores` 的行数，再用 `is_max` 筛出所有经典模块度最高的方案。
 
 ```r
+# lou_obj is a Seurat object with the Louvain results.
+# lou_obj 是存有 Louvain 结果的 Seurat 对象。
 lou_obj <- EnumerateLouvain(
   object = pbmc, graph = "RNA_snn", k = 30,
   louvain_engine = "seurat",
   seurat.control = list(algorithm = 1)
 )
+# lou is a list. Each row in lou$scores describes one clustering.
+# lou 是 Louvain 结果列表。评分表 lou$scores 每行代表一套方案。
 lou <- MMLResults(lou_obj)
 nrow(lou$scores)
 subset(lou$scores, is_max, select = c(partition, n_clusters, modularity))
@@ -287,11 +325,15 @@ Of the 73 clusterings, P3 has the highest modularity and gives three clusters. U
 Change the algorithm number to 4. 把算法编号换成 4。
 
 ```r
+# lei_obj is a Seurat object with the Leiden results.
+# lei_obj 是存有 Leiden 结果的 Seurat 对象。
 lei_obj <- EnumerateLouvain(
   object = pbmc, graph = "RNA_snn", k = 30,
   louvain_engine = "seurat",
   seurat.control = list(algorithm = 4)
 )
+# lei is a list. Use lei$scores to compare Leiden clusterings.
+# lei 是 Leiden 结果列表。用评分表 lei$scores 比较各套方案。
 lei <- MMLResults(lei_obj)
 nrow(lei$scores)
 subset(lei$scores, is_max, select = c(partition, n_clusters, modularity))
@@ -336,12 +378,18 @@ If you already ran `FindNeighbors()`, use `SeuratObject::Graphs(pbmc)` to check 
 
 ```r
 library(Seurat)
+# mine is a Seurat object with a newly built SNN graph.
+# mine 是包含新建 SNN 图的 Seurat 对象。
 mine <- FindNeighbors(pbmc, reduction = "pca", dims = 1:10, k.param = 20)
 Graphs(mine)
+# mine_out is the Seurat object after the search on this graph.
+# mine_out 是本次搜索返回的 Seurat 对象。
 mine_out <- EnumerateLouvain(
   mine, graph = "RNA_snn", k = 20, weights = "jaccard",
   r_max = 1, max_clusters = 10
 )
+# mine_fit is the result list for the new graph.
+# mine_fit 是新图对应的结果列表。
 mine_fit <- MMLResults(mine_out)
 head(mine_fit$scores[c("partition", "n_clusters", "modularity")])
 ```
@@ -359,15 +407,25 @@ These two simulated genes vary in opposite directions. `t(counts)` puts the cell
 
 ```r
 library(Seurat)
+# counts is a matrix with two gene rows and ten cell columns.
+# counts 是模拟计数矩阵，2 行代表基因，10 列代表细胞。
 counts <- rbind(geneA = 1:10, geneB = 10:1)
 colnames(counts) <- paste0("cell", 1:10)
+# toy is a Seurat object built from the simulated counts.
+# toy 是用模拟计数创建的 Seurat 对象。
 toy <- CreateSeuratObject(Matrix::Matrix(counts, sparse = TRUE))
+# g is a list of graphs. g$snn is the shared nearest neighbor graph.
+# g 是图的列表，其中 g$snn 是共享近邻图。
 g <- FindNeighbors(t(counts), k.param = 3, nn.method = "rann", verbose = FALSE)
 toy[["RNA_snn"]] <- g$snn
+# toy_out is the Seurat object with the ten-cell results.
+# toy_out 是存有十细胞示例结果的 Seurat 对象。
 toy_out <- EnumerateLouvain(
   toy, graph = "RNA_snn", k = 3, weights = "jaccard",
   r_max = Inf, max_clusters = Inf
 )
+# toy_fit is the result list for the ten simulated cells.
+# toy_fit 是这 10 个模拟细胞的结果列表。
 toy_fit <- MMLResults(toy_out)
 subset(toy_fit$intervals, partition == "P8")
 ```
