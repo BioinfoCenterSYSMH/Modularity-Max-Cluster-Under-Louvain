@@ -2,11 +2,11 @@
 
 **English** · [简体中文](README.zh-CN.md) · [MML overview](../README.md)
 
-Which cells change groups as you vary the resolution? MML lists every clustering your chosen algorithm can produce on a fixed shared nearest neighbor (SNN) graph within your search limits.
+**Which cells change groups when you change the resolution?** Start with the ten cells included in MML. You will run `enumerate_louvain()`, find two ways to split the cells into three groups, and save the labels for one of them. No data files are needed.
 
 ## Install
 
-Use Python 3.10 or later. On Windows x64 or Linux x86-64 (glibc 2.28+), run this in a terminal. The [package list](wheels.txt) selects the wheel for your system and checks its hash.
+Use Python 3.10 or later. Open PowerShell on Windows x64 or a terminal on Linux x86-64 (glibc 2.28+). Run this command there. The [package list](wheels.txt) selects the wheel for your system and checks its hash.
 
 ```sh
 python -m pip install -r https://raw.githubusercontent.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/v0.3.1.9080/python/wheels.txt
@@ -37,72 +37,254 @@ python -m pip install "https://github.com/BioinfoCenterSYSMH/Modularity-Max-Clus
 
 </details>
 
-## Which cells change groups?
+## 1. Start Python and look at the input
 
-Run these examples in order. The package includes a SciPy sparse graph, the cell names and the neighbor count `k`.
+In the same terminal, type `python` and press Enter. When you see `>>>`, you can enter Python code. If you use `python3`, use it for installation too. In a notebook, run code in cells using the environment where you installed MML.
+
+Run the Python blocks **in order, in the same session**. Each output block shows what to expect. Copy only the code. `print()` displays a value.
 
 ```python
 from mml_clustering import load_example, enumerate_louvain
 
 snn, cells, k = load_example("ten_cells")
-fit = enumerate_louvain(snn, cell_names=cells, k=k, max_clusters=float("inf"))
-
-print(fit.partitions[["cell", "P4", "P5"]])
-print(fit.scores.loc[fit.scores["is_max"]])
-print(fit.intervals.query("partition in ['P4', 'P5', 'P8']"))
+print(snn.shape)
+print(cells[:3])
+print(k)
 ```
 
-Simple Louvain finds **12 distinct clusterings**. Look at `cell7`. In P4 it groups with `cell8`. In P5 it joins `cell6`. Both solutions have three clusters. P5 has the highest classical modularity (0.40916).
+```text
+(10, 10)
+['cell1', 'cell2', 'cell3']
+3
+```
 
-| Clustering | Resolutions that produce it |
+The first line imports two functions. **`load_example()` only loads data.** The three names to the left of `=` hold the three things it returns.
+
+| Name | What it contains |
 | --- | --- |
-| P4 | `729/938 ≤ r < 81/92` |
-| P5 | `81/92 ≤ r < 243/136` |
-| P8 | Only `r = 45/17` |
+| `snn` | A shared nearest neighbor (SNN) graph stored as a SciPy sparse matrix. Both rows and columns are cells. Each entry describes how strongly two cells are connected. `(10, 10)` means ten cells on both axes. |
+| `cells` | The cell names in matrix order. `cells[:3]` shows just the first three names. |
+| `k` | The number of neighbors used to build the graph. Here it was 3. We have yet to determine how many clusters there are. |
 
-For P8, both ends of the interval are equal and included. Even a grid with steps of 0.05 up to 3 misses this five-cluster result.
-
-To apply your own score, take one column of `fit.partitions` at a time, skipping `cell`. `fit.scores` reports decimal and exact modularity and flags all tied maxima. `fit.recommendation` gives the earliest resolution attaining the maximum, or a representative value if the first winning interval excludes its lower endpoint.
-
-## Limit the search
+## 2. Run the clustering search
 
 ```python
-small = enumerate_louvain(snn, cell_names=cells, k=k, weights="jaccard",
-                          r_max=1, max_clusters=3, workers=2)
-print(small.intervals)
+fit = enumerate_louvain(
+    snn,
+    cell_names=cells,
+    k=k,
+    weights="jaccard",
+    r_max=float("inf"),
+    max_clusters=float("inf"),
+)
+print(type(fit).__name__)
+print(len(fit.scores))
 ```
 
-This returns five clusterings. The message about the range `[0, 1]` confirms your limit.
+```text
+MMLResult
+12
+```
+
+The first argument is the graph. The other arguments have names. For example, in `cell_names=cells`, the left side is the input MML expects and the right side is your list of names. In `k=k` both names happen to be the same.
+
+`weights="jaccard"` checks that the graph weights match Jaccard similarities for this `k`. With both limits set to `float("inf")` (infinity), the default Simple Louvain algorithm searches all nonnegative resolutions and keeps every cluster count.
+
+**`fit` is the name we gave the result.** Its type is `MMLResult`. Use a dot to open a part of it. For example, `fit.scores` is a pandas DataFrame, a table with rows and columns. `len(fit.scores)` counts its rows. There are **12 different clusterings** of these ten cells.
+
+| What do you want to know? | Where to look |
+| --- | --- |
+| Which clustering scores highest? | `fit.scores` has one row per clustering. |
+| Which group is each cell in? | `fit.partitions` has one row per cell and a column for each clustering. |
+| Which resolutions give that result? | `fit.intervals` has one row per interval. A clustering can occur in several intervals. |
+| Which resolution can I use for a top-scoring clustering? | `fit.recommendation` gives a representative clustering and resolution. |
+| Which settings were used? | `fit.settings` is a dictionary of named values. Try `print(fit.settings["k_used"])`. |
+
+## 3. Read the scores and compare cells
+
+`.head()` shows the first five rows. The numbers at the far left count rows from zero. Use the names P1, P2 and so on to follow a clustering across tables.
+
+```python
+print(fit.scores.head())
+```
+
+```text
+  partition  n_clusters  modularity modularity_exact  is_max
+0        P1           1    0.000000                0   False
+1        P2           2    0.388889             7/18   False
+2        P3           2    0.373952       4907/13122   False
+3        P4           3    0.405807        1775/4374   False
+4        P5           3    0.409160       5369/13122    True
+```
+
+Each `partition` is one complete way to group the cells. `n_clusters` counts its groups. `modularity` is the classical modularity score, and `modularity_exact` gives it as a fraction. A higher score favors groups with more internal connections than expected under the modularity model.
+
+`is_max` is `True` for every highest-scoring clustering. Use it to select rows from **the whole table**, then read the `partition` column.
+
+```python
+best = fit.scores.loc[fit.scores["is_max"], "partition"]
+print(best.tolist())
+```
+
+```text
+['P5']
+```
+
+P5 has the highest score, 0.409160. Both P4 and P5 have three groups. Select these columns and look at the first eight cells.
+
+```python
+print(fit.partitions[["P4", "P5"]].head(8))
+```
+
+```text
+       P4  P5
+cell1   1   1
+cell2   1   1
+cell3   1   1
+cell4   1   1
+cell5   2   2
+cell6   2   2
+cell7   3   2
+cell8   3   3
+```
+
+Follow **cell7**. In P4 it belongs to group 3 with cell8. In P5 it joins group 2 with cell6. The group count stays the same.
+
+## 4. Find the resolutions for a clustering
+
+```python
+print(fit.intervals.head())
+```
+
+```text
+  partition    lower    upper  lower_closed  upper_closed  n_clusters
+0        P1        0      2/9          True         False           1
+1        P2      2/9  162/371          True         False           2
+2        P3  162/371  729/938          True         False           2
+3        P4  729/938    81/92          True         False           3
+4        P5    81/92  243/136          True         False           3
+```
+
+Read the P5 row. `lower` and `upper` give the endpoints. `True` means the endpoint belongs to this row. `False` means it is excluded. P5 starts **at** 81/92 and ends **just before** 243/136. For example, resolution 1 gives P5.
+
+Now select just the row for P8. In Python, `==` checks for a match.
+
+```python
+print(fit.intervals.loc[fit.intervals["partition"] == "P8"])
+```
+
+```text
+  partition  lower  upper  lower_closed  upper_closed  n_clusters
+7        P8  45/17  45/17          True          True           5
+```
+
+Both endpoints are 45/17 and both are included. **P8 occurs at exactly one resolution.** Steps of 0.05 would miss it even if you searched through 3.
+
+```python
+print(fit.recommendation["representative_partition"].item())
+print(fit.recommendation["representative_resolution"].item())
+```
+
+```text
+P5
+81/92
+```
+
+Here the earliest resolution giving a maximum score is 81/92. If the first winning interval excludes its lower endpoint, the recommendation gives a representative value within the interval. For a score of your own, take one column of labels at a time, such as `fit.partitions["P5"]`. [Compare five scoring methods on 498 cells](../docs/hesc/methods.md)
+
+## 5. Save your results
+
+The first line below imports a tool for working with files. `Path.cwd()` prints the folder the CSV files will go into. Choose new filenames if you want to keep existing files. `index=False` omits the extra row index. The `cell` column retains the names.
+
+```python
+from pathlib import Path
+
+print(Path.cwd())
+fit.partitions[["cell", "P5"]].to_csv("mml_p5.csv", index=False)
+fit.scores.to_csv("mml_scores.csv", index=False)
+fit.intervals.to_csv("mml_intervals.csv", index=False)
+```
+
+Open `mml_p5.csv` in a spreadsheet to see each cell and its group. The other two files contain scores and intervals for all 12 clusterings.
+
+## 6. Reduce the search time
+
+Suppose you only care about resolutions from 0 through 1 and at most three groups. Save this run as `small` so you can still inspect `fit`.
+
+```python
+small = enumerate_louvain(
+    snn, cell_names=cells, k=k, weights="jaccard",
+    r_max=1, max_clusters=3, workers=2,
+)
+print(len(small.scores))
+```
+
+```text
+5
+```
+
+The message about `[0, 1]` confirms the requested range. Five clusterings meet these limits. P8 falls outside both limits.
 
 | Setting | How to choose it |
 | --- | --- |
-| `r_max` | Search from 0 through this value. The default is infinity. Use a string such as `"1/3"` for an exact fraction. |
-| `max_clusters` | Keep up to this many clusters (default 101). A low cap can help Simple skip work. The Python Seurat engine applies it to the final results. |
-| `workers` | Try 2 or 4 for a larger graph. Use 1 for a single thread. |
+| `r_max` | The upper resolution, included in the search. The default is infinity. Use a string such as `"1/3"` for an exact fraction. |
+| `max_clusters` | Maximum groups in a returned clustering, default 101. A lower cap can help Simple skip work. The Python Seurat engine filters the final results. |
+| `workers` | Number of computing threads. Try 2 or 4 on a larger graph. Use 1 to run on a single thread. |
 
-Set both limits to `float("inf")` to retain all cluster counts over the full nonnegative range supported by the algorithm.
+## 7. Use Seurat Louvain or Leiden
 
-## Use Seurat Louvain or Leiden
+Keep the same graph. Set `louvain_engine="seurat"` for either algorithm. In both calls, `r_max=1` searches from 0 to 1. Inside `seurat_control`, `"resolution": 0.8` asks which result occurs at 0.8 within that range.
 
-Choose `1` for Louvain, `2` for Louvain with multilevel refinement or `4` for Leiden, as in Seurat 5.5 `FindClusters()`. `resolution` looks up a result on the path. `r_max` limits the search.
+### Louvain
+
+Choose algorithm 1 for Louvain, as in Seurat 5.5 `FindClusters()`. Change `1` to `2` for Louvain with multilevel refinement.
 
 ```python
-def cluster_at(algorithm):
-    return enumerate_louvain(
-        snn, cell_names=cells, k=k, weights="jaccard",
-        louvain_engine="seurat", max_clusters=float("inf"),
-        seurat_control={"algorithm": algorithm, "resolution": 0.8,
-                        "random_seed": 0, "n_iter": 10},
-    )
-
-louvain = cluster_at(1)
-refined = cluster_at(2)
-leiden = cluster_at(4)
+louvain = enumerate_louvain(
+    snn, cell_names=cells, k=k, weights="jaccard",
+    r_max=1, louvain_engine="seurat",
+    seurat_control={"algorithm": 1, "resolution": 0.8,
+                    "random_seed": 0, "n_start": 10, "n_iter": 10},
+)
 print(louvain.queries)
-print(leiden.query_idents)
 ```
 
-`queries` links each requested resolution to a clustering. `query_idents` gives the labels for each cell. `raw` contains the results before singleton handling. To query multiple resolutions, pass `"resolution": ["1/2", "4/5"]`. IDs such as P3 are local to one run. Compare memberships across runs.
+```text
+  resolution status raw_partition partition cluster_name
+0        4/5     ok          Raw3        P3  snn_res.0.8
+```
+
+`4/5` is the exact fraction for 0.8. The `queries` table links it to P3. Raw3 is the result before the step that handles groups containing only one cell. Try `print(louvain.query_idents.head())` to see the final cell labels.
+
+### Leiden
+
+Set the algorithm to 4. Here we give the random seed and the iteration count explicitly.
+
+```python
+leiden = enumerate_louvain(
+    snn, cell_names=cells, k=k, weights="jaccard",
+    r_max=1, louvain_engine="seurat",
+    seurat_control={"algorithm": 4, "resolution": 0.8,
+                    "random_seed": 1, "n_iter": 10},
+)
+print(leiden.queries)
+print(leiden.query_idents.head())
+```
+
+```text
+  resolution status raw_partition partition cluster_name
+0        4/5     ok          Raw4        P3  snn_res.0.8
+        cell snn_res.0.8
+cell1  cell1           1
+cell2  cell2           1
+cell3  cell3           1
+cell4  cell4           1
+cell5  cell5           3
+```
+
+`query_idents` has one row per cell. The left margin and the `cell` column both show cell names. The final column gives the group label at 0.8.
+
+Each run assigns its own P numbers and group labels. To compare two runs, check which cells share a group. `raw` keeps the results before singleton handling. To look up two resolutions in one run, use `"resolution": ["1/2", "4/5"]`.
 
 <details>
 <summary>Match your Seurat settings</summary>
@@ -114,11 +296,11 @@ MML uses exact arithmetic. Near a tie, a floating-point Seurat run may give a di
 
 </details>
 
-## Use your own graph and save the labels
+## 8. Use your own graph or an AnnData file
 
-**SciPy.** Replace `snn` with a symmetric, nonnegative sparse matrix or dense array. Keep rows and columns in the same cell order. Use unique cell names and the actual neighbor count `k` used to construct the graph. Reordering cells can change the result.
+**SciPy or NumPy.** In step 2, replace `snn` with your own cell-by-cell graph. A gene expression matrix has different axes and cannot be used here directly. Supply a nonempty, symmetric sparse matrix or dense array with finite, nonnegative weights. Keep rows and columns in the same cell order and supply one unique name per cell. Reordering cells can change the result. Use the neighbor count that built your graph.
 
-**AnnData.** Run `python -m pip install anndata` in the terminal. You can practice with the same ten cells.
+**AnnData (optional).** In a second terminal using the same Python environment, run `python -m pip install anndata`. Back in the original Python session, put the ten-cell graph in a practice object.
 
 ```python
 import anndata as ad
@@ -126,31 +308,62 @@ import pandas as pd
 
 adata = ad.AnnData(obs=pd.DataFrame(index=cells))
 adata.obsp["RNA_snn"] = snn
+print(list(adata.obsp))
 ```
 
-For your own data, replace the two `adata` lines above with `adata = ad.read_h5ad("cells.h5ad")`. Check `list(adata.obsp)` for the SNN key and update `graph` and `k` below. Scanpy's `connectivities` may come from a different graph construction.
+```text
+['RNA_snn']
+```
+
+For a real file, replace the two lines starting with `adata` with `adata = ad.read_h5ad("cells.h5ad")`. `list(adata.obsp)` shows the available cell-by-cell matrices. Set `graph` below to the name of the SNN you actually built. Replace `k` with your own neighbor count. Scanpy's `connectivities` can use a different graph construction. Check the weight options below if your graph does not use Jaccard similarities.
 
 ```python
-result = enumerate_louvain(adata, graph="RNA_snn", k=k)
+result = enumerate_louvain(adata, graph="RNA_snn", k=k, weights="jaccard")
 result.store(adata)
-best = result.scores.loc[result.scores["is_max"], "partition"]
-print(best.tolist())
+winners = result.scores.loc[result.scores["is_max"], "partition"]
+print(winners.tolist())
 ```
 
-The example has one winner, P5. Save its labels in `adata.obs`. If several solutions tie, inspect them and replace the first line with your choice, such as `chosen = "P5"`. If `best` is empty, check the limits and graph before saving.
+```text
+['P5']
+```
+
+AnnData provides cell names automatically through `adata.obs_names`. `result.store(adata)` puts the tables, settings and any projected graph in `adata.uns["mml"]`. Call it before reordering or filtering cells.
+
+The example has one winner, P5. For your own run, choose a name from the printed list. If several tie, compare their memberships. If none appear, check the graph and search limits first.
 
 ```python
-chosen = best.item()
-adata.obs["mml_group"] = result.partitions[chosen].astype("category")
+chosen = "P5"
+labels = result.partitions.set_index("cell")[chosen]
+adata.obs["mml_group"] = labels.reindex(adata.obs_names).astype("category")
+print(adata.obs[["mml_group"]].head())
+print(adata.obs["mml_group"].isna().sum())
+```
+
+```text
+      mml_group
+cell1         1
+cell2         1
+cell3         1
+cell4         1
+cell5         2
+0
+```
+
+`set_index("cell")` uses each cell name to look up its group. `reindex(adata.obs_names)` lines up the labels with the rows of your object. The final number counts missing labels. If it is greater than zero, check the names before saving.
+
+Choose an unused filename to keep the original file intact.
+
+```python
 adata.write_h5ad("cells_with_mml.h5ad")
 ```
 
-`result.store(adata)` keeps the tables, settings and any projected graph in `adata.uns["mml"]`. After reopening the file, use `import json` and `json.loads(adata.uns["mml"]["settings_json"])` to inspect the settings.
+After reopening, `import json` and `json.loads(adata.uns["mml"]["settings_json"])` let you inspect the settings.
 
 <details>
 <summary>Choosing graph weights</summary>
 
-- `weights="auto"` maps positive off-diagonal weights to a bounded Jaccard table. Inspect `result.settings["auto_weights"]` for the table and error, and `result.auto_graph` for the projected graph.
+- `weights="auto"` maps positive off-diagonal weights to a bounded Jaccard table. For a run saved as `auto_fit`, inspect `auto_fit.settings["auto_weights"]` for the table and error, and `auto_fit.auto_graph` for the projected graph.
 - `weights="jaccard"` requires strict agreement with Jaccard weights for the supplied `k`.
 - `weights="stored"` uses the stored double-precision weights exactly. Omit `k`.
 

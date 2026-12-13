@@ -2,11 +2,11 @@
 
 [English](README.md) · **简体中文** · [MML 首页](../README.zh-CN.md)
 
-调节分辨率时，哪些细胞会换群？固定一张共享近邻图（SNN）后，MML 可以列出指定算法在搜索范围和群数限制内能得到的所有分群方案。
+**改变分辨率后，哪些细胞会换群？** 你可以先用包里自带的 10 个细胞练习。下面会一步步调用 `enumerate_louvain()`，比较两种都把细胞分成三群的方案，再把其中一种方案的标签保存下来。无需准备数据文件。
 
 ## 安装
 
-需要 Python 3.10 或更高版本。在 Windows x64 或 Linux x86-64（glibc 2.28 及以上）的终端中运行以下命令。[安装清单](wheels.txt)会为系统选择对应的安装包并核验文件哈希。
+需要 Python 3.10 或更高版本。在 Windows x64 上打开 PowerShell，或在 Linux x86-64（glibc 2.28 及以上）上打开终端，运行下面的命令。[安装清单](wheels.txt)会为系统选择对应的安装包并核验文件哈希。
 
 ```sh
 python -m pip install -r https://raw.githubusercontent.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/v0.3.1.9080/python/wheels.txt
@@ -37,72 +37,254 @@ python -m pip install "https://github.com/BioinfoCenterSYSMH/Modularity-Max-Clus
 
 </details>
 
-## 哪些细胞换了群？
+## 1. 启动 Python，看看输入数据
 
-按顺序运行下面的示例。包里自带一张 SciPy 稀疏矩阵形式的图、细胞名和建图时使用的近邻数 `k`。
+在刚才的终端输入 `python` 并按回车键。看到 `>>>` 后，就可以输入 Python 代码了。如果你的启动命令是 `python3`，安装时也请使用 `python3`。如果使用 Jupyter 笔记本，请选择安装了 MML 的 Python 环境，在代码单元中运行。
+
+**请在同一次 Python 会话里，按顺序运行下面的代码。** 每段代码下方列出了预期输出，只复制代码即可。`print()` 的作用是把括号里的值显示出来。
 
 ```python
 from mml_clustering import load_example, enumerate_louvain
 
 snn, cells, k = load_example("ten_cells")
-fit = enumerate_louvain(snn, cell_names=cells, k=k, max_clusters=float("inf"))
-
-print(fit.partitions[["cell", "P4", "P5"]])
-print(fit.scores.loc[fit.scores["is_max"]])
-print(fit.intervals.query("partition in ['P4', 'P5', 'P8']"))
+print(snn.shape)
+print(cells[:3])
+print(k)
 ```
 
-Simple Louvain 找到 **12 种分群**。请看 `cell7` 这一行。在 P4 中，它和 `cell8` 同群。在 P5 中，它和 `cell6` 同群。两个方案都是三群，P5 的经典模块度最高（0.40916）。
-
-| 分群方案 | 产生该方案的分辨率 |
-| --- | --- |
-| P4 | `729/938 ≤ r < 81/92` |
-| P5 | `81/92 ≤ r < 243/136` |
-| P8 | 仅 `r = 45/17` |
-
-P8 的两个端点相同，且都包含在区间内。即使按 0.05 的步长一直扫到 3，仍会漏掉这个五群方案。
-
-要用自己的指标评分，可跳过 `fit.partitions` 的 `cell` 列，逐列取出分群标签。`fit.scores` 给出经典模块度的小数和精确分数，并标出所有并列最高分。`fit.recommendation` 给出最早取得最高分的分辨率。若第一个最高分区间不含左端点，则另给一个区间内的代表值。
-
-## 怎样减少计算量
-
-```python
-small = enumerate_louvain(snn, cell_names=cells, k=k, weights="jaccard",
-                          r_max=1, max_clusters=3, workers=2)
-print(small.intervals)
+```text
+(10, 10)
+['cell1', 'cell2', 'cell3']
+3
 ```
 
-这次会得到五种分群。看到关于 `[0, 1]` 的提示，说明已按指定范围搜索。
+第一行导入两个函数。**`load_example()` 只负责读取示例数据。** 等号左边的三个名字，依次接收这个函数返回的三样东西。
 
-| 参数 | 选择方法 |
+| 名字 | 里面是什么 |
 | --- | --- |
-| `r_max` | 从 0 搜到指定上限，包含端点。默认上限为正无穷。可用 `"1/3"` 这类字符串传入精确分数。 |
-| `max_clusters` | 保留群数不超过上限的方案，默认上限为 101。较低的上限可帮助 Simple 跳过部分计算。Python 的 Seurat 引擎按最终群数筛选输出。 |
-| `workers` | 图较大时可以试用 2 或 4 个线程。设置为 1 可单线程运行。 |
+| `snn` | 一张共享近邻图（SNN），用 SciPy 稀疏矩阵保存。每行和每列都代表一个细胞，交叉位置的数值表示两个细胞的连接强度。`(10, 10)` 表明行、列都对应这 10 个细胞。 |
+| `cells` | 按矩阵顺序排列的细胞名。`cells[:3]` 只显示前三个名字。 |
+| `k` | 建图时为每个细胞选取的近邻数，本例为 3。最终分成多少群要等算法运行后才知道。 |
 
-两个上限都设置为 `float("inf")`，即可在算法支持的全部非负分辨率上保留所有群数。
-
-## 使用 Seurat Louvain 或 Leiden
-
-算法编号和 Seurat 5.5 的 `FindClusters()` 一致。`1` 是 Louvain，`2` 是带多层细化的 Louvain，`4` 是 Leiden。`resolution` 用于查询指定位置的结果，`r_max` 决定搜索上限。
+## 2. 调用核心函数，搜索分群方案
 
 ```python
-def cluster_at(algorithm):
-    return enumerate_louvain(
-        snn, cell_names=cells, k=k, weights="jaccard",
-        louvain_engine="seurat", max_clusters=float("inf"),
-        seurat_control={"algorithm": algorithm, "resolution": 0.8,
-                        "random_seed": 0, "n_iter": 10},
-    )
+fit = enumerate_louvain(
+    snn,
+    cell_names=cells,
+    k=k,
+    weights="jaccard",
+    r_max=float("inf"),
+    max_clusters=float("inf"),
+)
+print(type(fit).__name__)
+print(len(fit.scores))
+```
 
-louvain = cluster_at(1)
-refined = cluster_at(2)
-leiden = cluster_at(4)
+```text
+MMLResult
+12
+```
+
+第一个参数是图。其他参数通过名字指定。例如 `cell_names=cells` 中，等号左边是 MML 接收参数时用的名字，右边是你刚才读到的细胞名列表。`k=k` 的左右两边恰好同名。
+
+`weights="jaccard"` 要求图上的权重符合这个近邻数对应的 Jaccard 相似度。`float("inf")` 表示无穷大。两个上限都这样设定，默认的 Simple Louvain 算法就会搜索所有非负分辨率，保留所有群数。
+
+**`fit` 是我们给这次计算结果起的名字。** 它的类型是 `MMLResult`。名字后面加点号可以取出其中一部分。例如 `fit.scores` 是一张有行和列的表，Python 中用 pandas 的 DataFrame 来表示。`len(fit.scores)` 统计表的行数。这里的 12 表示这 10 个细胞有 **12 种不同的分群方案**。
+
+| 想知道什么？ | 看哪里？ |
+| --- | --- |
+| 哪个方案的得分最高？ | `fit.scores` 是评分表，每行一个方案。 |
+| 每个细胞分到了哪一群？ | `fit.partitions` 是细胞归属表，每行一个细胞，每个方案各占一列。 |
+| 哪些分辨率会得到这个方案？ | `fit.intervals` 是区间表，每行一段分辨率。同一个方案可能出现在多段区间。 |
+| 想得到一个最高分方案，可以选哪个分辨率？ | `fit.recommendation` 是推荐表，列出一个代表方案和对应的分辨率。 |
+| 这次计算用了哪些设置？ | `fit.settings` 是用名字查找设置值的字典。试着运行 `print(fit.settings["k_used"])`。 |
+
+## 3. 先看评分，再比较细胞归属
+
+`.head()` 默认显示前五行。最左边从 0 开始的是行号。在不同表之间查找同一个方案时，请看 P1、P2 等方案编号。
+
+```python
+print(fit.scores.head())
+```
+
+```text
+  partition  n_clusters  modularity modularity_exact  is_max
+0        P1           1    0.000000                0   False
+1        P2           2    0.388889             7/18   False
+2        P3           2    0.373952       4907/13122   False
+3        P4           3    0.405807        1775/4374   False
+4        P5           3    0.409160       5369/13122    True
+```
+
+`partition` 中的每个编号代表一整套分群方案。`n_clusters` 是方案里的群数。`modularity` 是经典模块度，`modularity_exact` 是它的精确分数形式。分数越高，意味着群内连接相对于模块度模型的预期越集中。
+
+所有并列最高分的方案都会在 `is_max` 列标为 `True`。下面用它从**整张评分表**筛选出这些行，再读取 `partition` 列。
+
+```python
+best = fit.scores.loc[fit.scores["is_max"], "partition"]
+print(best.tolist())
+```
+
+```text
+['P5']
+```
+
+P5 的得分最高，为 0.409160。P4 和 P5 都有三群。我们选出这两列，看看前八个细胞。
+
+```python
+print(fit.partitions[["P4", "P5"]].head(8))
+```
+
+```text
+       P4  P5
+cell1   1   1
+cell2   1   1
+cell3   1   1
+cell4   1   1
+cell5   2   2
+cell6   2   2
+cell7   3   2
+cell8   3   3
+```
+
+请看 **cell7**。在 P4 中，它和 cell8 同属第 3 群。到了 P5，它和 cell6 同属第 2 群。群数没变，细胞的归属却变了。
+
+## 4. 查找能得到某个方案的分辨率
+
+```python
+print(fit.intervals.head())
+```
+
+```text
+  partition    lower    upper  lower_closed  upper_closed  n_clusters
+0        P1        0      2/9          True         False           1
+1        P2      2/9  162/371          True         False           2
+2        P3  162/371  729/938          True         False           2
+3        P4  729/938    81/92          True         False           3
+4        P5    81/92  243/136          True         False           3
+```
+
+看 P5 这一行。`lower` 和 `upper` 分别是区间的左、右端点。`True` 表示包含这个端点，`False` 表示不包含。P5 从 81/92 开始，到 243/136 之前结束。举例来说，分辨率取 1 就能得到 P5。
+
+再找出 P8 这一行。Python 里的 `==` 用来判断两边是否相等。
+
+```python
+print(fit.intervals.loc[fit.intervals["partition"] == "P8"])
+```
+
+```text
+  partition  lower  upper  lower_closed  upper_closed  n_clusters
+7        P8  45/17  45/17          True          True           5
+```
+
+P8 的左右端点都是 45/17，且都包含在内。**这个方案只在一个分辨率出现。** 即使按 0.05 的步长一直扫到 3，也会漏掉它。
+
+```python
+print(fit.recommendation["representative_partition"].item())
+print(fit.recommendation["representative_resolution"].item())
+```
+
+```text
+P5
+81/92
+```
+
+本例中，最早能得到最高分方案的分辨率是 81/92。若第一个最高分区间不包含左端点，推荐表会给出区间内的代表值。如果要自己评分，可以逐列取出每个方案的标签，例如 `fit.partitions["P5"]`。[查看 498 个细胞在五种指标下的评分](../docs/hesc/methods.zh-CN.md)
+
+## 5. 保存结果
+
+第一行导入处理文件路径的工具。`Path.cwd()` 会显示保存 CSV 文件的文件夹。如果里面已有同名文件，请先换个文件名。`index=False` 省去额外的行号，`cell` 列仍然保留细胞名。
+
+```python
+from pathlib import Path
+
+print(Path.cwd())
+fit.partitions[["cell", "P5"]].to_csv("mml_p5.csv", index=False)
+fit.scores.to_csv("mml_scores.csv", index=False)
+fit.intervals.to_csv("mml_intervals.csv", index=False)
+```
+
+用表格软件打开 `mml_p5.csv` 就能看到每个细胞和它的群号。另外两个文件分别记录 12 种方案的得分和分辨率区间。
+
+## 6. 减少计算时间
+
+假设你只关心 0 到 1 的分辨率，且最多分成三群。下面把新结果命名为 `small`，原先的 `fit` 仍然可以查看。
+
+```python
+small = enumerate_louvain(
+    snn, cell_names=cells, k=k, weights="jaccard",
+    r_max=1, max_clusters=3, workers=2,
+)
+print(len(small.scores))
+```
+
+```text
+5
+```
+
+看到 `[0, 1]` 的提示，说明程序按指定范围搜索。共有五种分群符合要求。P8 的分辨率和群数都超出了这次设定的上限。
+
+| 参数 | 怎样设置 |
+| --- | --- |
+| `r_max` | 搜索到这个分辨率，包含上限。默认上限为无穷大。可用 `"1/3"` 这类字符串输入精确分数。 |
+| `max_clusters` | 每个方案最多可以有多少群，默认 101。调低上限可帮助 Simple 跳过部分计算。Python 的 Seurat 引擎按最终群数筛选结果。 |
+| `workers` | 计算线程数。图较大时可尝试 2 或 4，设为 1 则使用单线程。 |
+
+## 7. 使用 Seurat Louvain 或 Leiden
+
+继续用同一张图。两种算法都要设置 `louvain_engine="seurat"`。下面两次调用都用 `r_max=1` 搜索从 0 到 1 的范围，再通过 `seurat_control` 里的 `"resolution": 0.8` 查询这个范围内 0.8 处的结果。
+
+### Louvain
+
+和 Seurat 5.5 的 `FindClusters()` 一样，算法 1 对应 Louvain。将 `1` 改成 `2` 可使用带多层细化的 Louvain。
+
+```python
+louvain = enumerate_louvain(
+    snn, cell_names=cells, k=k, weights="jaccard",
+    r_max=1, louvain_engine="seurat",
+    seurat_control={"algorithm": 1, "resolution": 0.8,
+                    "random_seed": 0, "n_start": 10, "n_iter": 10},
+)
 print(louvain.queries)
-print(leiden.query_idents)
 ```
 
-`queries` 给出每个查询位置对应的方案。`query_idents` 给出每个细胞的标签。`raw` 保留单例处理前的结果。一次查询多个位置可用 `"resolution": ["1/2", "4/5"]`。P3 等方案编号仅对当次运行有效，跨次比较时请核对细胞归属。
+```text
+  resolution status raw_partition partition cluster_name
+0        4/5     ok          Raw3        P3  snn_res.0.8
+```
+
+`4/5` 就是 0.8 的精确分数表示。`queries` 表告诉你，这个位置对应 P3。Raw3 是处理只含一个细胞的群之前的方案。运行 `print(louvain.query_idents.head())` 可以查看最终的细胞标签。
+
+### Leiden
+
+将算法编号设为 4。这里也明确指定了随机种子和迭代次数。
+
+```python
+leiden = enumerate_louvain(
+    snn, cell_names=cells, k=k, weights="jaccard",
+    r_max=1, louvain_engine="seurat",
+    seurat_control={"algorithm": 4, "resolution": 0.8,
+                    "random_seed": 1, "n_iter": 10},
+)
+print(leiden.queries)
+print(leiden.query_idents.head())
+```
+
+```text
+  resolution status raw_partition partition cluster_name
+0        4/5     ok          Raw4        P3  snn_res.0.8
+        cell snn_res.0.8
+cell1  cell1           1
+cell2  cell2           1
+cell3  cell3           1
+cell4  cell4           1
+cell5  cell5           3
+```
+
+`query_idents` 每行一个细胞。左边的行名和 `cell` 列都显示细胞名，最后一列是分辨率 0.8 时的群号。
+
+每次运行都会单独为方案和群编号。要比较两次运行的结果，请看哪些细胞分在一起。`raw` 保留处理单细胞群之前的结果。一次查询两个位置可以写 `"resolution": ["1/2", "4/5"]`。
 
 <details>
 <summary>如何对齐 Seurat 的设置</summary>
@@ -114,11 +296,11 @@ MML 使用精确算术。接近平局时，Seurat 的浮点计算可能给出不
 
 </details>
 
-## 换用自己的图，保存分群标签
+## 8. 换用自己的图或 AnnData 文件
 
-**SciPy**　把 `snn` 换成非负、对称的稀疏矩阵或二维数组。行列采用相同的细胞顺序，细胞名要唯一，`k` 填建图时实际使用的近邻数。改变细胞顺序可能改变结果。
+**SciPy 或 NumPy。** 把第 2 步中的 `snn` 换成自己的细胞连接图。基因表达矩阵的行列含义不同，不能直接传入这里。可使用非空、对称的稀疏矩阵或二维数组，权重必须是有限的非负数。行和列按相同的细胞顺序排列，每个细胞的名字都要唯一。改变细胞顺序可能改变结果。`k` 请填写建图时实际使用的近邻数。
 
-**AnnData**　先在终端运行 `python -m pip install anndata`。可以继续用前面的十个细胞练习。
+**AnnData（可选）。** 再打开一个使用相同 Python 环境的终端，运行 `python -m pip install anndata`。回到原来的 Python 会话中，先用前面 10 个细胞的图练习。
 
 ```python
 import anndata as ad
@@ -126,31 +308,62 @@ import pandas as pd
 
 adata = ad.AnnData(obs=pd.DataFrame(index=cells))
 adata.obsp["RNA_snn"] = snn
+print(list(adata.obsp))
 ```
 
-使用自己的数据时，将上面以 `adata` 开头的两行替换为 `adata = ad.read_h5ad("cells.h5ad")`。运行 `list(adata.obsp)` 查找 SNN 图名，再替换下方的 `graph` 和 `k`。Scanpy 的 `connectivities` 可能采用不同的建图方法。
+```text
+['RNA_snn']
+```
+
+换用真实数据时，把上面以 `adata` 开头的两行替换为 `adata = ad.read_h5ad("cells.h5ad")`。`list(adata.obsp)` 会列出可用的细胞间关系矩阵。把下面的 `graph` 改为实际使用的 SNN 图名，`k` 改为建图时的近邻数。Scanpy 的 `connectivities` 可能采用不同的建图方法。如果权重并非 Jaccard 相似度，请查看下方的权重选项。
 
 ```python
-result = enumerate_louvain(adata, graph="RNA_snn", k=k)
+result = enumerate_louvain(adata, graph="RNA_snn", k=k, weights="jaccard")
 result.store(adata)
-best = result.scores.loc[result.scores["is_max"], "partition"]
-print(best.tolist())
+winners = result.scores.loc[result.scores["is_max"], "partition"]
+print(winners.tolist())
 ```
 
-本例只有一个最高分方案 P5。下面把它的标签存入 `adata.obs`。若有多个方案并列，先比较它们，再将第一行改成你的选择，例如 `chosen = "P5"`。若 `best` 为空，保存前请先检查上限设置和输入图。
+```text
+['P5']
+```
+
+AnnData 通过 `adata.obs_names` 自动提供细胞名。`result.store(adata)` 将结果表、设置和适用时的转换图存入 `adata.uns["mml"]`。请先完成这一步，再调整细胞顺序或筛选细胞。
+
+本例只有一个最高分方案 P5。分析自己的数据时，请从打印的列表里选一个方案名。如果有多个方案并列，可以先比较细胞归属。如果列表为空，先检查输入图和搜索上限。
 
 ```python
-chosen = best.item()
-adata.obs["mml_group"] = result.partitions[chosen].astype("category")
+chosen = "P5"
+labels = result.partitions.set_index("cell")[chosen]
+adata.obs["mml_group"] = labels.reindex(adata.obs_names).astype("category")
+print(adata.obs[["mml_group"]].head())
+print(adata.obs["mml_group"].isna().sum())
+```
+
+```text
+      mml_group
+cell1         1
+cell2         1
+cell3         1
+cell4         1
+cell5         2
+0
+```
+
+`set_index("cell")` 用细胞名查找群号。`reindex(adata.obs_names)` 让标签按对象中的细胞顺序排列。最后一个数字是缺失标签的个数。如果大于 0，请先核对细胞名再保存。
+
+给新文件取一个尚未使用的名字，就能保留原文件。
+
+```python
 adata.write_h5ad("cells_with_mml.h5ad")
 ```
 
-`result.store(adata)` 将结果表、设置以及适用时的转换图存入 `adata.uns["mml"]`。重新打开文件后，运行 `import json` 和 `json.loads(adata.uns["mml"]["settings_json"])` 即可检查设置。
+重新打开文件后，运行 `import json` 和 `json.loads(adata.uns["mml"]["settings_json"])` 即可查看设置。
 
 <details>
 <summary>选择图的权重</summary>
 
-- `weights="auto"` 将非对角正边权重映射到有界 Jaccard 表。可用 `result.settings["auto_weights"]` 检查选表方式和误差，用 `result.auto_graph` 查看转换后的图。
+- `weights="auto"` 将非对角正边权重映射到有界 Jaccard 表。若将自动模式的结果命名为 `auto_fit`，可用 `auto_fit.settings["auto_weights"]` 检查选表方式和误差，用 `auto_fit.auto_graph` 查看转换后的图。
 - `weights="jaccard"` 要求权重严格符合指定 `k` 对应的 Jaccard 表。
 - `weights="stored"` 按原样使用存储的双精度权重，此时省略 `k`。
 
