@@ -1,0 +1,130 @@
+{
+  "dataset": "digits",
+  "k": 20,
+  "seed": 0,
+  "graph": {
+    "n": 1797,
+    "dimensions": 64,
+    "k": 20,
+    "edges": 106936,
+    "components": 1,
+    "component_sizes": [
+      1797
+    ],
+    "boundary_tie_rows": 95,
+    "weight_histogram_edges": {
+      "1": 29243,
+      "2": 16849,
+      "3": 12187,
+      "4": 9752,
+      "5": 8179,
+      "6": 6877,
+      "7": 5780,
+      "8": 4724,
+      "9": 3809,
+      "10": 2930,
+      "11": 2106,
+      "12": 1578,
+      "13": 1145,
+      "14": 754,
+      "15": 528,
+      "16": 315,
+      "17": 130,
+      "18": 43,
+      "19": 7
+    },
+    "row_id_sha256": "67a20cc9a4089e17305c2563b9f49897c4fbe4cee8eaac614bccebe6aa3704b9",
+    "features_sha256": "23a53393488b04f92efc45ebc92767e2dcfdf206ba37a928f497d261e42267d2",
+    "neighbor_positions_sha256": "28bb0858b84259acd9ccc33f6790cca117e16ab13b31882f5d7f200f3c69740a",
+    "csr_sha256": "5e7184bf9c0414db959685f6fbb9010ac59982ae1c1744cec832fb8ef77ee921",
+    "isolated_nodes": 0
+  },
+  "graph_seconds": 0.18928179999784334,
+  "wall_s": 6.1801027999972575,
+  "peak_rss_mib": 210.05859375,
+  "settings": {
+    "engine": "MML-9044-Simple-FFI-1",
+    "weights": "jaccard",
+    "k": 20,
+    "lower": "0",
+    "upper": "Inf",
+    "max_clusters": null,
+    "workers_requested": 4,
+    "workers_used": 4,
+    "split_points": [
+      "5556965704281139127212896/1148591028715343206646855",
+      "14337084158242047349678066536/1417616021384195916176592697",
+      "861156028985317779120273477/41037020708415250349614370"
+    ],
+    "timings": {
+      "input_seconds": 0.00024480000138282776,
+      "native_seconds": 6.12814889999936,
+      "graph_seconds": 0.0026699,
+      "plan_seconds": 0.001956,
+      "initial_seconds": 0.0051008,
+      "enumeration_seconds": 6.1142551,
+      "score_seconds": 0.0034829,
+      "output_transfer_seconds": 0.03867220000029192,
+      "dataframe_seconds": 0.003424899998208275,
+      "total_seconds": 6.170490799999243
+    },
+    "graph": null,
+    "graph_prepare_seconds": 0.0087561000000278,
+    "end_to_end_seconds": 6.179313099997671
+  },
+  "matrix_sha256": "6a0078c2608d378f279728bc981cbaf050071514a63316309d5d3cf8bbe198c2",
+  "intervals": 4129,
+  "unique": 4096,
+  "eligible": 587,
+  "isolated_intervals": 0,
+  "min_clusters": 1,
+  "max_clusters": 1797,
+  "V1_all_members_Q_intervals_equal": true,
+  "window": {
+    "wall_s": 0.2769207999990613,
+    "peak_rss_mib": 224.296875,
+    "settings": {
+      "engine": "MML-9044-Simple-FFI-1",
+      "weights": "jaccard",
+      "k": 20,
+      "lower": "0",
+      "upper": "6",
+      "max_clusters": null,
+      "workers_requested": 4,
+      "workers_used": 4,
+      "split_points": [
+        "1727218929930665858976275008/586599476367236571967146295",
+        "781715463977241013760814120/213043221059191507896442381",
+        "416914914121195207339100864/87393708369425907094289971"
+      ],
+      "timings": {
+        "input_seconds": 0.00017700000171316788,
+        "native_seconds": 0.26533330000165734,
+        "graph_seconds": 0.0018516,
+        "plan_seconds": 0.0010887,
+        "initial_seconds": 0.0025464,
+        "enumeration_seconds": 0.2590696,
+        "score_seconds": 0.000106,
+        "output_transfer_seconds": 0.0012292999999772292,
+        "dataframe_seconds": 0.001546699997561518,
+        "total_seconds": 0.26828630000090925
+      },
+      "graph": null,
+      "graph_prepare_seconds": 0.00820930000190856,
+      "end_to_end_seconds": 0.27653880000070785
+    },
+    "unique": 102,
+    "intervals": 110
+  },
+  "point_checks": 20,
+  "cache_silhouette": true,
+  "score_seconds": 0.15883089999988442,
+  "db_sklearn_max_error": 3.774758283725532e-15,
+  "db_degenerate": 0,
+  "artifacts": {
+    "candidates.csv": "53037a95cfa4ce8b9c5dfd32b80cecb8a4939a9646cfbd078617a7258dfef999",
+    "intervals.csv": "137fb95cdac79bbaf7aa458e84a2961bb9f998802e62f881587f27f4aefc05cf",
+    "point_checks.csv": "17bac87b6d58ff48d31086c03c130b87f0b97ab5b091cb63ff5208a8d58fde49",
+    "vertices.csv": "744a5a508c24f5d7f13bb92e2a8e0afe630ab11aed8f85c6c898324f71adc8d5"
+  }
+}

@@ -1,0 +1,91 @@
+{
+  "dataset": "har",
+  "k": 20,
+  "seed": 20261213,
+  "graph": {
+    "n": 2947,
+    "dimensions": 561,
+    "k": 20,
+    "edges": 267479,
+    "components": 1,
+    "component_sizes": [
+      2947
+    ],
+    "boundary_tie_rows": 0,
+    "weight_histogram_edges": {
+      "1": 108851,
+      "2": 51924,
+      "3": 30842,
+      "4": 20392,
+      "5": 14147,
+      "6": 10054,
+      "7": 7310,
+      "8": 5468,
+      "9": 4133,
+      "10": 3201,
+      "11": 2533,
+      "12": 2035,
+      "13": 1669,
+      "14": 1415,
+      "15": 1338,
+      "16": 1066,
+      "17": 692,
+      "18": 330,
+      "19": 79
+    },
+    "row_id_sha256": "5d41e804975fb7c8da25fbc245de2dd49d5a8d132c660a7b81ee3606bf49326d",
+    "features_sha256": "5ca2eadd0e5f2ded72c0c367c058979de291586eab750d5c649c525138b83ba7",
+    "neighbor_positions_sha256": "9f9b9db55a29edfd9ef0d5b9161951ce49073f658849f093638d2bbf892b4e4b",
+    "csr_sha256": "eca8893a08560cf2aa0af0fc6fb8ef65477c7862b4b14d05a19d4913aab877f5",
+    "isolated_nodes": 0
+  },
+  "graph_seconds": 1.297103300003073,
+  "wall_s": 25.627483100000973,
+  "peak_rss_mib": 345.6796875,
+  "settings": {
+    "engine": "MML-9044-Simple-FFI-1",
+    "weights": "jaccard",
+    "k": 20,
+    "lower": "0",
+    "upper": "Inf",
+    "max_clusters": null,
+    "workers_requested": 4,
+    "workers_used": 4,
+    "split_points": [
+      "81766786551428733155236704/17727891285637222414590505",
+      "9770142347539137389814912/1184833037146447774444165",
+      "14546974733489764842867136/838940348088331059099855"
+    ],
+    "timings": {
+      "input_seconds": 0.00033650000113993883,
+      "native_seconds": 25.53132569999798,
+      "graph_seconds": 0.0072264,
+      "plan_seconds": 0.0019957,
+      "initial_seconds": 0.004923,
+      "enumeration_seconds": 25.5099298,
+      "score_seconds": 0.0063998,
+      "output_transfer_seconds": 0.06679499999881955,
+      "dataframe_seconds": 0.005079700000351295,
+      "total_seconds": 25.60353689999829
+    },
+    "graph": null,
+    "graph_prepare_seconds": 0.02291450000120676,
+    "end_to_end_seconds": 25.62659220000205
+  },
+  "matrix_sha256": "4fd7b1c0c5e47424457b5b7d04eba74b155c6570d5fa8765e2ea5bdf3b7fb3a1",
+  "intervals": 7574,
+  "unique": 7470,
+  "eligible": 894,
+  "isolated_intervals": 0,
+  "min_clusters": 1,
+  "max_clusters": 2947,
+  "point_checks": 20,
+  "cache_silhouette": false,
+  "score_seconds": 0.014878300000418676,
+  "artifacts": {
+    "candidates.csv": "77d42d17b17b4c8f8ea4de05b0644cc2181e1e3baf8c351d830635a87417b04a",
+    "intervals.csv": "c4a2573cfc30f48f9ff714ea76e24e23e0a1de3f55e5be3cde3ff02f37435dd1",
+    "point_checks.csv": "831cd42637b03731152c814dc8669c3f15c8b9b5ab349992a83d0a6f3da704a3",
+    "vertices.csv": "d61f1b4f772571fc4a2d269ac730072f9e1b73b35e9f077257c0d4d52bd823df"
+  }
+}

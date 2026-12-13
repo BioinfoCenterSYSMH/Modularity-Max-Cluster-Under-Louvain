@@ -1,0 +1,12 @@
+dataset,k,seed,key,path_verified,verified_queries,probes,zero_width,graph_sha,v1_matched,db_degenerate,max_db_error,blind_hash,ari_alignment,exact_gaps,status
+digits,20,0,digits_k20,True,1332,20,0,5e7184bf9c0414db959685f6fbb9010ac59982ae1c1744cec832fb8ef77ee921,True,0,3.774758283725532e-15,True,True,42,passed
+har,20,0,har_k20,True,1332,21,1,eca8893a08560cf2aa0af0fc6fb8ef65477c7862b4b14d05a19d4913aab877f5,True,0,9.325873406851315e-15,True,True,42,passed
+digits,10,0,digits_k10,True,0,21,1,3f9bd52bdabcdf7c88d49c6d8d7536326d08cad1f56b78097efda2166ab46cd6,not applicable,0,2.6645352591003757e-15,True,True,4,passed
+har,10,0,har_k10,True,0,20,0,51a2afea5e2dd26c27f96a4386561a3d4f6fe068a7b6930ed9a11531a4746481,not applicable,0,2.0184662830047273e-09,True,True,4,passed
+digits,30,0,digits_k30,True,0,20,0,3d7742b68feac2a385393bf407901aca2c0c7f58a6a326c299c7445c0722c621,not applicable,0,3.774758283725532e-15,True,True,4,passed
+har,30,0,har_k30,True,0,23,3,6f8c67360e409db466a83e98de8353c7fc88934d775337df2a31ad0056ee55ca,not applicable,0,4.498430961064059e-09,True,True,4,passed
+har_stride2,20,0,har_stride2_k20,True,0,20,0,29dd3c1fba532951572a6a14e6c091dc18cc5dddf1baaecaeb5e8e9b809a3265,True,0,9.684192114889356e-09,True,True,32,passed
+digits,20,20261213,digits_k20_seed20261213,True,0,21,1,5e7184bf9c0414db959685f6fbb9010ac59982ae1c1744cec832fb8ef77ee921,not applicable,not scored,not scored,True,True,2,passed
+har,20,20261213,har_k20_seed20261213,True,0,20,0,eca8893a08560cf2aa0af0fc6fb8ef65477c7862b4b14d05a19d4913aab877f5,not applicable,not scored,not scored,True,True,2,passed
+digits,20,20261214,digits_k20_seed20261214,True,0,20,0,5e7184bf9c0414db959685f6fbb9010ac59982ae1c1744cec832fb8ef77ee921,not applicable,not scored,not scored,True,True,2,passed
+har,20,20261214,har_k20_seed20261214,True,0,20,0,eca8893a08560cf2aa0af0fc6fb8ef65477c7862b4b14d05a19d4913aab877f5,not applicable,not scored,not scored,True,True,2,passed

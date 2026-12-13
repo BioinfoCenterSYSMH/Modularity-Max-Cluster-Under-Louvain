@@ -1,0 +1,130 @@
+{
+  "dataset": "har",
+  "k": 20,
+  "seed": 0,
+  "graph": {
+    "n": 2947,
+    "dimensions": 561,
+    "k": 20,
+    "edges": 267479,
+    "components": 1,
+    "component_sizes": [
+      2947
+    ],
+    "boundary_tie_rows": 0,
+    "weight_histogram_edges": {
+      "1": 108851,
+      "2": 51924,
+      "3": 30842,
+      "4": 20392,
+      "5": 14147,
+      "6": 10054,
+      "7": 7310,
+      "8": 5468,
+      "9": 4133,
+      "10": 3201,
+      "11": 2533,
+      "12": 2035,
+      "13": 1669,
+      "14": 1415,
+      "15": 1338,
+      "16": 1066,
+      "17": 692,
+      "18": 330,
+      "19": 79
+    },
+    "row_id_sha256": "5d41e804975fb7c8da25fbc245de2dd49d5a8d132c660a7b81ee3606bf49326d",
+    "features_sha256": "5ca2eadd0e5f2ded72c0c367c058979de291586eab750d5c649c525138b83ba7",
+    "neighbor_positions_sha256": "9f9b9db55a29edfd9ef0d5b9161951ce49073f658849f093638d2bbf892b4e4b",
+    "csr_sha256": "eca8893a08560cf2aa0af0fc6fb8ef65477c7862b4b14d05a19d4913aab877f5",
+    "isolated_nodes": 0
+  },
+  "graph_seconds": 1.8042204000012134,
+  "wall_s": 22.603547899998375,
+  "peak_rss_mib": 356.3515625,
+  "settings": {
+    "engine": "MML-9044-Simple-FFI-1",
+    "weights": "jaccard",
+    "k": 20,
+    "lower": "0",
+    "upper": "Inf",
+    "max_clusters": null,
+    "workers_requested": 4,
+    "workers_used": 4,
+    "split_points": [
+      "81365968970294278580946328/17883077124517565650057435",
+      "362028782960152518713888/45350951839233587603995",
+      "389651108932761558291084/22371525211898249363375"
+    ],
+    "timings": {
+      "input_seconds": 0.0003054000007978175,
+      "native_seconds": 22.509285799998906,
+      "graph_seconds": 0.0081186,
+      "plan_seconds": 0.0026552,
+      "initial_seconds": 0.0050192,
+      "enumeration_seconds": 22.4862234,
+      "score_seconds": 0.0064978,
+      "output_transfer_seconds": 0.06699450000087381,
+      "dataframe_seconds": 0.004847100000915816,
+      "total_seconds": 22.581432800001494
+    },
+    "graph": null,
+    "graph_prepare_seconds": 0.021041500000137603,
+    "end_to_end_seconds": 22.602618100001564
+  },
+  "matrix_sha256": "26ca8742942aabcd60694fe5a838f65a2d727fe0e7f5d14252723c6b8ac89360",
+  "intervals": 7703,
+  "unique": 7612,
+  "eligible": 1048,
+  "isolated_intervals": 1,
+  "min_clusters": 1,
+  "max_clusters": 2947,
+  "V1_all_members_Q_intervals_equal": true,
+  "window": {
+    "wall_s": 1.4162596999995003,
+    "peak_rss_mib": 399.28515625,
+    "settings": {
+      "engine": "MML-9044-Simple-FFI-1",
+      "weights": "jaccard",
+      "k": 20,
+      "lower": "0",
+      "upper": "6",
+      "max_clusters": null,
+      "workers_requested": 4,
+      "workers_used": 4,
+      "split_points": [
+        "40166140762105342602572416/14212220947786610250856905",
+        "8299328834970016415256525456/2169050977384581501988118105",
+        "254971699999078845322781120/52205971937273269282447691"
+      ],
+      "timings": {
+        "input_seconds": 0.00032499999724677764,
+        "native_seconds": 1.3890320000027714,
+        "graph_seconds": 0.0055495,
+        "plan_seconds": 0.0021399,
+        "initial_seconds": 0.0027238,
+        "enumeration_seconds": 1.3774538,
+        "score_seconds": 0.0003613,
+        "output_transfer_seconds": 0.001973599999473663,
+        "dataframe_seconds": 0.0012161999984527938,
+        "total_seconds": 1.3925467999979446
+      },
+      "graph": null,
+      "graph_prepare_seconds": 0.02297769999859156,
+      "end_to_end_seconds": 1.4155450999969617
+    },
+    "unique": 394,
+    "intervals": 427
+  },
+  "point_checks": 21,
+  "cache_silhouette": true,
+  "score_seconds": 6.694147399997746,
+  "db_sklearn_max_error": 9.325873406851315e-15,
+  "db_degenerate": 0,
+  "artifacts": {
+    "candidates.csv": "a41656e053561b4b200ed130c57de117fad0cb7f2185704cc80c2abf0f76c76b",
+    "intervals.csv": "eb7b0cdbbc082febcf6ac1f7d2772f841bf55a0ae562c40243a3275195ab9acb",
+    "point_checks.csv": "7cbf93d4f1f7beb114108ffa30d04b5bcd1e260645739408dfeaeead97a3d7c5",
+    "vertices.csv": "310f30515c45d65428d18a037ca91c11c45d6245400cc4536985194cdc172166"
+  }
+}

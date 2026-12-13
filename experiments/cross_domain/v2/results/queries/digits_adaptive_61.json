@@ -1,0 +1,12 @@
+{
+  "dataset": "digits",
+  "k": 20,
+  "method": "adaptive_61",
+  "budget": 61,
+  "workers": 1,
+  "wall_s": 1.3174378000003344,
+  "peak_rss_mib": 145.81640625,
+  "queries": 61,
+  "termination": "budget exhausted",
+  "trace_sha256": "a0e559f0d745bd341f34cd9175d3b5eee962cd0a58f71e3fc0220945c031ff49"
+}

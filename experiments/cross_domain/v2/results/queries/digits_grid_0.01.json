@@ -1,0 +1,12 @@
+{
+  "dataset": "digits",
+  "k": 20,
+  "method": "grid_0.01",
+  "budget": 601,
+  "workers": 1,
+  "wall_s": 12.770606199999747,
+  "peak_rss_mib": 146.61328125,
+  "queries": 601,
+  "termination": "budget exhausted",
+  "trace_sha256": "4358303e0af34dd9ac7f5e5fde3a96b22c88928dac4ed838b2e50f75ccadb7c5"
+}

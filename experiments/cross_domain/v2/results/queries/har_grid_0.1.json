@@ -1,0 +1,12 @@
+{
+  "dataset": "har",
+  "k": 20,
+  "method": "grid_0.1",
+  "budget": 61,
+  "workers": 1,
+  "wall_s": 3.3690645999995468,
+  "peak_rss_mib": 171.14453125,
+  "queries": 61,
+  "termination": "budget exhausted",
+  "trace_sha256": "a5811ec7c529ce649b0011bda7f93e28d386317074eb5999642ebecc7e6a4f50"
+}

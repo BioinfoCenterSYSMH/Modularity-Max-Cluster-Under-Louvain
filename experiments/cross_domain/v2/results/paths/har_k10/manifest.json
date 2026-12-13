@@ -1,0 +1,83 @@
+{
+  "dataset": "har",
+  "k": 10,
+  "seed": 0,
+  "graph": {
+    "n": 2947,
+    "dimensions": 561,
+    "k": 10,
+    "edges": 107257,
+    "components": 1,
+    "component_sizes": [
+      2947
+    ],
+    "boundary_tie_rows": 0,
+    "weight_histogram_edges": {
+      "1": 59531,
+      "2": 22190,
+      "3": 11162,
+      "4": 6642,
+      "5": 4131,
+      "6": 2273,
+      "7": 1035,
+      "8": 265,
+      "9": 28
+    },
+    "row_id_sha256": "5d41e804975fb7c8da25fbc245de2dd49d5a8d132c660a7b81ee3606bf49326d",
+    "features_sha256": "5ca2eadd0e5f2ded72c0c367c058979de291586eab750d5c649c525138b83ba7",
+    "neighbor_positions_sha256": "f2927885fd66288a4cadb6d322ea1225649f6fb5692ee134201eb1cc768a4071",
+    "csr_sha256": "51a2afea5e2dd26c27f96a4386561a3d4f6fe068a7b6930ed9a11531a4746481",
+    "isolated_nodes": 0
+  },
+  "graph_seconds": 1.7498383999991347,
+  "wall_s": 11.793524500000785,
+  "peak_rss_mib": 328.1875,
+  "settings": {
+    "engine": "MML-9044-Simple-FFI-1",
+    "weights": "jaccard",
+    "k": 10,
+    "lower": "0",
+    "upper": "Inf",
+    "max_clusters": null,
+    "workers_requested": 4,
+    "workers_used": 4,
+    "split_points": [
+      "175764876362352/12631841715493",
+      "19529430706928/790053467203",
+      "46382397928954/945743218959"
+    ],
+    "timings": {
+      "input_seconds": 0.00029350000113481656,
+      "native_seconds": 11.716454699999304,
+      "graph_seconds": 0.0023387,
+      "plan_seconds": 0.0010253,
+      "initial_seconds": 0.0020041,
+      "enumeration_seconds": 11.7053134,
+      "score_seconds": 0.0050673,
+      "output_transfer_seconds": 0.06299099999887403,
+      "dataframe_seconds": 0.0045812000025762245,
+      "total_seconds": 11.784320400001889
+    },
+    "graph": null,
+    "graph_prepare_seconds": 0.007989700003236067,
+    "end_to_end_seconds": 11.792473800000153
+  },
+  "matrix_sha256": "8e6e056c6bccb603d7418f3c336a85e50f69fd8b5ee65a04411d1c7516e54e71",
+  "intervals": 6798,
+  "unique": 6714,
+  "eligible": 885,
+  "isolated_intervals": 0,
+  "min_clusters": 1,
+  "max_clusters": 2947,
+  "point_checks": 20,
+  "cache_silhouette": false,
+  "score_seconds": 9.793557500001043,
+  "db_sklearn_max_error": 2.0184662830047273e-09,
+  "db_degenerate": 0,
+  "artifacts": {
+    "candidates.csv": "a28060e8c086a02f667e6bd3d21440dc5dc905f889f2dd23f26cd0312f47a135",
+    "intervals.csv": "5e26904e44ae0cbf714fa614a3bf4dc5ba75e1894c7e2db5128c3429ac05df3d",
+    "point_checks.csv": "7f78a08ab5a412cfa28a59ac3791bc508d1adf75681c275efa1d7db0d4b76ef8",
+    "vertices.csv": "310f30515c45d65428d18a037ca91c11c45d6245400cc4536985194cdc172166"
+  }
+}
