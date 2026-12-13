@@ -1,13 +1,5 @@
 # Exact Louvain resolution path in Lean 4
 
-本项目由王俊博、李国斌、廖建友共同开发，开发过程中使用了 GPT-6.2 Astra 辅助。三位作者对本项目报告的结果共同负责。
-
-Junbo Wang, Guobin Li, and Jianyou Liao developed this project with assistance from GPT-6.2 Astra. All three authors take joint responsibility for the results reported in this project.
-
-**Manuscript in preparation. Please contact the authors before citing this work.**
-
-**论文正在写作中。引用本项工作前，请先联系作者。** [Contact the authors through GitHub Issues](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/issues/new)
-
 This project gives a Lean 4 proof that an exact enumeration recovers every final partition returned by a specified deterministic multilevel Louvain algorithm as its resolution ranges over all nonnegative real numbers on a fixed Jaccard shared nearest-neighbor (SNN) graph.
 
 ## Main theorem
@@ -64,3 +56,11 @@ The three source checks print the axiom dependencies of the main completeness, u
 Run `lake env lean --run ScoredExample.lean` to verify both reachable partitions of a two-cell graph, their hand-computed scores $0$ and $-1/2$, and the unique winner. [Scoring example](ScoredExample.lean)
 
 A six-cell example exercises the critical resolution `108/95`. Run it with `lake env lean --run Example.lean`. [Example](Example.lean)
+
+## Authors · 作者
+
+Junbo Wang (王俊博) · Guobin Li (李国斌) · Jianyou Liao (廖建友)
+
+**Manuscript in preparation. Please contact the authors before citing this work.**
+
+**论文正在写作中。引用本项工作前，请先联系作者。** [Contact the authors through GitHub Issues](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/issues/new)

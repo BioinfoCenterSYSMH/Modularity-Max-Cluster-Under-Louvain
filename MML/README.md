@@ -102,7 +102,9 @@ out$partitions
 
 `random.seed` 小于 1 时实际使用 1；`n.iter` 是外层迭代次数。该后端只运行一条随机轨迹，`n.start` 和 `modularity.fxn` 不参与 Leiden 优化。可用 `initial.membership`（从 1 编号）和 `node.sizes`（正整数）按图中细胞顺序设置初值。可选的 igraph 后端和 CPM 目标需采用不同的细化或目标函数，本版对这些参数组合给出明确报错。MML 以精确算术处理临界点，并将原生接口的正分辨率域延展至零。`max_clusters` 在单例处理后筛选最终方案，原始结果可在 `out$raw` 查看。
 
-王俊博、李国斌、廖建友共同开发 MML，开发过程中使用 GPT-6.2 Astra 辅助。作者对报告的结果共同负责。论文正在写作中，引用前请联系作者。[王俊博](mailto:1124315977@qq.com) · [李国斌](mailto:434471183@qq.com) · [廖建友](mailto:liaojy3@mail.sysu.edu.cn)
+论文正在撰写中，引用本项工作前请联系作者。
+
+[王俊博](mailto:1124315977@qq.com) · [李国斌](mailto:434471183@qq.com) · [廖建友](mailto:liaojy3@mail.sysu.edu.cn)
 
 ## English
 
@@ -175,4 +177,6 @@ Algorithm 4 follows Seurat 5.5's default leidenbase 0.1.36 RBConfiguration route
 
 Seeds below one map to one. `n.iter` specifies the number of outer iterations. This backend uses a single trajectory independently of `n.start` and `modularity.fxn`. Supply `initial.membership` as one-based group IDs and `node.sizes` as positive integers in graph column order. The alternative igraph backend and CPM objective raise an explicit error. MML uses exact arithmetic at breakpoints and extends the native positive resolution domain to zero. The `max_clusters` filter applies after singleton handling. Raw optimizer assignments are available in `out$raw`.
 
-Junbo Wang, Guobin Li and Jianyou Liao developed MML with assistance from GPT-6.2 Astra. The authors take joint responsibility for the reported results. The manuscript is in preparation. Please contact the authors before citing. [Junbo Wang](mailto:1124315977@qq.com) · [Guobin Li](mailto:434471183@qq.com) · [Jianyou Liao](mailto:liaojy3@mail.sysu.edu.cn)
+The manuscript is in preparation. Please contact the authors before citing this work.
+
+[Junbo Wang](mailto:1124315977@qq.com) · [Guobin Li](mailto:434471183@qq.com) · [Jianyou Liao](mailto:liaojy3@mail.sysu.edu.cn)
