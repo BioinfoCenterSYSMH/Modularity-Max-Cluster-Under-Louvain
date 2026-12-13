@@ -82,4 +82,4 @@ print(r.queries)
 
 已有 Lean 证明覆盖投影图上确定性 Simple 参考算法的无遗漏枚举和多项式算术操作上界。Python 接口和发行包另通过与冻结 R 结果逐项比较验收。[Lean 证明](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/download/v0.3.1.9013-beta.13-mml/MML_Beta13_Lean.zip)
 
-开发者为王俊博、李国斌、廖建友。GPT 辅助开发，作者对发布成果负责。[GPL-3.0 许可证](COPYING)
+王俊博、李国斌和廖建友共同开发了 MML。[GPL-3.0 许可证](COPYING)
