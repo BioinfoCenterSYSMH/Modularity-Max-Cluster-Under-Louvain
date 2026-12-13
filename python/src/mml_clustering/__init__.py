@@ -1,4 +1,4 @@
-"""MML Beta 13: exact resolution paths for Louvain and Leiden."""
+"""Exact MML resolution paths for Louvain and Leiden."""
 from .core import enumerate_louvain
 from .examples import load_example, verify_example
 from .result import MMLResult

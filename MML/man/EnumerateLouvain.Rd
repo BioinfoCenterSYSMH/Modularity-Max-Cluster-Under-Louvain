@@ -6,7 +6,8 @@ EnumerateLouvain(object, graph = NULL, k = NULL,
                  weights = c("auto", "jaccard", "stored"),
                  split_points = "auto", r_max = Inf, workers = NULL,
                  max_clusters = 101, louvain_engine = c("simple", "seurat"),
-                 simple.control = list(), seurat.control = list())
+                 simple.control = list(), seurat.control = list(),
+                 checkpoint_dir = NULL, checkpoint_parts = 64L)
 }
 \arguments{
   \item{object}{A Seurat object containing an undirected, nonnegative graph.}
@@ -33,7 +34,11 @@ EnumerateLouvain(object, graph = NULL, k = NULL,
     resolution intervals and exact endpoints are enumerated. The selected
     strategy, cuts and event counts are in
     \code{settings$search_plan$initial_plan}. Seurat
-    uses its fixed initial split points 0.5, 1 and 2 in automatic mode.
+    retains the automatic cuts 0.5, 1 and 2 inside the requested range.
+    Accelerated Seurat Louvain with multiple workers adds quadratically
+    spaced cuts, and powers of two in an unbounded search. Workers claim
+    unprocessed intervals from a shared queue. The exact cuts are in
+    \code{settings$search_plan$scan_split_points}.
     You may also supply a vector of finite, nonnegative resolution values. Distinct
     points strictly inside the search range split it into intervals. Use
     \code{numeric(0)} or \code{NULL} for a single initial interval. Numeric values are interpreted
@@ -61,11 +66,12 @@ EnumerateLouvain(object, graph = NULL, k = NULL,
   \item{louvain_engine}{Select the original deterministic MML Louvain engine
     (\code{"simple"}, the default), or the exact arithmetic version of Seurat
     5.5's seeded Louvain or Leiden workflows (\code{"seurat"}).}
+  \item{checkpoint_dir}{Optional directory for durable Simple-engine intervals. See \code{\link{MMLResume}}. After a cooperative pause, the return value is a checkpoint status.}
+  \item{checkpoint_parts}{Target number of durable intervals with automatic planning.}
   \item{simple.control}{Named list of overrides for \code{graph}, \code{k},
     \code{weights}, \code{split_points}, \code{r_max}, \code{workers}
     and \code{max_clusters}. Branch continuation, move reuse and contraction
-    inheritance are built into Simple. When updating a Beta 7 script,
-    remove \code{branch_continuation}, \code{reuse_moves} and
+    inheritance are built into Simple. Omit \code{branch_continuation}, \code{reuse_moves} and
     \code{contraction_inheritance} from this list. Only the selected
     engine's list is evaluated.}
   \item{seurat.control}{Named list accepting the same overrides and the
@@ -196,7 +202,24 @@ affine comparisons on each executed path and selects the best start at
 each resolution. The earliest start wins an exact tie. Crossings between
 start scores can change the winner inside an interval where every start's
 partition is constant. The scan evaluates exact points and right limits.
-It applies the cluster cap after singleton processing. Native Seurat uses
+The cap counts groups after singleton processing. MML can predict this
+count before assigning singleton recipients. With \code{seurat.control}
+entry \code{accelerate = TRUE} (default), Louvain algorithms 1 and 2
+reuse certified prefixes, stay decisions and reduced graphs. With automatic
+splitting, multiple workers draw smaller interval jobs from a shared queue.
+Set \code{accelerate = FALSE} to disable prefix reuse and use the baseline search schedule.
+Leiden follows its own path. The \code{settings$search_plan$reuse} list records
+visits skipped by prefix reuse and stay decisions, including exact endpoint reuse.
+With \code{seurat.control} entry \code{keep.raw = TRUE} (default), MML retains all optimizer labels,
+including those filtered from the final table. With \code{keep.raw = FALSE}
+for algorithms 1 or 2, MML omits the raw tables and reports missing raw IDs
+in queries. It can then skip intervals certified by the number of connected
+components containing strictly positive excess edges. Each such component
+must contribute at least one nonsingleton group. When all starts fail the
+cap, crossings of their quality scores have no effect on the final output.
+The \code{certified_exclusions} table in \code{settings$search_plan} gives
+left-closed, right-open ranges, intersected at execution with the requested domain.
+Native Seurat uses
 double precision, so its result can differ at rounding-sensitive decisions.
 
 The following entries of \code{seurat.control} map to \code{FindClusters}:
@@ -252,6 +275,14 @@ endpoints exactly; its domain includes zero as an extension of the native
 positive-resolution interface. Exact arithmetic can change a decision near
 a native floating-point tie. For algorithm 4 the effective seed and the
 optimizer and scoring graph conventions are stored in \code{settings}.
+}
+\section{Simple engine snapshot memory}{
+Set \env{MML_OPTIONAL_MEMORY_MIB} before a call to choose the optional snapshot allowance
+in whole MiB. The default is 512. Zero disables this pool. The workers and connected
+components of a search plan share this allowance. It covers optional retained search
+states and their explicitly reserved data. Graph, working and output allocations
+contribute separately to process memory. See \code{settings$search_plan$optional_memory}
+for the configured allowance, highest reservation and counts of requests and denials.
 }
 \value{
 Use \code{\link{MMLResults}(object)} to read the result from the returned

@@ -72,7 +72,8 @@ EnumerateLouvain <- function(object, graph = NULL, k = NULL,
                              weights = c("auto", "jaccard", "stored"),
                              split_points = "auto", r_max = Inf, workers = NULL,
                              max_clusters = 101, louvain_engine = c("simple", "seurat"),
-                             simple.control = list(), seurat.control = list()) {
+                             simple.control = list(), seurat.control = list(),
+                             checkpoint_dir = NULL, checkpoint_parts = 64L) {
     engine <- match.arg(louvain_engine)
     common <- list(graph = graph, k = k, weights = weights, split_points = split_points,
                    r_max = r_max, workers = workers, max_clusters = max_clusters)
@@ -96,11 +97,14 @@ EnumerateLouvain <- function(object, graph = NULL, k = NULL,
             stop("graph and seurat.control$graph.name must select the same graph.", call. = FALSE)
         common$graph <- control$graph.name
     }
+    if (!is.null(checkpoint_dir) && engine != "simple") stop("Checkpoint mode currently supports the Simple engine.")
+    common$checkpoint_dir <- checkpoint_dir
+    common$checkpoint_parts <- checkpoint_parts
     do.call(enumerate_graph, c(list(object = object, control = control), common))
 }
 
 enumerate_graph <- function(object, graph, k, weights, split_points, r_max,
-                            workers, max_clusters, control) {
+                            workers, max_clusters, control, checkpoint_dir = NULL, checkpoint_parts=64L) {
     if (!inherits(object, "Seurat")) stop("object must be a Seurat object.")
     if (length(max_clusters) != 1L || !typeof(max_clusters) %in% c("integer", "double") ||
         is.object(max_clusters) || !is.null(dim(max_clusters)) || is.na(max_clusters) ||
@@ -121,7 +125,8 @@ enumerate_graph <- function(object, graph, k, weights, split_points, r_max,
         ranges <- resolution_ranges_cpp(ranges$split_points, "1")
     }
     # Simple can share work created after the initial resolution split.
-    n_workers <- if (is.null(control)) interval_worker_count(workers) else
+    fast_auto <- auto_points && !is.null(control) && !is_leiden && control$accelerate
+    n_workers <- if (is.null(control) || fast_auto) interval_worker_count(workers) else
         interval_worker_count(workers, length(ranges$split_points) + 1L)
     graphs <- SeuratObject::Graphs(object)
     if (is.null(graph)) {
@@ -144,7 +149,9 @@ enumerate_graph <- function(object, graph, k, weights, split_points, r_max,
         stop("The graph must be square with matching, unique Seurat cell names on both axes.")
     }
     vertices <- if (is.null(control)) cells[cells %in% rn] else cn
-    g <- g[vertices, vertices, drop = FALSE]
+    if (!identical(vertices, rn) || !identical(vertices, cn)) {
+        g <- g[vertices, vertices, drop = FALSE]
+    }
     if (any(!is.finite(g@x)) || any(g@x < 0)) stop("Weights must be finite and nonnegative.")
     if (!isTRUE(Matrix::isSymmetric(g, tol = 0))) stop("The SNN graph must be symmetric.")
     edges <- Matrix::summary(Matrix::drop0(Matrix::triu(g, k = 1L)))
@@ -170,21 +177,38 @@ enumerate_graph <- function(object, graph, k, weights, split_points, r_max,
     cap <- if (max_clusters < length(vertices)) as.integer(max_clusters) else 0L
     if (is.null(control)) {
         native_points <- if (auto_points) "auto" else ranges$split_points
-        path <- enumerate_capped_parallel_cpp(length(vertices), edges$i, edges$j, match(edges$x, values),
+        path <- if(!is.null(checkpoint_dir)) {
+            input <- list(n=length(vertices),i=edges$i,j=edges$j,type=match(edges$x,values),values=values,overlap=encoding$overlap,k=encoding$k)
+            tmp <- MMLCheckpointStart(input,checkpoint_dir,workers=n_workers,max_clusters=max_clusters,
+                    r_max=ranges$r_max,split_points=native_points,parts=checkpoint_parts,cells=vertices)
+            if(inherits(tmp,"MMLCheckpointStatus")) return(tmp)
+            tmp
+        } else enumerate_capped_columns_cpp(length(vertices), edges$i, edges$j, match(edges$x, values),
                                              values, encoding$overlap, encoding$k, native_points,
                                              ranges$r_max, n_workers, cap)
         if (auto_points) ranges$split_points <- path$search_plan$scan_split_points
+        columns <- path$membership
+        ids <- if (length(columns)) paste0("P", seq_along(columns)) else character()
+        if (!identical(cells, vertices)) {
+            # Cells outside a subset graph retain their original NA labels.
+            row_order <- match(cells, vertices)
+            columns <- lapply(columns, `[`, row_order)
+        }
+        names(columns) <- ids
+        partitions <- structure(c(list(cell = cells), columns), class = "data.frame", row.names = cells)
+        n_clusters <- path$cluster_counts
     } else {
         path <- seurat_enumeration(vertices, cells, edges, values, encoding, ranges, requested_r_max,
-                                   n_workers, cap, control, graph, if (is_leiden) Matrix::diag(g) > 0)
+                                   n_workers, cap, control, graph, if (is_leiden) Matrix::diag(g) > 0, fast_auto)
+        if (fast_auto) ranges$split_points <- path$search_plan$scan_split_points
+        membership <- path$membership[match(cells, vertices), , drop = FALSE]
+        ids <- if (ncol(membership)) paste0("P", seq_len(ncol(membership))) else character()
+        colnames(membership) <- ids
+        partitions <- data.frame(cell = cells, membership, row.names = cells, check.names = FALSE)
+        n_clusters <- if (length(ids)) apply(path$membership, 2L, max) else integer()
     }
 
-    membership <- path$membership[match(cells, vertices), , drop = FALSE]
-    ids <- if (ncol(membership)) paste0("P", seq_len(ncol(membership))) else character()
-    colnames(membership) <- ids
-    partitions <- data.frame(cell = cells, membership, row.names = cells, check.names = FALSE)
     intervals <- path$intervals
-    n_clusters <- if (length(ids)) apply(path$membership, 2L, max) else integer()
     intervals$n_clusters <- n_clusters[intervals$partition]
     intervals$partition <- ids[intervals$partition]
     scores <- data.frame(partition = ids, n_clusters = n_clusters, path$scores)

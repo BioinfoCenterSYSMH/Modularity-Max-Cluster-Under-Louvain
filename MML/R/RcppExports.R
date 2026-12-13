@@ -29,12 +29,44 @@ enumerate_capped_parallel_cpp <- function(n, i, j, type, values, overlap, k, spl
     .Call(`_MML_enumerate_capped_parallel_cpp`, n, i, j, type, values, overlap, k, split_points, r_max, workers, max_clusters)
 }
 
+enumerate_capped_columns_cpp <- function(n, i, j, type, values, overlap, k, split_points, r_max, workers, max_clusters) {
+    .Call(`_MML_enumerate_capped_columns_cpp`, n, i, j, type, values, overlap, k, split_points, r_max, workers, max_clusters)
+}
+
 enumerate_path_cpp <- function(n, i, j, type, values, overlap, k) {
     .Call(`_MML_enumerate_path_cpp`, n, i, j, type, values, overlap, k)
 }
 
 seurat_results_cpp <- function(n, i, j, type, values, overlap, k, raw, intervals, group_singletons, cap, points, r_max, fxn, sample_tie) {
     .Call(`_MML_seurat_results_cpp`, n, i, j, type, values, overlap, k, raw, intervals, group_singletons, cap, points, r_max, fxn, sample_tie)
+}
+
+cp_open_cpp <- function(graph, lower, upper, splits, units, cap) {
+    .Call(`_MML_cp_open_cpp`, graph, lower, upper, splits, units, cap)
+}
+
+cp_tile_cpp <- function(ptr, ix, workers) {
+    .Call(`_MML_cp_tile_cpp`, ptr, ix, workers)
+}
+
+cp_merge_open_cpp <- function(n, total) {
+    .Call(`_MML_cp_merge_open_cpp`, n, total)
+}
+
+cp_merge_add_cpp <- function(ptr, block) {
+    invisible(.Call(`_MML_cp_merge_add_cpp`, ptr, block))
+}
+
+cp_merge_finish_cpp <- function(ptr) {
+    .Call(`_MML_cp_merge_finish_cpp`, ptr)
+}
+
+cp_score_numerators_cpp <- function(exact, total) {
+    .Call(`_MML_cp_score_numerators_cpp`, exact, total)
+}
+
+seurat_limited_cpp <- function(n, i, j, type, values, overlap, k, split_points, r_max, workers, algorithm, modularity_fxn, n_start, n_iter, random_seed, cap, merge, accelerate = TRUE, automatic = FALSE) {
+    .Call(`_MML_seurat_limited_cpp`, n, i, j, type, values, overlap, k, split_points, r_max, workers, algorithm, modularity_fxn, n_start, n_iter, random_seed, cap, merge, accelerate, automatic)
 }
 
 seurat_path_cpp <- function(n, i, j, type, values, overlap, k, split_points, r_max, workers, algorithm, modularity_fxn, n_start, n_iter, random_seed) {

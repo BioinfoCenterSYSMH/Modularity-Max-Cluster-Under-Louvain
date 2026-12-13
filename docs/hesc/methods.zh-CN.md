@@ -2,7 +2,35 @@
 
 [English](methods.md) · **简体中文**
 
-MML v0.3.0 为同一批 498 个 HESC 细胞穷举出 975 种不同划分。成员矩阵的每一列给出一种划分下全部细胞的群标签。每种指标在各自的适用范围内取最大值，择优使用显示舍入前的得分。[全部划分的评分](partition-scores.csv) · [各项最高分方案的逐细胞群标签](winning-memberships.csv)
+换一种评分方法，选出的分群会变吗？对于人胚胎干细胞分化研究中的 498 个细胞，MML 找到了 975 种分群。平均轮廓系数和经典模块度都选出 **P6（8 群）**，与已有 9 类注释最吻合的是 **P8（9 群）**。打开[各项最高分方案的逐细胞标签](winning-memberships.csv)，即可比较这两种划分把哪些细胞分到了一起。
+
+## 给 975 种分群排序
+
+下载[评分表](partition-scores.csv)，在文件所在目录任选下面一段代码运行。无需安装额外的软件包，就能列出平均轮廓系数最高的三种划分。这里的五项指标都是得分越高越好。空白表示该项没有可用得分，排序时只跳过当前指标为空的行。
+
+### R
+
+```r
+scores <- read.csv("partition-scores.csv")
+metric <- "silhouette_mean"
+ranked <- order(scores[[metric]], decreasing = TRUE, na.last = NA)
+scores[head(ranked, 3), c("partition", "n_clusters", metric)]
+```
+
+### Python
+
+```python
+import csv
+
+metric = "silhouette_mean"
+with open("partition-scores.csv", encoding="utf-8", newline="") as f:
+    rows = [row for row in csv.DictReader(f) if row[metric]]
+rows.sort(key=lambda row: float(row[metric]), reverse=True)
+for row in rows[:3]:
+    print(row["partition"], row["n_clusters"], row[metric])
+```
+
+结果依次为 **P6、P5、P11**。P6 的平均轮廓系数为 0.521489。把 `metric` 改成 `"ARI_reference"`、`"classical_Q"`、`"rogue_weighted_mean"` 或 `"sccaf_accuracy"`，即可比较其他指标的排名。只有 ARI 需要参考注释。示例按舍入前的分数排序，若最高分并列，所有同分方案都应保留。
 
 ## 各个指标衡量不同的分群特征
 
@@ -13,10 +41,24 @@ MML v0.3.0 为同一批 498 个 HESC 细胞穷举出 975 种不同划分。成�
 
 ## 复现评分的步骤
 
-安装 MML v0.3.0，下载本仓库，在 `docs/hesc` 目录运行以下命令。MML 示例提供按固定细胞顺序排列的完整候选标签。脚本使用真实 HESC 表达数据和主成分坐标计算表达与距离指标，并核对 ROGUE 和 SCCAF 公开输入文件的校验和。[MML 安装与 ARI 示例](../../README.zh-CN.md) · [HESC 表达对象](https://github.com/BioinfoCenterSYSMH/SUN-Project/blob/fce0623bb02f3e6292a9421c0af23acfc6a0abc7/data/hesc_demo.rda)
+[安装 R 版 MML](../../README.zh-CN.md)，下载本仓库，在 `docs/hesc` 目录运行以下命令。MML 0.3.1.9080 随包提供的 HESC 图和分群标签与原分析使用的文件完全一致。标签矩阵的每一列对应一种划分，给出所有细胞在该划分中的群标签。[数据读取脚本](hesc_data.R)会逐一核对所用文件的 SHA-256 校验值。
+
+### 在本机重算平均轮廓系数
+
+安装 R 包 `cluster` 后，运行以下命令。
+
+```sh
+Rscript score_silhouette.R hesc-pca.csv silhouette_scores.csv
+```
+
+按 `partition` 匹配两张表，比较输出的 `mean_silhouette_width` 和原表的 `silhouette_mean`。使用 MML 0.3.1.9080 复算时，974 个有效得分的绝对差均小于 10⁻¹²。P975 中所有细胞都单独成群，两张表的这一项都留空。
+
+### 用表达数据重算 ROGUE 和 SCCAF
+
+准备脚本会下载并核对这两项指标所需的原始表达数据。[HESC 表达对象](https://github.com/BioinfoCenterSYSMH/SUN-Project/blob/fce0623bb02f3e6292a9421c0af23acfc6a0abc7/data/hesc_demo.rda)
 
 ```r
-install.packages(c("cluster", "data.table", "digest", "dplyr", "R.utils", "remotes", "tibble"))
+install.packages(c("data.table", "digest", "dplyr", "R.utils", "remotes", "tibble"))
 remotes::install_github("PaulingLiu/ROGUE@6e1c8f9ee419c8c323ce9816841f78545dc17bf9")
 ```
 
@@ -28,10 +70,8 @@ Rscript prepare_sccaf.R sccaf_input
 python -m pip install numpy==1.26.4 scipy==1.14.0 scikit-learn==1.4.2
 python -m pip download --no-deps --dest deps SCCAF==0.0.10
 python score_sccaf.py --data sccaf_input --deps deps --workers 2
-
-Rscript score_silhouette.R hesc-pca.csv silhouette_scores.csv
 ```
 
 评分 CSV 每行是一种划分。得分留空时，状态列记录该指标的适用条件。`sccaf_correct_seed*` 三列分别记录每次 249 个测试细胞中预测正确的数量。`first_r_lower` 是该划分首次出现区间的精确下端点，`first_r_included` 标记在该端点能否取得该划分。
 
-[复现 v0.3.0 分析使用的 R 包](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/tag/v0.3.0)
+[原分析所用的 R 包（v0.3.0）](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/tag/v0.3.0)

@@ -1,13 +1,11 @@
 # Rscript score_silhouette.R PATH_TO_hesc-pca.csv OUTPUT_CSV
-# Uses stored PC1–10 from the original RNA_snn preprocessing and MML v0.3.0 fixtures.
+# Uses the ten original principal components and the HESC labels bundled with MML.
 args <- commandArgs(trailingOnly = TRUE)
 if (length(args) != 2L) stop("Usage: Rscript score_silhouette.R PATH_TO_hesc-pca.csv OUTPUT_CSV")
-stopifnot(as.character(packageVersion("SUNLouvainPath")) == "0.3.0")
-fixture <- function(name) {
-    readRDS(system.file("extdata", name, package = "SUNLouvainPath", mustWork = TRUE))
-}
-graph <- fixture("hesc_graph.rds")
-labels <- fixture("hesc_expected.rds")$labels
+script <- sub("^--file=", "", grep("^--file=", commandArgs(), value = TRUE)[1L])
+source(file.path(dirname(script), "hesc_data.R"))
+graph <- read_hesc("graph")
+labels <- read_hesc("expected")$labels
 pca <- read.csv(args[1L], check.names = FALSE, stringsAsFactors = FALSE)
 dims <- paste0("PC_", seq_len(10L))
 stopifnot(identical(names(pca), c("cell", dims)), !anyNA(pca$cell), !anyDuplicated(pca$cell),

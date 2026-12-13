@@ -43,20 +43,61 @@ inline IntervalData merge_branch_outputs(std::vector<IntervalData> blocks) {
     return path;
 }
 
+// One cache belongs to one component in one StructuralPlan. Its graph and
+// global total are constant, so every resolution interval selects the same W.
+template<class W>
+struct PreparedBranchRoot {
+    BranchInput<W> input;
+    std::vector<std::size_t> upper_start;
+
+    PreparedBranchRoot(const Network& graph, const Integer& total,
+                       const std::vector<std::uint64_t>& thresholds, AncestorBudget& ancestors)
+        : input(graph, total, thresholds, ancestors), upper_start(upper_edge_offsets(*input.root)) {}
+};
+
+class BranchRootCache {
+    AncestorBudget& ancestors;
+    std::once_flag initialize;
+    std::shared_ptr<const void> prepared;
+public:
+    explicit BranchRootCache(AncestorBudget& budget) : ancestors(budget) {}
+    std::atomic<std::size_t> uses{0};
+    std::size_t reduced_root_rows = 0;
+    std::vector<std::uint64_t> thresholds;
+
+    template<class W>
+    const PreparedBranchRoot<W>& get(const Network& graph, const Integer& total) {
+        mml_eng::add(mml_eng::root_cache_lookups);
+        mml_eng::Stage wait_stage(mml_eng::root_cache_wait);
+        std::call_once(initialize, [&] {
+            mml_eng::Stage build_stage(mml_eng::root_prepare);
+            mml_eng::add(mml_eng::root_cache_builds);
+            auto root = std::make_shared<const PreparedBranchRoot<W>>(graph, total, thresholds, ancestors);
+            if constexpr (std::is_same_v<W, Branch128>)
+                reduced_root_rows = root->input.root->reduced_rows;
+            prepared = std::move(root);
+        });
+        uses.fetch_add(1, std::memory_order_relaxed);
+        return *static_cast<const PreparedBranchRoot<W>*>(prepared.get());
+    }
+};
+
 template<class W>
 class SharedBranchScan : public std::enable_shared_from_this<SharedBranchScan<W>> {
     using Task = BranchTask<W>;
     mml_branch_pool::Pool& pool;
-    BranchInput<W> input;
-    std::vector<std::size_t> upper_start;
+    const PreparedBranchRoot<W>& prepared;
+    const mml_eng::Origin provenance=mml_eng::origin();
     // One writer per slot. Sibling snapshots share only immutable graph and
     // bound objects. Mutable move caches and all scratch remain worker-local.
     std::vector<std::unique_ptr<BranchOutput<W>>> outputs;
     std::atomic<std::size_t> outstanding{0};
 
     void work(Task task) {
+        mml_eng::WorkLocation provenance_scope(provenance);
+        if (task.from_prefix) pool.received_prefix();
         auto& out = outputs[mml_branch_pool::worker_id];
-        if (!out) out = std::make_unique<BranchOutput<W>>(input.original.volume.size());
+        if (!out) out = std::make_unique<BranchOutput<W>>(prepared.input.original.volume.size());
         auto donate = [&](Task& sibling) {
             return pool.offer([&] {
                 auto owner = this->shared_from_this();
@@ -68,15 +109,15 @@ class SharedBranchScan : public std::enable_shared_from_this<SharedBranchScan<W>
                 };
             });
         };
-        scan_branch_work<true>(input, std::move(task), *out, upper_start, donate);
+        scan_branch_work<true>(prepared.input, std::move(task), *out, prepared.upper_start, donate);
     }
 
 public:
-    SharedBranchScan(mml_branch_pool::Pool& workers, const Network& graph, const Integer& total)
-        : pool(workers), input(graph, total), upper_start(upper_edge_offsets(*input.root)), outputs(workers.size()) {}
+    SharedBranchScan(mml_branch_pool::Pool& workers, const PreparedBranchRoot<W>& root)
+        : pool(workers), prepared(root), outputs(workers.size()) {}
 
     IntervalData run(const BranchRange& domain) {
-        work(Task{input.start(), domain});
+        work(Task{prepared.input.start(true), domain});
         pool.join_group(outstanding);
         std::vector<IntervalData> blocks;
         for (auto& out : outputs) if (out) {
@@ -91,11 +132,13 @@ public:
 };
 
 template<class W>
-IntervalData scan_branch_typed(const Network& original, const Integer& total, const BranchRange& domain) {
+IntervalData scan_branch_typed(BranchRootCache& cache, const Network& original, const Integer& total,
+                               const BranchRange& domain) {
+    const auto& prepared = cache.get<W>(original, total);
     if (auto* pool = mml_branch_pool::current) {
-        return std::make_shared<SharedBranchScan<W>>(*pool, original, total)->run(domain);
+        return std::make_shared<SharedBranchScan<W>>(*pool, prepared)->run(domain);
     }
-    const BranchInput<W> input(original, total);
+    const auto& input = prepared.input;
     BranchOutput<W> out(original.volume.size());
     scan_branch_work<false>(input, BranchTask<W>{input.start(), domain}, out, {},
                             [](BranchTask<W>&) { return false; });

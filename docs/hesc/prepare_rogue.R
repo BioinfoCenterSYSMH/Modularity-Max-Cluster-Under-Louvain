@@ -2,12 +2,13 @@
 suppressPackageStartupMessages(library(Matrix))
 suppressPackageStartupMessages(library(data.table))
 args <- commandArgs(trailingOnly = TRUE)
-stopifnot(length(args) == 2L, as.character(packageVersion("SUNLouvainPath")) == "0.3.0")
+stopifnot(length(args) == 2L)
+script <- sub("^--file=", "", grep("^--file=", commandArgs(), value = TRUE)[1L])
+source(file.path(dirname(script), "hesc_data.R"))
+cells <- read_hesc("graph")$cells
 dir.create(args[1], showWarnings = FALSE, recursive = TRUE)
 folder <- normalizePath(args[1])
 filemap <- fread(args[2])
-fixture <- system.file("extdata", "hesc_graph.rds", package = "SUNLouvainPath", mustWork = TRUE)
-cells <- readRDS(fixture)$cells
 
 base <- "https://recount-opendata.s3.amazonaws.com/recount3/release/human"
 paths <- c("data_sources/sra/gene_sums/08/SRP073808/sra.gene_sums.SRP073808.G026.gz",

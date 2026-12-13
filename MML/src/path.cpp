@@ -2,13 +2,22 @@
 #include "interval_threads.h"
 #include "branch_pool.h"
 #include "path_common.h"
+#include "seurat_cap.h"
+#if defined(__SIZEOF_INT128__)
+#include "bin64.h"
+#endif
 #include <boost/multiprecision/cpp_int.hpp>
 #include <algorithm>
+#include <array>
+#include <stdexcept>
 #include <cmath>
 #include <cstdint>
+#include <cstdlib>
 #include <type_traits>
 #include <map>
+#include <deque>
 #include <memory>
+#include <mutex>
 #include <numeric>
 #include <optional>
 #include <limits>
@@ -17,19 +26,7 @@
 
 namespace {
 using namespace mml_path_common;
-using Neighbours = std::map<int, Integer>;
-
-// Cross-unit edges are stored twice. A unit's volume retains the contribution
-// of edges internal to it, including after contraction.
-struct Network {
-    std::vector<Neighbours> adjacency;
-    std::vector<Integer> volume;
-    explicit Network(int n) : adjacency(n), volume(n) {}
-    void add_edge(int u, int v, const Integer& weight) {
-        adjacency[u][v] += weight;
-        adjacency[v][u] += weight;
-    }
-};
+#include "flat_graph.h"
 
 #include "simple_reuse.h"
 
@@ -87,6 +84,16 @@ struct Trace {
     int compare(const Integer& links, const Integer& volumes, const Integer& scaled_degree,
                 int& at_point) const {
         const Integer delta = links * den - volumes * scaled_degree;
+        if (auto* obs=mml_eng::current) {
+            auto& w=obs->words;
+            if ((w[mml_eng::legacy_comparisons]++ & 1023u)==0) {
+                mml_eng::Word bits=(volumes!=0 && scaled_degree>0) ?
+                    1+boost::multiprecision::msb(scaled_degree) : 0;
+                if (links!=0) bits=std::max<mml_eng::Word>(bits,1+boost::multiprecision::msb(den));
+                ++w[mml_eng::legacy_width_samples]; w[mml_eng::legacy_proven_wide]+=(bits>64);
+                mml_eng::example(6,bits,-1);
+            }
+        }
         at_point = delta.sign();
         return at_point != 0 || !right ? at_point : -volumes.sign();
     }
@@ -133,6 +140,10 @@ Labels move_units(const Network& g, Trace& trace) {
         poll_path_interrupt();
         changed = false;
         for (int u = 0; u < n; ++u) {
+            if (mml_eng::current) {
+                mml_eng::position(u+1,n);
+                if (!(u & 255)) mml_eng::tick();
+            }
             const int source = group[u];
             trace.closed_before_visit = trace.end_closed;
             if (trace.visit < trace.inherited.choices.size()) {
@@ -177,11 +188,21 @@ Labels move_units(const Network& g, Trace& trace) {
 
 Network contract(const Network& g, const Labels& group, int count) {
     Network coarse(count);
+    std::map<std::pair<int,int>, Integer> cross;
     for (int u = 0; u < static_cast<int>(group.size()); ++u) {
         coarse.volume[group[u]] += g.volume[u];
         for (const auto& [v, w] : g.adjacency[u]) {
-            if (u < v && group[u] != group[v]) coarse.add_edge(group[u], group[v], w);
+            if (u < v && group[u] != group[v])
+                cross[std::minmax(group[u],group[v])] += w;
         }
+    }
+    for (auto& item : cross) {
+        auto [u, v] = item.first;
+        coarse.weights->sums.push_back(std::move(item.second));
+        const Integer* w = &coarse.weights->sums.back();
+        // Lexicographic (u,v) visits the neighbors of each endpoint in order.
+        coarse.adjacency[u].append(v,w);
+        coarse.adjacency[v].append(u,w);
     }
     return coarse;
 }
@@ -253,21 +274,48 @@ Rcpp::DataFrame recommend(const std::vector<Segment>& segments,
 
 Network build_graph(int n, Rcpp::IntegerVector i, Rcpp::IntegerVector j, Rcpp::IntegerVector type,
                     Rcpp::NumericVector values, Rcpp::NumericVector overlap, int k, Integer& total) {
-    const auto encoding = encode_weights(values, overlap, k);
+    mml_eng::set_phase(mml_eng::graph_build);
+    if (n < 1 || i.size() != j.size() || i.size() != type.size() ||
+        k < 0 || (k > 0 && overlap.size() != values.size()))
+        throw std::invalid_argument("Invalid graph dimensions or weight table.");
+    auto encoding = encode_weights(values, overlap, k);
     Network graph(n);
-    for (R_xlen_t idx = 0; idx < i.size(); ++idx) {
-        int u = i[idx] - 1, v = j[idx] - 1;
-        const Integer& w = encoding.weights[type[idx] - 1];
-        graph.add_edge(u, v, w);
-        graph.volume[u] += w;
-        graph.volume[v] += w;
-        total += 2 * w;
+    graph.weights->primary = std::move(encoding.weights);
+    std::vector<std::size_t> lengths(n);
+    for (R_xlen_t p=0; p<i.size(); ++p) {
+        if (!(p & 65535)) poll_path_interrupt();
+        if (i[p]<1 || i[p]>n || j[p]<1 || j[p]>n || type[p]<1 ||
+            static_cast<std::size_t>(type[p])>graph.weights->primary.size())
+            throw std::invalid_argument("Cell and edge-type indices must be one-based and inside the supplied tables.");
+        for (int v : {i[p] - 1, j[p] - 1}) {
+            if (lengths[v] == graph.adjacency[v].entries.max_size())
+                throw std::length_error("Too many entries in a graph row.");
+            ++lengths[v];
+        }
     }
+    for (int u=0; u<n; ++u) graph.adjacency[u].entries.reserve(lengths[u]);
+    for (R_xlen_t p=0; p<i.size(); ++p) {
+        if (!(p & 65535)) poll_path_interrupt();
+        if (mml_eng::current && !(p & 16383)) {
+            mml_eng::position(p + 1, i.size());
+            mml_eng::tick();
+        }
+        const int u = i[p]-1, v = j[p]-1;
+        const Integer& weight = graph.weights->primary[type[p]-1];
+        if (u==v) graph.weights->input_has_diagonal=true;
+        graph.adjacency[u].append(v, &weight);
+        graph.adjacency[v].append(u, &weight);
+        graph.volume[u] += weight;
+        graph.volume[v] += weight;
+    }
+    for (auto& row: graph.adjacency) row.seal(*graph.weights);
+    for (const Integer& degree : graph.volume) total += degree;
     return graph;
 }
 
 IntervalData scan_interval_legacy(const Network& graph, const Integer& total, Rational start,
                                   const std::optional<Rational>& limit, bool include_upper) {
+    mml_eng::Stage stage(mml_eng::legacy_replay);
     PartitionIndex ids;
     auto id_for = [&](Labels labels) {
         return ids.try_emplace(std::move(labels), static_cast<int>(ids.size()) + 1).first->second;
@@ -279,6 +327,8 @@ IntervalData scan_interval_legacy(const Network& graph, const Integer& total, Ra
     for (;;) {
         poll_path_interrupt();
         const std::string here = start.str();
+        mml_eng::add(mml_eng::legacy_points);
+        if (mml_eng::current) { mml_eng::bounds(here,limit ? limit->str() : "Inf"); mml_eng::tick(); }
         auto exact_point_id = [&]() {
             Trace point(start, false, previous, total);
             return id_for(run(graph, point));
@@ -339,8 +389,11 @@ IntervalData scan_parallel(const StructuralPlan& plan, const std::vector<Rationa
                            int max_clusters, mml_branch_pool::Stats& stats) {
     std::vector<IntervalData> blocks(starts.size());
     auto evaluate = [&](std::size_t idx) {
+        mml_eng::WorkLocation trace_root({idx+1,0});
+        mml_eng::add(mml_eng::roots_started);
         const bool last = idx + 1 == starts.size();
         auto end = last ? limit : std::optional<Rational>(starts[idx + 1]);
+        if (mml_eng::current) mml_eng::bounds(starts[idx].str(),end ? end->str() : "Inf");
         blocks[idx] = eligible_partitions(plan.scan(starts[idx], end, last && include_upper), max_clusters);
     };
     if (stats.busy.size() == 1) {
@@ -352,6 +405,7 @@ IntervalData scan_parallel(const StructuralPlan& plan, const std::vector<Rationa
         mml_branch_pool::Pool pool(stats);
         pool.run(starts.size(), evaluate);
     }
+    mml_eng::set_phase(mml_eng::merge);
     return merge_intervals(std::move(blocks));
 }
 
@@ -370,16 +424,31 @@ Rcpp::List scheduler_metadata(const mml_branch_pool::Stats& stats) {
                               Rcpp::_["pool_wall_seconds"] = stats.wall,
                               Rcpp::_["worker_busy_seconds"] = stats.busy,
                               Rcpp::_["root_jobs"] = stats.roots,
-                              Rcpp::_["branch_jobs"] = stats.branches);
+                              Rcpp::_["branch_jobs"] = stats.branches,
+                              Rcpp::_["prefix_jobs_received"] = stats.prefix_received);
 }
 
-Rcpp::List to_r(const IntervalData& path, const Integer& total, int n) {
+Rcpp::List to_r(IntervalData& path, const Integer& total, int n, bool as_columns = false) {
     const std::size_t count = path.partitions.size();
-    Rcpp::IntegerMatrix membership(n, count);
+    Rcpp::IntegerMatrix matrix(n, as_columns ? 0 : count);
+    Rcpp::List columns(as_columns ? count : 0);
+    Rcpp::IntegerVector cluster_counts(as_columns ? count : 0);
     for (std::size_t idx = 0; idx < count; ++idx) {
         Rcpp::checkUserInterrupt();
-        const auto& labels = path.partitions[idx];
-        for (std::size_t u = 0; u < labels.size(); ++u) membership(u, idx) = labels[u] + 1;
+        auto labels = std::move(path.partitions[idx]);
+        if (as_columns) {
+            Rcpp::IntegerVector column = Rcpp::no_init(n);
+            int clusters = 0;
+            for (std::size_t u = 0; u < labels.size(); ++u) {
+                const int id = labels[u] + 1;
+                column[u] = id;
+                if (id > clusters) clusters = id;
+            }
+            columns[idx] = column;
+            cluster_counts[idx] = clusters;
+        } else {
+            for (std::size_t u = 0; u < labels.size(); ++u) matrix(u, idx) = labels[u] + 1;
+        }
     }
     Rcpp::CharacterVector exact(count, NA_STRING);
     Rcpp::NumericVector modularity(count, NA_REAL);
@@ -394,13 +463,15 @@ Rcpp::List to_r(const IntervalData& path, const Integer& total, int n) {
             is_best[idx] = path.numerators[idx] == maximum;
         }
     }
-    return Rcpp::List::create(
-        Rcpp::_["membership"] = membership,
+    Rcpp::List result = Rcpp::List::create(
+        Rcpp::_["membership"] = as_columns ? static_cast<SEXP>(columns) : static_cast<SEXP>(matrix),
         Rcpp::_["scores"] = Rcpp::DataFrame::create(
             Rcpp::_["modularity"] = modularity, Rcpp::_["modularity_exact"] = exact,
             Rcpp::_["is_max"] = is_best),
         Rcpp::_["recommendation"] = recommend(path.segments, is_best),
         Rcpp::_["intervals"] = interval_frame(path.segments));
+    if (as_columns) result["cluster_counts"] = cluster_counts;
+    return result;
 }
 #include "seurat_output.h"
 } // namespace
@@ -420,6 +491,7 @@ Rcpp::List enumerate_interval_cpp(int n, Rcpp::IntegerVector i, Rcpp::IntegerVec
                                   Rcpp::IntegerVector type, Rcpp::NumericVector values,
                                   Rcpp::NumericVector overlap, int k, std::string lower,
                                   std::string upper, bool include_upper) {
+    mml_eng::Recorder diagnostics;
     auto limit = upper_limit(upper);
     auto start = resolution(lower);
     if (limit && (*limit < start || (*limit == start && !include_upper))) {
@@ -427,10 +499,15 @@ Rcpp::List enumerate_interval_cpp(int n, Rcpp::IntegerVector i, Rcpp::IntegerVec
     }
     Integer total = 0;
     auto graph = build_graph(n, i, j, type, values, overlap, k, total);
-    const StructuralPlan plan(graph, total);
-    const auto path = plan.scan(start, limit, include_upper);
+    mml_eng::position(0,0);
+    mml_eng::set_phase(mml_eng::plan);
+    StructuralPlan plan(graph, total);
+    auto path = plan.scan(start, limit, include_upper);
+    auto meta = plan.metadata(path);
+    plan.release_scan_storage();
+    mml_eng::set_phase(mml_eng::output);
     Rcpp::List result = to_r(path, total, n);
-    result["search_plan"] = plan.metadata(path);
+    result["search_plan"] = meta;
     return result;
 }
 
@@ -439,17 +516,23 @@ Rcpp::List enumerate_parallel_cpp(int n, Rcpp::IntegerVector i, Rcpp::IntegerVec
                                   Rcpp::IntegerVector type, Rcpp::NumericVector values,
                                   Rcpp::NumericVector overlap, int k, Rcpp::CharacterVector split_points,
                                   std::string r_max, int workers) {
+    mml_eng::Recorder diagnostics;
     auto limit = upper_limit(r_max);
     if (workers < 1) Rcpp::stop("workers must be a positive integer.");
     Integer total = 0;
     auto graph = build_graph(n, i, j, type, values, overlap, k, total);
-    const StructuralPlan plan(graph, total);
+    mml_eng::position(0,0);
+    mml_eng::set_phase(mml_eng::plan);
+    StructuralPlan plan(graph, total);
+    mml_eng::set_phase(mml_eng::initial_ranges);
     const auto initial = initial_ranges(plan, split_points, limit, workers, false);
     const auto starts = initial.starts();
     mml_branch_pool::Stats stats(simple_workers(plan, starts, limit, workers));
-    const auto path = scan_parallel(plan, starts, limit, limit.has_value(), 0, stats);
-    Rcpp::List result = to_r(path, total, n);
+    auto path = scan_parallel(plan, starts, limit, limit.has_value(), 0, stats);
     auto meta = plan.metadata(path);
+    plan.release_scan_storage();
+    mml_eng::set_phase(mml_eng::output);
+    Rcpp::List result = to_r(path, total, n);
     meta["initial_plan"] = initial.metadata();
     meta["scan_split_points"] = initial.cut_text();
     meta["scheduler"] = scheduler_metadata(stats);
@@ -458,20 +541,23 @@ Rcpp::List enumerate_parallel_cpp(int n, Rcpp::IntegerVector i, Rcpp::IntegerVec
     return result;
 }
 
-// [[Rcpp::export(rng = false)]]
-Rcpp::List enumerate_capped_parallel_cpp(int n, Rcpp::IntegerVector i, Rcpp::IntegerVector j,
+static Rcpp::List enumerate_capped_parallel(int n, Rcpp::IntegerVector i, Rcpp::IntegerVector j,
                                          Rcpp::IntegerVector type, Rcpp::NumericVector values,
                                          Rcpp::NumericVector overlap, int k,
                                          Rcpp::CharacterVector split_points, std::string r_max,
-                                         int workers, int max_clusters) {
+                                         int workers, int max_clusters, bool as_columns) {
+    mml_eng::Recorder diagnostics;
     if (workers < 1) Rcpp::stop("workers must be a positive integer.");
     if (max_clusters < 0) Rcpp::stop("max_clusters must be nonnegative.");
     const auto requested = upper_limit(r_max);
     const int cap = max_clusters >= n ? 0 : max_clusters;
     Integer total = 0;
     auto graph = build_graph(n, i, j, type, values, overlap, k, total);
+    mml_eng::set_phase(mml_eng::cap_bound);
     auto bound = edge_cluster_bound(graph, total, cap);
-    const StructuralPlan plan(graph, total);
+    mml_eng::position(0,0);
+    mml_eng::set_phase(mml_eng::plan);
+    StructuralPlan plan(graph, total);
     const bool impossible = cap && plan.component_count() > static_cast<std::size_t>(cap);
     if (impossible) {
         // Cells from different connected components never share a group.
@@ -483,14 +569,17 @@ Rcpp::List enumerate_capped_parallel_cpp(int n, Rcpp::IntegerVector i, Rcpp::Int
     const bool cut = bound && (!requested || *bound <= *requested);
     const auto limit = cut ? bound : requested;
     const bool include_upper = !cut && requested.has_value();
+    mml_eng::set_phase(mml_eng::initial_ranges);
     const auto initial = initial_ranges(plan, split_points, limit, workers, impossible);
     const auto starts = initial.starts();
     const int used = impossible ? 0 : simple_workers(plan, starts, limit, workers);
     mml_branch_pool::Stats stats(used);
     IntervalData path;
     if (!impossible) path = scan_parallel(plan, starts, limit, include_upper, cap, stats);
-    Rcpp::List result = to_r(path, total, n);
     auto meta = plan.metadata(path);
+    plan.release_scan_storage();
+    mml_eng::set_phase(mml_eng::output);
+    Rcpp::List result = to_r(path, total, n, as_columns);
     meta["cluster_bound"] = bound ? bound->str() : std::string("Inf");
     Rcpp::CharacterVector scanned(1, NA_STRING);
     if (!impossible) scanned[0] = limit ? limit->str() : std::string("Inf");
@@ -502,6 +591,28 @@ Rcpp::List enumerate_capped_parallel_cpp(int n, Rcpp::IntegerVector i, Rcpp::Int
     meta["scheduler"] = scheduler_metadata(stats);
     result["search_plan"] = meta;
     return result;
+}
+
+// [[Rcpp::export(rng = false)]]
+Rcpp::List enumerate_capped_parallel_cpp(int n, Rcpp::IntegerVector i, Rcpp::IntegerVector j,
+                                         Rcpp::IntegerVector type, Rcpp::NumericVector values,
+                                         Rcpp::NumericVector overlap, int k,
+                                         Rcpp::CharacterVector split_points, std::string r_max,
+                                         int workers, int max_clusters) {
+    return enumerate_capped_parallel(n, i, j, type, values, overlap, k, split_points, r_max,
+                                     workers, max_clusters, false);
+}
+
+// The Seurat object stores a data frame. Construct its final integer columns
+// directly while releasing each native vector as soon as it is converted.
+// [[Rcpp::export(rng = false)]]
+Rcpp::List enumerate_capped_columns_cpp(int n, Rcpp::IntegerVector i, Rcpp::IntegerVector j,
+                                        Rcpp::IntegerVector type, Rcpp::NumericVector values,
+                                        Rcpp::NumericVector overlap, int k,
+                                        Rcpp::CharacterVector split_points, std::string r_max,
+                                        int workers, int max_clusters) {
+    return enumerate_capped_parallel(n, i, j, type, values, overlap, k, split_points, r_max,
+                                     workers, max_clusters, true);
 }
 
 // [[Rcpp::export(rng = false)]]
@@ -525,8 +636,32 @@ Rcpp::List seurat_results_cpp(int n, Rcpp::IntegerVector i, Rcpp::IntegerVector 
     PartitionIndex unique;
     IntervalData result;
     std::vector<int> final_ids(raw.ncol(), 0);
+    int skipped = 0;
     for (int col = 0; col < raw.ncol(); ++col) {
         Rcpp::checkUserInterrupt();
+        // Zero is an internal placeholder for a proven gap in final-only mode.
+        bool filtered = raw(0,col) == 0;
+        if (cap && !filtered) {
+            Labels sizes(n);
+            int groups=0, singles=0;
+            for (int u=0;u<n;++u) {
+                const int label=raw(u,col);
+                if (label < 1 || label > n) Rcpp::stop("Invalid optimizer label");
+                int count=++sizes[label-1];
+                if (count == 1) { ++groups; ++singles; }
+                else if (count == 2) --singles;
+                // A group already seen twice cannot turn back into a singleton.
+                if (groups-singles > cap) break;
+            }
+            filtered = mml_s55::final_count(n,groups,singles,group_singletons) > cap;
+        }
+        if (filtered) {
+            ++skipped;
+            auto found = queries.columns.find(col+1);
+            if (found != queries.columns.end())
+                for (int q : found->second) queries.status[q] = "filtered_max_clusters";
+            continue;
+        }
         Labels labels(n);
         for (int u = 0; u < n; ++u) labels[u] = raw(u, col) - 1;
         auto native = grouped_seurat_labels(std::move(labels), graph, group_singletons,
@@ -566,5 +701,127 @@ Rcpp::List seurat_results_cpp(int n, Rcpp::IntegerVector i, Rcpp::IntegerVector 
         Rcpp::_["resolution"] = queries.text, Rcpp::_["status"] = queries.status,
         Rcpp::_["raw_partition"] = queries.raw, Rcpp::_["partition"] = queries.final);
     answer["query_idents"] = queries.idents;
+    answer["filtered_before_grouping"] = skipped;
     return answer;
+}
+
+struct CPHandle {
+    Integer total;
+    std::unique_ptr<StructuralPlan> plan;
+    int n,cap;
+    bool impossible,upper_closed;
+    Rational lower;
+    std::optional<Rational> limit,bound;
+    std::vector<Rational> cuts;
+    CPHandle(Rcpp::List g,std::string low,std::string requested,Rcpp::CharacterVector splits,int count,int maximum)
+       :total(0),n(Rcpp::as<int>(g["n"])),cap(maximum>=n?0:maximum),lower(resolution(low)){
+        auto graph=build_graph(n,g["i"],g["j"],g["type"],g["values"],g["overlap"],g["k"],total);
+        auto req=upper_limit(requested);
+        if(count<1 || count>65536 || maximum<0 || (req && lower>*req))Rcpp::stop("Invalid checkpoint range or count");
+        bound=edge_cluster_bound(graph,total,cap);
+        plan=std::make_unique<StructuralPlan>(graph,total);
+        impossible=cap && plan->component_count()>static_cast<size_t>(cap);
+        if(impossible)bound=Rational(0);
+        else if(cap && (!bound || plan->singleton_tail()<*bound))bound=plan->singleton_tail();
+        bool cut=bound && (!req || *bound<=*req);
+        limit=cut?bound:req;upper_closed=!cut && req.has_value();
+        if(limit && (*limit<lower || (*limit==lower&&!upper_closed)))impossible=true;
+        if(impossible)return;
+        if(splits.size()==1 && Rcpp::as<std::string>(splits[0])=="auto"){
+            Rational h=plan->singleton_tail();if(limit && *limit<h)h=*limit;
+            if(lower<h && count>1){
+                size_t sampled=0;auto events=plan->sample_thresholds(h,sampled);
+                events.erase(std::remove_if(events.begin(),events.end(),[&](const Rational&q){return q<=lower||q>=h;}),events.end());
+                std::sort(events.begin(),events.end());
+                // Anchor four fifths of the samples near real edge thresholds.
+                // Also split the sparsely sampled low-r region and the long tail.
+                const int quant=events.empty()?0:(count-1)*4/5;
+                for(int j=1;j<=quant;++j)cuts.push_back(events[events.size()*j/(quant+1)]);
+                const int rem=count-1-quant;
+                for(int j=1;j<=rem;++j)cuts.push_back(lower+(h-lower)*j/(rem+1));
+                if(!limit || h<*limit)cuts.push_back(h);
+            }
+        }else cuts=interior_splits(splits,limit);
+        cuts.erase(std::remove_if(cuts.begin(),cuts.end(),[&](const Rational&q){return q<=lower||(limit&&q>=*limit);}),cuts.end());
+        std::sort(cuts.begin(),cuts.end());cuts.erase(std::unique(cuts.begin(),cuts.end()),cuts.end());
+    }
+};
+struct CPAggregate{
+    int n;Integer total;IntervalData path;PartitionIndex ids;
+    CPAggregate(int N,std::string t):n(N),total(decimal_integer(t)){}
+};
+// [[Rcpp::export(rng = false)]]
+Rcpp::List cp_open_cpp(Rcpp::List graph,std::string lower,std::string upper,Rcpp::CharacterVector splits,int units,int cap){
+    Rcpp::XPtr<CPHandle> h(new CPHandle(graph,lower,upper,splits,units,cap),true);
+    std::vector<std::string> lo,hi;
+    if(!h->impossible){lo.push_back(h->lower.str());for(const auto& s:h->cuts){lo.push_back(s.str());hi.push_back(s.str());}
+        hi.push_back(h->limit?h->limit->str():"Inf");}
+    auto meta=h->plan->metadata(IntervalData{});meta["cluster_bound"]=h->bound?h->bound->str():"Inf";
+    meta["scan_r_max"]=h->impossible?Rcpp::CharacterVector(1,NA_STRING):Rcpp::CharacterVector::create(hi.back());
+    meta["scan_upper_closed"]=h->upper_closed;
+    meta["scan_split_points"]=lo.size()>1?std::vector<std::string>(lo.begin()+1,lo.end()):std::vector<std::string>{};
+    return Rcpp::List::create(Rcpp::_["handle"]=h,Rcpp::_["lo"]=lo,Rcpp::_["hi"]=hi,Rcpp::_["last_closed"]=h->upper_closed,
+        Rcpp::_["total"]=h->total.str(),Rcpp::_["metadata"]=meta);
+}
+// [[Rcpp::export(rng = false)]]
+Rcpp::List cp_tile_cpp(SEXP ptr,int ix,int workers){
+    Rcpp::XPtr<CPHandle> h(ptr);if(!h||!h->plan||h->impossible||ix<1||size_t(ix)>h->cuts.size()+1||workers<1)
+        Rcpp::stop("Invalid checkpoint work item");
+    Rational lo=ix==1?h->lower:h->cuts[ix-2];bool last=size_t(ix)>h->cuts.size();
+    std::optional<Rational> hi=last?h->limit:std::optional<Rational>(h->cuts[ix-1]);
+    std::vector<Rational> starts{lo};Rational top=h->plan->singleton_tail();if(hi && *hi<top)top=*hi;
+    int w=static_cast<int>(std::min<unsigned>(workers,std::max(1u,std::thread::hardware_concurrency())));
+    if(lo<top && w>1){for(int j=1;j<w;++j)starts.push_back(lo+(top-lo)*j/w);}
+    mml_branch_pool::Stats stats(simple_workers(*h->plan,starts,hi,w));
+    auto block=scan_parallel(*h->plan,starts,hi,last && h->upper_closed,h->cap,stats);
+    Rcpp::CharacterVector numer(block.numerators.size());
+    for(size_t i=0;i<block.numerators.size();++i)numer[i]=block.numerators[i].str();
+    Rcpp::List cols(block.partitions.size());
+    for(size_t i=0;i<block.partitions.size();++i){Rcpp::checkUserInterrupt();
+        Rcpp::IntegerVector c=Rcpp::no_init(h->n);const auto&v=block.partitions[i];
+        for(int j=0;j<h->n;++j){c[j]=v[j]+1;}
+        cols[i]=c;Labels().swap(block.partitions[i]);}
+    return Rcpp::List::create(Rcpp::_["membership"]=cols,Rcpp::_["numerators"]=numer,
+        Rcpp::_["intervals"]=interval_frame(block.segments),Rcpp::_["scheduler"]=scheduler_metadata(stats));
+}
+// [[Rcpp::export(rng = false)]]
+SEXP cp_merge_open_cpp(int n,std::string total){
+    return Rcpp::XPtr<CPAggregate>(new CPAggregate(n,total),true);
+}
+// [[Rcpp::export(rng = false)]]
+void cp_merge_add_cpp(SEXP ptr,Rcpp::List block){
+    Rcpp::XPtr<CPAggregate> a(ptr);Rcpp::List cols=block["membership"];Rcpp::CharacterVector num=block["numerators"];
+    if(cols.size()!=num.size())Rcpp::stop("Checkpoint score counts disagree");
+    std::vector<int> remap(cols.size());
+    for(R_xlen_t j=0;j<cols.size();++j){Rcpp::checkUserInterrupt();Rcpp::IntegerVector c=cols[j];
+        if(c.size()!=a->n)Rcpp::stop("Checkpoint cell axis mismatch");
+        Labels v(a->n);
+        for(int u=0;u<a->n;++u){if(c[u]<1||c[u]>a->n)Rcpp::stop("Invalid member label");v[u]=c[u]-1;}
+        Integer q(Rcpp::as<std::string>(num[j]));auto p=a->ids.try_emplace(std::move(v),static_cast<int>(a->ids.size())+1);
+        int id=remap[j]=p.first->second;if(p.second)a->path.numerators.push_back(q);
+        else if(a->path.numerators[id-1]!=q)Rcpp::stop("Conflicting exact score in adjacent checkpoints");}
+    Rcpp::DataFrame f=block["intervals"];Rcpp::IntegerVector part=f["partition"];
+    Rcpp::CharacterVector l=f["lower"],h=f["upper"];Rcpp::LogicalVector lc=f["lower_closed"],rc=f["upper_closed"];
+    for(int j=0;j<part.size();++j){int id=part[j];if(id<1||size_t(id)>remap.size())Rcpp::stop("Invalid checkpoint partition");
+        append(a->path.segments,remap[id-1],Rcpp::as<std::string>(l[j]),Rcpp::as<std::string>(h[j]),lc[j],rc[j]);}
+}
+// [[Rcpp::export(rng = false)]]
+Rcpp::List cp_merge_finish_cpp(SEXP ptr){
+    Rcpp::XPtr<CPAggregate>a(ptr);a->path.partitions=take_partitions(a->ids);return to_r(a->path,a->total,a->n,true);
+}
+
+// Convert a reduced printed classical modularity back to its integer numerator.
+// Only used after a trusted complete interval and graph identity are verified.
+// [[Rcpp::export(rng = false)]]
+Rcpp::CharacterVector cp_score_numerators_cpp(Rcpp::CharacterVector exact,std::string total) {
+    Integer t=decimal_integer(total);
+    Rcpp::CharacterVector z(exact.size());
+    for(R_xlen_t j=0;j<exact.size();++j){
+        if(t<=0 || Rcpp::CharacterVector::is_na(exact[j])) Rcpp::stop("Expected a defined exact classical score.");
+        std::string s=Rcpp::as<std::string>(exact[j]);bool neg=!s.empty() && s.front()=='-';
+        Rational q=resolution(neg?s.substr(1):s);q*=t*t;if(neg)q=-q;
+        if(denominator(q)!=1)Rcpp::stop("Score and graph total do not agree.");
+        z[j]=numerator(q).str();
+    }
+    return z;
 }

@@ -2,6 +2,7 @@
 #define SUNLOUVAINPATH_INTERVAL_THREADS_H
 
 #include <Rcpp.h>
+#include "engineering_observer.h"
 #include <algorithm>
 #include <atomic>
 #include <chrono>
@@ -21,6 +22,7 @@ inline thread_local const std::atomic<bool>* cancel_flag = nullptr;
 }
 
 inline void poll_path_interrupt() {
+    mml_eng::tick();
     if (interval_threads::cancel_flag == nullptr) {
         Rcpp::checkUserInterrupt();
     } else if (interval_threads::cancel_flag->load()) {

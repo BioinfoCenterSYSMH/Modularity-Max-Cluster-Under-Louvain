@@ -2,6 +2,7 @@
 #define MML_BRANCH_POOL_H
 
 #include "interval_threads.h"
+#include "engineering_observer.h"
 #include <deque>
 #include <functional>
 
@@ -11,8 +12,8 @@ inline double seconds(Clock::duration d) { return std::chrono::duration<double>(
 
 struct Stats {
     double wall = 0;
-    std::vector<double> busy, roots, branches;
-    explicit Stats(int workers = 0) : busy(workers), roots(workers), branches(workers) {}
+    std::vector<double> busy, roots, branches, prefix_received;
+    explicit Stats(int workers = 0) : busy(workers), roots(workers), branches(workers), prefix_received(workers) {}
 };
 
 class Pool;
@@ -38,6 +39,8 @@ class Pool {
     void wait_idle(std::unique_lock<std::mutex>& lock, Predicate available) {
         ++waiting;
         update_demand();
+        mml_eng::pool_state(waiting,ready.size());
+        mml_eng::Stage waiting_phase(mml_eng::pool_wait);
         const auto start = Clock::now();
         cv.wait(lock, available);
         idle[worker_id] += seconds(Clock::now() - start);
@@ -51,12 +54,18 @@ class Pool {
         update_demand();
         lock.unlock();
         ++stats.branches[worker_id];
+        mml_eng::add(mml_eng::branches_received);
         job();
         lock.lock();
     }
 
 public:
-    explicit Pool(Stats& out) : idle(out.busy.size()), stats(out) {}
+    const bool prefix_donation;
+    explicit Pool(Stats& out) : idle(out.busy.size()), stats(out), prefix_donation([] {
+        const char* v = std::getenv("MML_PREFIX_DONATION");
+        return !(v && v[0]=='0' && !v[1]);
+    }()) {}
+    void received_prefix() { ++stats.prefix_received[worker_id]; }
     std::size_t size() const { return idle.size(); }
     bool wants_work() const { return want_work.load(std::memory_order_relaxed); }
 
@@ -68,6 +77,8 @@ public:
         std::lock_guard<std::mutex> lock(mutex);
         if (cancel.load() || waiting <= ready.size()) return false;
         ready.emplace_back(make());
+        mml_eng::add(mml_eng::donations_accepted);
+        mml_eng::pool_state(waiting,ready.size());
         update_demand();
         cv.notify_all();
         return true;
@@ -91,7 +102,11 @@ public:
 
     template<class Evaluate>
     void run(std::size_t count, Evaluate evaluate) {
+        auto* main_recorder=mml_eng::current;
+        mml_eng::Stage control_phase(mml_eng::pool_control);
         auto work = [&](std::size_t id) {
+            mml_eng::Recorder worker_recorder(main_recorder,static_cast<int>(id));
+            mml_eng::set_phase(mml_eng::pool_control);
             current = this;
             worker_id = id;
             interval_threads::cancel_flag = &cancel;
@@ -112,6 +127,11 @@ public:
                 }
             } catch (...) {
                 std::lock_guard<std::mutex> lock(mutex);
+                mml_eng::add(mml_eng::failed_worker);
+                if (mml_eng::current) {
+                    try { throw; } catch (const std::bad_alloc&) { mml_eng::add(mml_eng::worker_bad_alloc); }
+                    catch (...) {}
+                }
                 if (!error) error = std::current_exception();
                 cancel.store(true);
                 cv.notify_all();

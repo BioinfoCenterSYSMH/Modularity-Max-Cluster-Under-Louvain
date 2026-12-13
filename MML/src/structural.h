@@ -1,5 +1,6 @@
 #ifndef SUNLOUVAINPATH_STRUCTURAL_H
 #define SUNLOUVAINPATH_STRUCTURAL_H
+#include "row_threshold_fast.h"
 
 // Included inside path.cpp's anonymous namespace, after the generic interval
 // scanner. Every subgraph keeps the original integer weights and the same
@@ -31,13 +32,15 @@ struct StructuralUnit {
     Labels vertices; // increasing original vertex indices
     Network graph;
     bool matching;
+    std::unique_ptr<BranchRootCache> cache;
     Rational tail = 0;
     Integer singleton_score = 0, joined_score = 0;
     Labels joined_labels;
     std::vector<PairBreakpoint> breaks;
 
-    StructuralUnit(Labels members, bool is_matching)
-        : vertices(std::move(members)), graph(0), matching(is_matching) {}
+    StructuralUnit(Labels members, bool is_matching, AncestorBudget& ancestors)
+        : vertices(std::move(members)), graph(0), matching(is_matching),
+          cache(is_matching ? nullptr : std::make_unique<BranchRootCache>(ancestors)) {}
 
     void prepare(const Integer& total) {
         const int n = static_cast<int>(vertices.size());
@@ -71,18 +74,52 @@ struct StructuralUnit {
         // The initial singleton state is locally stationary precisely when
         // r >= total * max_{edges}(w_uv / (d_u*d_v)). A strictly improving
         // move below this bound precludes returning to that initial state.
+        // A row has a common d_u, so its maximizing edge also maximizes
+        // w_uv / d_v. Reuse that edge for its singleton-stay threshold and
+        // for the global tail. This avoids a second traversal of the graph.
         Integer best_w = 0, best_product = 1;
+        constexpr auto disabled = std::numeric_limits<std::uint64_t>::max();
+        cache->thresholds.resize(n);
+        const RowRatioBounds ratio_bounds(graph.volume);
         for (int u = 0; u < n; ++u) {
             if ((u & 255) == 0) poll_path_interrupt();
             const Integer& degree = graph.volume[u];
             singleton_score -= degree * degree;
+            if (degree == 0 || graph.adjacency[u].empty()) continue;
+            const Integer* winner_w = nullptr;
+            const Integer* winner_d = nullptr;
+            RowRatioKey winner_key;
+            std::uint64_t ratio_hits[3]{};
+            if (mml_eng::current && (u % 128 == 0)) {
+                mml_eng::position(u + 1, n);
+                mml_eng::tick();
+            }
             for (const auto& [v, w] : graph.adjacency[u]) {
-                if (u >= v) continue;
-                Integer product = degree * graph.volume[v];
-                if (w * best_product > best_w * product) {
-                    best_w = w;
-                    best_product = std::move(product);
+                const auto key = ratio_bounds.key(w, v);
+                RowRatioMethod method = RowRatioMethod::bounds;
+                bool had_winner = winner_w != nullptr;
+                if (!winner_w || ratio_bounds.greater(key, winner_key, w, graph.volume[v],
+                                                     *winner_w, *winner_d, method)) {
+                    winner_w = &w;
+                    winner_d = &graph.volume[v];
+                    winner_key = key;
                 }
+                if (mml_eng::current && had_winner) ++ratio_hits[static_cast<unsigned>(method)];
+            }
+            if (mml_eng::current) {
+                mml_eng::add(mml_eng::ratio_word, ratio_hits[0]);
+                mml_eng::add(mml_eng::ratio_limbs, ratio_hits[1]);
+                mml_eng::add(mml_eng::ratio_cpp, ratio_hits[2]);
+                if (ratio_hits[2]) mml_eng::example(3, 0, u);
+            }
+            Integer row_w = *winner_w;
+            const Integer& neighbor_degree = *winner_d;
+            Integer product = degree * neighbor_degree;
+            const Integer ceiling = (total * row_w + product - 1) / product;
+            cache->thresholds[u] = ceiling < disabled ? ceiling.convert_to<std::uint64_t>() : disabled;
+            if (row_w * best_product > best_w * product) {
+                best_w = std::move(row_w);
+                best_product = std::move(product);
             }
         }
         tail = Rational(total * best_w, best_product);
@@ -124,10 +161,10 @@ struct StructuralUnit {
                       const std::optional<Rational>& upper, bool include_upper) const {
         if (matching) return scan_matching(lower, upper, include_upper);
         if (upper && (*upper < tail || (*upper == tail && !include_upper))) {
-            return scan_branch_interval(graph, total, lower, upper, include_upper);
+            return scan_branch_interval(*cache, graph, total, lower, upper, include_upper);
         }
         IntervalData result;
-        if (lower < tail) result = scan_branch_interval(graph, total, lower, tail, false);
+        if (lower < tail) result = scan_branch_interval(*cache, graph, total, lower, tail, false);
         Labels singleton(vertices.size());
         std::iota(singleton.begin(), singleton.end(), 0);
         const int id = next_structural_id(result.partitions.size());
@@ -140,6 +177,7 @@ struct StructuralUnit {
 };
 
 class StructuralPlan {
+    AncestorBudget ancestors;
     const Integer& total;
     const int cell_count;
     std::size_t edges = 0, branch_edges = 0;
@@ -210,7 +248,7 @@ public:
     // The caller lends its newly built graph for an ownership transfer. Map
     // nodes move into ordered subgraphs without allocating a second edge set.
     StructuralPlan(Network& input, const Integer& global_total)
-        : total(global_total), cell_count(static_cast<int>(input.volume.size())) {
+        : ancestors(AncestorBudget::configured_limit()), total(global_total), cell_count(static_cast<int>(input.volume.size())) {
         Labels owner(cell_count, -1), local_index(cell_count);
         std::vector<Labels> members;
         Labels queue;
@@ -258,27 +296,31 @@ public:
         edges = degree_sum / 2;
         branch_edges = branch_degree_sum / 2;
         for (std::size_t i = 0; i < members.size(); ++i) {
-            units.emplace_back(std::move(members[i]), static_cast<int>(i) == matching_unit);
+            units.emplace_back(std::move(members[i]), static_cast<int>(i) == matching_unit, ancestors);
         }
         if (units.size() == 1) {
             units.front().graph = std::move(input);
         } else {
-            for (auto& unit : units) unit.graph = Network(static_cast<int>(unit.vertices.size()));
+            for (auto& unit : units) {
+                unit.graph = Network(static_cast<int>(unit.vertices.size()));
+                unit.graph.weights = input.weights;
+            }
             for (int u = 0; u < cell_count; ++u) {
                 if ((u & 255) == 0) poll_path_interrupt();
                 auto& local = units[owner[u]].graph;
                 local.volume[local_index[u]] = std::move(input.volume[u]);
                 auto& dest = local.adjacency[local_index[u]];
                 auto& src = input.adjacency[u];
-                while (!src.empty()) {
-                    auto node = src.extract(src.begin());
-                    node.key() = local_index[node.key()];
-                    dest.insert(dest.end(), std::move(node));
-                }
+                dest = std::move(src);
+                // local_index is strictly increasing within each component.
+                // Renumbering preserves the original sorted visitation order.
+                for (auto& edge : dest.entries) edge.vertex = local_index[edge.vertex];
             }
             input = Network(0);
         }
         for (auto& unit : units) {
+            if (mml_eng::current) mml_eng::current->location.component=static_cast<std::size_t>(&unit-units.data())+1;
+            mml_eng::Stage stage(mml_eng::component_thresholds);
             unit.prepare(total);
             if (unit.tail > tail) tail = unit.tail;
         }
@@ -286,13 +328,18 @@ public:
 
     IntervalData scan(const Rational& lower, const std::optional<Rational>& upper,
                       bool include_upper) const {
-        if (units.size() == 1) return units.front().scan(total, lower, upper, include_upper);
+        if (units.size() == 1) {
+            if (mml_eng::current) mml_eng::current->location.component=1;
+            return units.front().scan(total, lower, upper, include_upper);
+        }
         std::vector<IntervalData> paths;
         paths.reserve(units.size());
         for (const auto& unit : units) {
             poll_path_interrupt();
+            if (mml_eng::current) mml_eng::current->location.component=static_cast<std::size_t>(&unit-units.data())+1;
             paths.push_back(unit.scan(total, lower, upper, include_upper));
         }
+        mml_eng::Stage stage(mml_eng::merge);
         return compose(paths, upper, include_upper);
     }
 
@@ -338,10 +385,31 @@ public:
     }
     const Rational& singleton_tail() const { return tail; }
 
+    // Evaluation workers have joined before returning to R. Drop both packed
+    // and legacy adjacency storage before R allocates the membership output.
+    void release_scan_storage() { units.clear(); }
+
     Rcpp::List metadata(const IntervalData& path) const {
         const char* mode = !edges ? "edgeless" : (units.size() == 1 && units.front().matching) ?
                            "matching" : component_sizes.size() > 1 ? "components" : "connected";
+        std::size_t builds = 0, hits = 0, reduced_rows = 0;
+        for (const auto& unit : units) if (unit.cache) {
+            const auto uses = unit.cache->uses.load(std::memory_order_relaxed);
+            if (uses) { ++builds; hits += uses - 1; }
+            reduced_rows += unit.cache->reduced_root_rows;
+        }
+        const char* width = total <= std::numeric_limits<std::uint64_t>::max() ? "uint64" :
+            total <= std::numeric_limits<Branch128>::max() ? "uint128" : "arbitrary_precision";
+        const auto reverse = ancestors.reverse_edges.accounting();
         return Rcpp::List::create(Rcpp::_["mode"] = mode,
+                                  Rcpp::_["integer_mode"] = width,
+                                  Rcpp::_["optional_memory"] = ancestors.metadata(),
+                                  Rcpp::_["reverse_edge_layout"] = Rcpp::List::create(
+                                      Rcpp::_["budget_bytes"] = double(ReverseEdgeBudget::limit),
+                                      Rcpp::_["roots"] = double(reverse.first), Rcpp::_["retained_bytes"] = double(reverse.second)),
+                                  Rcpp::_["root_builds"] = static_cast<double>(builds),
+                                  Rcpp::_["root_reuses"] = static_cast<double>(hits),
+                                  Rcpp::_["reduced_root_rows"] = static_cast<double>(reduced_rows),
                                   Rcpp::_["n_components"] = static_cast<int>(component_sizes.size()),
                                   Rcpp::_["component_sizes"] = component_sizes,
                                   Rcpp::_["n_edges"] = static_cast<double>(edges),
