@@ -168,14 +168,14 @@ For your own SNN graph, `EnumerateLouvain()` searches all nonnegative resolution
 
 - **Junbo Wang** · [1124315977@qq.com](mailto:1124315977@qq.com)
 - **Guobin Li** · [434471183@qq.com](mailto:434471183@qq.com)
-- **Ding Yuepeng** · [@Dofta](https://github.com/Dofta)
+- **Yuepeng Ding** · [@Dofta](https://github.com/Dofta)
 - **Jianyou Liao** · [liaojy3@mail.sysu.edu.cn](mailto:liaojy3@mail.sysu.edu.cn)
 
 ## Contributors
 
 Junbo Wang, Guobin Li, and Jianyou Liao developed MML. The three developers take joint responsibility for the reported results. **A manuscript is in preparation. Please contact the authors before citing this work.**
 
-Ding Yuepeng ([@Dofta](https://github.com/Dofta)) contributed the protocol, analysis code, and [results report](experiments/cross_domain/v2/README.md) for the [cross-domain experiments on Digits and UCI HAR](experiments/cross_domain/).
+Yuepeng Ding ([@Dofta](https://github.com/Dofta)) contributed the protocol, analysis code, and [results report](experiments/cross_domain/v2/README.md) for the [cross-domain experiments on Digits and UCI HAR](experiments/cross_domain/).
 
 [Louvain algorithm · Blondel et al., 2008](https://doi.org/10.1088/1742-5468/2008/10/P10008) · [Classical modularity · Newman & Girvan, 2004](https://doi.org/10.1103/PhysRevE.69.026113) · [Resolution parameter · Reichardt & Bornholdt, 2006](https://doi.org/10.1103/PhysRevE.74.016110)
 
