@@ -79,12 +79,12 @@ MML Simple Louvain ran with eight workers on five SNN graphs per size from the [
 
 ## Authors
 
-[Junbo Wang](mailto:1124315977@qq.com) · [Guobin Li](mailto:434471183@qq.com) · [Ding Yuepeng](https://github.com/Dofta) · [Jianyou Liao](mailto:liaojy3@mail.sysu.edu.cn)
+[Junbo Wang](mailto:1124315977@qq.com) · [Guobin Li](mailto:434471183@qq.com) · [Yuepeng Ding](https://github.com/Dofta) · [Jianyou Liao](mailto:liaojy3@mail.sysu.edu.cn)
 
 ## Contributors
 
 - Junbo Wang, Guobin Li, and Jianyou Liao developed MML and take joint responsibility for the reported results.
-- Ding Yuepeng ([@Dofta](https://github.com/Dofta)) contributed the protocol, analysis code, and [results report](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/2be95096b9f7df3f5ee70e468c0753d0891918b0/experiments/cross_domain/v2/README.md) for the [cross-domain experiments on Digits and UCI HAR](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/tree/experiments/cross-domain-digits-har).
+- Yuepeng Ding ([@Dofta](https://github.com/Dofta)) contributed the protocol, analysis code, and [results report](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/2be95096b9f7df3f5ee70e468c0753d0891918b0/experiments/cross_domain/v2/README.md) for the [cross-domain experiments on Digits and UCI HAR](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/tree/experiments/cross-domain-digits-har).
 
 The manuscript is in preparation. Please contact the authors before citing this work.
 

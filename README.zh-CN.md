@@ -95,12 +95,12 @@
 
 ## 作者
 
-[王俊博（Junbo Wang）](mailto:1124315977@qq.com) · [李国斌（Guobin Li）](mailto:434471183@qq.com) · [Ding Yuepeng](https://github.com/Dofta) · [廖建友（Jianyou Liao）](mailto:liaojy3@mail.sysu.edu.cn)
+[王俊博（Junbo Wang）](mailto:1124315977@qq.com) · [李国斌（Guobin Li）](mailto:434471183@qq.com) · [Yuepeng Ding](https://github.com/Dofta) · [廖建友（Jianyou Liao）](mailto:liaojy3@mail.sysu.edu.cn)
 
 ## 贡献者
 
 - 王俊博、李国斌和廖建友共同开发了 MML，并对文中报告的结果共同负责。
-- Ding Yuepeng（[@Dofta](https://github.com/Dofta)）为 [Digits 手写数字识别和 UCI HAR 人体活动识别实验](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/tree/experiments/cross-domain-digits-har)编写了实验方案、分析代码和[结果报告（英文）](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/2be95096b9f7df3f5ee70e468c0753d0891918b0/experiments/cross_domain/v2/README.md)。
+- Yuepeng Ding（[@Dofta](https://github.com/Dofta)）为 [Digits 手写数字识别和 UCI HAR 人体活动识别实验](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/tree/experiments/cross-domain-digits-har)编写了实验方案、分析代码和[结果报告（英文）](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/2be95096b9f7df3f5ee70e468c0753d0891918b0/experiments/cross_domain/v2/README.md)。
 
 论文尚在撰写中，如需引用，请先联系作者。
 
