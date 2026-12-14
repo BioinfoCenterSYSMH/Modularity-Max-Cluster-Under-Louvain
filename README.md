@@ -77,7 +77,7 @@ MML Simple Louvain ran with eight workers on five SNN graphs per size from the [
 
 ## Authors
 
-[Junbo Wang](mailto:1124315977@qq.com) · [Guobin Li](mailto:434471183@qq.com) · [Jianyou Liao](mailto:liaojy3@mail.sysu.edu.cn) · [Ding Yuepeng](https://github.com/Dofta)
+[Junbo Wang](mailto:1124315977@qq.com) · [Guobin Li](mailto:434471183@qq.com) · [Ding Yuepeng](https://github.com/Dofta) · [Jianyou Liao](mailto:liaojy3@mail.sysu.edu.cn)
 
 ## Contributors
 

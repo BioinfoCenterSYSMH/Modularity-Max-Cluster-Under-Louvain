@@ -93,7 +93,7 @@
 
 ## 作者
 
-[王俊博（Junbo Wang）](mailto:1124315977@qq.com) · [李国斌（Guobin Li）](mailto:434471183@qq.com) · [廖建友（Jianyou Liao）](mailto:liaojy3@mail.sysu.edu.cn) · [Ding Yuepeng](https://github.com/Dofta)
+[王俊博（Junbo Wang）](mailto:1124315977@qq.com) · [李国斌（Guobin Li）](mailto:434471183@qq.com) · [Ding Yuepeng](https://github.com/Dofta) · [廖建友（Jianyou Liao）](mailto:liaojy3@mail.sysu.edu.cn)
 
 ## 贡献者
 
