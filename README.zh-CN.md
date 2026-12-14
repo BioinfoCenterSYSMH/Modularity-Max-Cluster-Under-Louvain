@@ -65,7 +65,7 @@
 
 想换成自己的数据、沿用 Seurat 的 Louvain 或 Leiden 算法，或是给分辨率和群数设个上限，都可以直接看教程的后半部分。
 
-换成手写数字和手机传感器数据，把分辨率的步长缩小十倍，能多找到多少种分法？[查看 Digits 和 UCI HAR 的实验结果](docs/cross-domain/README.md)
+[Digits 和 UCI HAR 跨领域实验](docs/cross-domain/README.zh-CN.md)在手写数字图像和手机传感器数据上比较了均匀网格采样、自适应采样与完整枚举的分群结果。
 
 ## 数学证明与运行时间
 
@@ -100,7 +100,7 @@
 ## 贡献者
 
 - 王俊博、李国斌和廖建友共同开发了 MML，并对文中报告的结果共同负责。
-- Ding Yuepeng（[@Dofta](https://github.com/Dofta)）为 [Digits 手写数字识别和 UCI HAR 人体活动识别实验](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/tree/experiments/cross-domain-digits-har)编写了实验方案、分析代码和[结果报告](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/fd5785f388fa3a618cfd72321fe0d2d4fdeb34e2/experiments/cross_domain/v2/REPORT_CN.md)。
+- Ding Yuepeng（[@Dofta](https://github.com/Dofta)）为 [Digits 手写数字识别和 UCI HAR 人体活动识别实验](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/tree/experiments/cross-domain-digits-har)编写了实验方案、分析代码和[结果报告（英文）](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/2be95096b9f7df3f5ee70e468c0753d0891918b0/experiments/cross_domain/v2/README.md)。
 
 论文尚在撰写中，如需引用，请先联系作者。
 

@@ -1,31 +1,35 @@
-# Digits and UCI HAR · 手写数字与人体活动
+# Resolution sampling in Digits and UCI HAR
 
-[MML](../../README.md) · [中文主页](../../README.zh-CN.md) · [Coverage · 搜索覆盖率](coverage.csv) · [Selection · 方案评分](selection.csv)
+[简体中文](README.zh-CN.md) · [MML overview](../../README.md) · [Coverage data](coverage.csv) · [Selection data](selection.csv)
 
-**What does a finer grid recover?** We ran Simple Louvain on 1,797 handwritten digit images and, separately, 2,947 smartphone sensor windows from the nine participants in the UCI HAR test set. For each dataset we fixed the Jaccard shared nearest neighbor graph (`k = 20`) and visit order. Each entry counts distinct clusterings over the same closed range [0, 6], with all cluster counts allowed.
+The study compared uniform and adaptive resolution sampling with exhaustive Simple Louvain enumeration on two datasets. The analysis included 1,797 handwritten digit images from [Digits](https://scikit-learn.org/stable/modules/generated/sklearn.datasets.load_digits.html) and 2,947 smartphone sensor windows from nine participants in the [UCI HAR](https://archive.ics.uci.edu/dataset/240/human+activity+recognition+using+smartphones) test set. For each dataset, the Jaccard shared nearest neighbor graph (20 neighbors) and vertex order were held fixed.
 
-**步长缩小十倍，能多找到多少种分法？** 我们分别用 1,797 张手写数字图片和 UCI HAR 测试集中 9 位参与者的 2,947 个手机传感器时间窗建图。每组实验都固定 Jaccard 共享近邻图（`k = 20`）和访问顺序，用 Simple Louvain 分群。下表统计闭区间 [0, 6] 内不同的分群方案数，不限群数。
+## Coverage in the interval [0, 6]
 
-| Search · 搜索方式 | Queries · 取点数 | Digits | UCI HAR |
+The table counts distinct partitions across all cluster counts. Each uniform grid included both endpoints. Adaptive sampling began at the seven integer resolutions and repeatedly bisected the widest interval whose endpoint partitions differed.
+
+| Search method | Queries | Digits | UCI HAR |
 | --- | ---: | ---: | ---: |
-| Grid · 步长 0.1 | 61 | 50 | 61 |
-| Adaptive · 自适应 | 61 | 48 | 59 |
-| Grid · 步长 0.01 | 601 | 96 | 283 |
-| Adaptive · 自适应 | 601 | 101 | 301 |
-| MML · 区间内所有分辨率 | — | **102** | **394** |
+| Uniform, step 0.1 | 61 | 50 | 61 |
+| Adaptive | 61 | 48 | 59 |
+| Uniform, step 0.01 | 601 | 96 | 283 |
+| Adaptive | 601 | 101 | 301 |
+| Exhaustive enumeration | — | **102** | **394** |
 
-Reducing the grid step from 0.1 to 0.01 recovered 46 more clusterings on Digits and 222 more on HAR. It still missed 6 and 111, respectively. The adaptive search repeatedly bisected the widest interval whose endpoints gave different clusterings. Both 601-query searches found the best modularity, silhouette and Davies–Bouldin scores in this range among solutions with 2–101 clusters.
+Reducing the grid step from 0.1 to 0.01 recovered 46 additional partitions on Digits and 222 on HAR. The finer grid missed 6 and 111 partitions, respectively. Among partitions with 2–101 clusters in this interval, both 601-query searches recovered the optima of classical modularity, mean silhouette width and the Davies–Bouldin index.
 
-步长从 0.1 缩小到 0.01 后，Digits 多找到了 46 种分法，HAR 多找到了 222 种，仍分别漏掉 6 种和 111 种。自适应搜索每次选取两端分群结果不同的最宽区间，在中点再试一次。如果只考虑 2 至 101 群的方案，两种取 601 个点的搜索都找到了区间内经典模块度、轮廓系数和 Davies–Bouldin 指数各自的最优解。
+## Selection on the full resolution path
 
-![Coverage, agreement with labels, activity composition and sensitivity to the neighbor count · 覆盖率、标签一致性、活动构成和近邻数的影响](overview.svg)
+Enumeration across all nonnegative resolutions yielded 4,096 partitions on Digits and 7,612 on HAR. Of these, 587 and 1,048 had 2–101 clusters and were eligible for selection. Reference labels were used after selection to measure agreement by the adjusted Rand index (ARI).
 
-**How to read the figure.** Panel **a** shows the percentage found and the number missed. Across all nonnegative resolutions, MML found 4,096 Digits and 7,612 HAR clusterings. Panel **b** compares four ways to select among those with 2–101 clusters. We used labels only after selection to measure agreement by the adjusted Rand index (ARI). On HAR, silhouette favored two groups that largely separated walking from stationary activities (**c**). The highest attainable ARI depends on the neighbor count (**d**).
+![Partition coverage, agreement with reference labels, activity composition and sensitivity to neighborhood size](overview.svg)
 
-**读图。** 图 **a** 各列给出找到的比例和漏掉的方案数。将范围扩展到所有非负分辨率，MML 在 Digits 和 HAR 上分别找到 4,096 和 7,612 种分法。图 **b** 比较了四种从中筛选 2 至 101 群方案的办法。选定方案后，才用调整兰德指数（ARI）衡量它和已有标签的一致性。在 HAR 上，轮廓系数选出的两群大致区分了走动和静止状态（**c**）。改变近邻数，能达到的最高 ARI 也会变化（**d**）。
+**Figure 1.** (a) Percentage of partitions recovered and number missed in [0, 6]. (b) ARI for four selection criteria on the full path. Open symbols denote the maximum ARI among eligible partitions. (c) Distribution of HAR activities across the two clusters selected by silhouette. (d) Maximum attainable ARI at 10, 20 and 30 neighbors.
 
-## Sources · 数据与复现
+On HAR, the two clusters selected by silhouette largely separated walking from stationary postures. Their ARI against the six activity labels was 0.3306, compared with 0.5676 for the 14 clusters selected by modularity. These values describe agreement within the observed cohort.
 
-These results use the compact Simple Louvain implementation archived with the V2 experiments. · 本页结果来自 V2 实验存档中的 Simple Louvain 紧凑版实现。
+## Sources and reproducibility
 
-[Digits](https://scikit-learn.org/stable/modules/generated/sklearn.datasets.load_digits.html) · [UCI HAR](https://archive.ics.uci.edu/dataset/240/human+activity+recognition+using+smartphones) · [Figure data · 作图数据](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/tree/fd5785f388fa3a618cfd72321fe0d2d4fdeb34e2/experiments/cross_domain/v2/results/figure_source_data) · [V2 methods and code · 实验方法与代码](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/tree/fd5785f388fa3a618cfd72321fe0d2d4fdeb34e2/experiments/cross_domain/v2) · [中文报告](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/fd5785f388fa3a618cfd72321fe0d2d4fdeb34e2/experiments/cross_domain/v2/REPORT_CN.md)
+The V2 study used the compact Simple Louvain implementation archived with the experiment.
+
+[Full report](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/2be95096b9f7df3f5ee70e468c0753d0891918b0/experiments/cross_domain/v2/README.md) · [Methods and code](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/tree/2be95096b9f7df3f5ee70e468c0753d0891918b0/experiments/cross_domain/v2) · [Figure data](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/tree/2be95096b9f7df3f5ee70e468c0753d0891918b0/experiments/cross_domain/v2/results/figure_source_data) · [Validation](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/2be95096b9f7df3f5ee70e468c0753d0891918b0/experiments/cross_domain/v2/VALIDATION.md)
