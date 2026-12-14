@@ -93,8 +93,13 @@
 
 ## 作者
 
-[王俊博（Junbo Wang）](mailto:1124315977@qq.com) · [李国斌（Guobin Li）](mailto:434471183@qq.com) · [廖建友（Jianyou Liao）](mailto:liaojy3@mail.sysu.edu.cn)
+[王俊博（Junbo Wang）](mailto:1124315977@qq.com) · [李国斌（Guobin Li）](mailto:434471183@qq.com) · [廖建友（Jianyou Liao）](mailto:liaojy3@mail.sysu.edu.cn) · [Ding Yuepeng](https://github.com/Dofta)
 
-三位作者共同对文中的结果负责。论文尚在撰写中，如需引用，请先联系作者。
+## 贡献者
+
+- 王俊博、李国斌和廖建友共同开发了 MML，并对文中报告的结果共同负责。
+- Ding Yuepeng（[@Dofta](https://github.com/Dofta)）为 [Digits 手写数字识别和 UCI HAR 人体活动识别实验](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/tree/experiments/cross-domain-digits-har)编写了实验方案、分析代码和[结果报告](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/fd5785f388fa3a618cfd72321fe0d2d4fdeb34e2/experiments/cross_domain/v2/REPORT_CN.md)。
+
+论文尚在撰写中，如需引用，请先联系作者。
 
 [提问与反馈](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/issues) · [仓库许可证](LICENSE) · [R 包许可证](MML/inst/COPYING) · [Python 包许可证](python/COPYING)

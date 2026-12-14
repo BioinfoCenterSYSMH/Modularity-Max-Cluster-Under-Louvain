@@ -77,8 +77,13 @@ MML Simple Louvain ran with eight workers on five SNN graphs per size from the [
 
 ## Authors
 
-[Junbo Wang](mailto:1124315977@qq.com) · [Guobin Li](mailto:434471183@qq.com) · [Jianyou Liao](mailto:liaojy3@mail.sysu.edu.cn)
+[Junbo Wang](mailto:1124315977@qq.com) · [Guobin Li](mailto:434471183@qq.com) · [Jianyou Liao](mailto:liaojy3@mail.sysu.edu.cn) · [Ding Yuepeng](https://github.com/Dofta)
 
-All three authors take joint responsibility for the reported results. The manuscript is in preparation. Please contact the authors before citing this work.
+## Contributors
+
+- Junbo Wang, Guobin Li, and Jianyou Liao developed MML and take joint responsibility for the reported results.
+- Ding Yuepeng ([@Dofta](https://github.com/Dofta)) contributed the protocol, analysis code, and [results report](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/fd5785f388fa3a618cfd72321fe0d2d4fdeb34e2/experiments/cross_domain/v2/README.md) for the [cross-domain experiments on Digits and UCI HAR](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/tree/experiments/cross-domain-digits-har).
+
+The manuscript is in preparation. Please contact the authors before citing this work.
 
 [Get help](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/issues) · [Repository license](LICENSE) · [R license](MML/inst/COPYING) · [Python license](python/COPYING)
