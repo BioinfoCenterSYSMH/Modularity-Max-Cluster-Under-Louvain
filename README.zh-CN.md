@@ -175,7 +175,7 @@ mml$scores[mml$scores$is_max, c("partition", "n_clusters", "modularity")]
 
 王俊博、李国斌、廖建友共同开发 MML。三位开发者对本项目报告的结果共同负责。**论文正在写作中，引用前请联系作者。**
 
-Ding Yuepeng（[@Dofta](https://github.com/Dofta)）为 [Digits 手写数字识别和 UCI HAR 人体活动识别实验](experiments/cross_domain/)编写了实验方案、分析代码和[结果报告](experiments/cross_domain/v2/REPORT_CN.md)。
+Ding Yuepeng（[@Dofta](https://github.com/Dofta)）为 [Digits 手写数字识别和 UCI HAR 人体活动识别实验](experiments/cross_domain/)编写了实验方案、分析代码和[结果报告（英文）](experiments/cross_domain/v2/README.md)。
 
 [Louvain 算法 · Blondel 等，2008](https://doi.org/10.1088/1742-5468/2008/10/P10008) · [经典模块度 · Newman 与 Girvan，2004](https://doi.org/10.1103/PhysRevE.69.026113) · [分辨率参数 · Reichardt 与 Bornholdt，2006](https://doi.org/10.1103/PhysRevE.74.016110)
 

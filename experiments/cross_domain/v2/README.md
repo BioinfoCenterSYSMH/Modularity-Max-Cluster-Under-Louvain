@@ -1,76 +1,90 @@
-# Exhaustive Louvain enumeration beyond single-cell transcriptomics
+# Resolution coverage and partition selection in Digits and UCI HAR
 
-This supplement asks how much of a deterministic Louvain path finite queries cover, how the choice of criterion affects agreement with reference annotations, and how graph construction changes what that path can attain. The analysis uses the compact Simple Louvain binding in [pending/python-compact](../../../pending/python-compact). The two cohorts serve as cross-domain examples for a single-cell methods study.
+[Methods and figure legends](SUPPLEMENTARY_TEXT.md) · [Reproducibility and validation](VALIDATION.md) · [Initial analysis](../README.md) · [Figure PDF](results/figures/Supplementary_Figure_Sx.pdf)
 
-[Manuscript draft](SUPPLEMENTARY_TEXT.md) · [Chinese results report](REPORT_CN.md) · [Reproducibility and checks](VALIDATION.md) · [Figure PDF](results/figures/Supplementary_Figure_Sx.pdf)
+## Abstract
 
-![Cross-domain coverage, criterion agreement, activity composition and sensitivity to neighborhood size](results/figures/Supplementary_Figure_Sx.png)
+This study evaluated the coverage of finite resolution searches and the agreement of selected Simple Louvain partitions with reference annotations. At 20 neighbors, exhaustive enumeration on the closed interval [0, 6] yielded 102 distinct partitions for handwritten digits and 394 for smartphone activity data. A uniform grid of 601 resolutions recovered 96 and 283 partitions, respectively. Adaptive sampling at the same budget recovered 101 and 301. Both searches recovered the optima of three internal criteria in this interval. On the full nonnegative resolution path, agreement with annotations varied with the selection criterion, neighborhood size and vertex order.
 
-## Main observations
+![Resolution coverage, adjusted Rand index, composition of the HAR clusters and sensitivity to neighborhood size](results/figures/Supplementary_Figure_Sx.svg)
 
-| Cohort | Non-negative path | Within [0, 6] | Grid, 61 | Adaptive, 61 | Grid, 601 | Adaptive, 601 |
-|---|---:|---:|---:|---:|---:|---:|
-| Digits | 4,096 | 102 | 50 | 48 | 96 | 101 |
-| HAR | 7,612 | 394 | 61 | 59 | 283 | 301 |
+**Figure 1.** (a) Percentage of partitions recovered and number missed in [0, 6]. (b) Agreement with reference annotations for partitions selected from the full path, restricted to 2–101 clusters. Open symbols indicate retrospective maxima. (c) Distribution of each activity across the two clusters selected by silhouette. (d) Maximum attainable adjusted Rand index (ARI) at each neighborhood size. [Panel data](results/figure_source_data/) · [Individual panels](results/figures/)
 
-All entries count distinct assignments. The density comparison uses the same closed window throughout. Increasing the upper bound added 3,994 and 7,218 partitions beyond those found in the window. Both 601-query baselines recovered the within-window modularity, silhouette, Davies–Bouldin and post hoc ARI optima. The width rule needs the exact path.
+## Study design
 
-| Cohort at k = 20 | Classical modularity | Mean silhouette | Davies–Bouldin | Longest interval | Post hoc maximum |
-|---|---:|---:|---:|---:|---:|
-| Digits | 0.8678 | 0.7384 | 0.2334 | 0.8194 | 0.8748 |
-| HAR | 0.5676 | 0.3306 | 0.3306 | 0.4951 | 0.5853 |
+The primary cohorts comprised all 1,797 [Digits](https://scikit-learn.org/stable/modules/generated/sklearn.datasets.load_digits.html) images and 2,947 windows from nine participants in the official [UCI HAR](https://archive.ics.uci.edu/dataset/240/human+activity+recognition+using+smartphones) test set. Each cohort was clustered separately on a fixed Jaccard shared nearest neighbor graph. The primary analyses used 20 neighbors and the original sample order. The [compact Simple Louvain implementation](../../../pending/python-compact/) enumerated all cluster counts. Coverage was calculated before restricting candidate eligibility for selection.
 
-These are ARIs for full-path candidates with 2–101 clusters. Extending the Digits search from [0, 6] to the half-line reduced the best Davies–Bouldin index and the corresponding ARI. Across k = 10, 20, 30, the highest attainable ARIs were 0.8861, 0.8748, 0.8576 for Digits and 0.5847, 0.5853, 0.6180 for HAR.
+The analysis compared uniform grids and adaptive searches at 61 and 601 queries. The adaptive procedure repeatedly bisected the widest interval whose endpoints yielded distinct partitions. Selection used internal criteria only. Reference labels were introduced after the selected partitions were recorded. ARI measured agreement with digit or activity labels in the observed cohort.
 
-## Data and design
+## Results
 
-- **Digits.** All 1,797 samples from scikit-learn, divided by 16 in the original 64-dimensional space. [Dataset description](https://scikit-learn.org/stable/modules/generated/sklearn.datasets.load_digits.html)
-- **HAR.** The 561 published features at their released scale. We jointly clustered 2,947 windows from the nine official test participants. We checked that the 21 training participants were disjoint. The alternate-window sensitivity set retained the first, third and subsequent odd-numbered rows within each participant, preserving global file order. The resulting 1,475 windows overlap the main cohort. Recording boundaries cannot be recovered from these feature tables. [Official UCI dataset](https://archive.ics.uci.edu/dataset/240/human+activity+recognition+using+smartphones)
-- **Graphs.** We reused [the original transforms](../common.py). Each row has k distinct non-self neighbors ordered by squared Euclidean distance and then numeric row ID over all candidates. Sparse incidence multiplication gives overlap t. All off-diagonal pairs with t > 0 have Jaccard weight t/(2k − t). Enumeration uses strict Jaccard encoding and all cluster counts.
-- **Search.** We used r = 1, grids of step 1, 0.1 and 0.01, and two independent adaptive budgets. Our heuristic starts at 0, 1, …, 6 and prioritizes the widest interval with unequal endpoint memberships, then the smallest left endpoint. It bisects using rational midpoints, discarding widths ≤ 10⁻⁸. Initial calls count toward each budget. Equal endpoint partitions can hide interior changes. This heuristic has no completeness guarantee. Each baseline used independent single-point calls before post hoc path validation.
-- **Selection.** The primary domain has 2–101 clusters. We maximize exact classical Newman–Girvan modularity at a fixed reference definition, maximize full-sample Euclidean silhouette, minimize mean worst-case centroid scatter ratio (Davies–Bouldin), or maximize the widest connected resolution interval per partition. Width is measured after intersection with the requested domain. It is never summed over separated runs. The singleton tail retains infinite width and fails primary eligibility. Digest order breaks display ties. Unrestricted V1 modularity and silhouette are reported separately at k = 20.
-- **Evaluation.** We hash blind selections before evaluating labels. For any eligible sampled set S contained in the matching exact set E, write M(S) for the highest ARI against the annotations. Search gap = M(E) − M(S), selection gap = M(S) − ARI(selected), total gap = their sum. The post hoc maximum is conditional on graph, traversal and eligibility. ARI quantifies within-cohort agreement at the annotation granularity. The analysis makes no out-of-sample predictions.
+### Coverage within a fixed range
 
-## Reproduce on Windows
+The table reports distinct partitions recovered and missed in [0, 6]. Repeated occurrences of a partition in disjoint intervals counted once.
 
-Run in PowerShell 7 from this directory. The setup target reuses the V1 source build and its locked Python 3.12 environment, including WinLibs POSIX GCC and Boost. With the existing verified cache, start at test. Set **-Cache** consistently to choose a different local cache. Setup needs network access for missing archives and wheels.
+| Search | Queries | Digits recovered | Digits missed | HAR recovered | HAR missed |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Fixed resolution 1 | 1 | 1 | 101 | 1 | 393 |
+| Uniform, step 1 | 7 | 7 | 95 | 7 | 387 |
+| Uniform, step 0.1 | 61 | 50 | 52 | 61 | 333 |
+| Adaptive | 61 | 48 | 54 | 59 | 335 |
+| Uniform, step 0.01 | 601 | 96 | 6 | 283 | 111 |
+| Adaptive | 601 | 101 | 1 | 301 | 93 |
+| Exhaustive enumeration | — | 102 | 0 | 394 | 0 |
 
-```powershell
-.\run.ps1 setup
-.\run.ps1 test
-.\run.ps1 all
-.\run.ps1 plots -Results 'F:\MMLProj\.mml-cross-domain\v2-reproduction\all'
-```
+At 61 queries, adaptive sampling recovered two fewer partitions than uniform sampling in each cohort. At 601 queries, the adaptive search recovered six Digits partitions absent from the grid and missed one grid partition. The corresponding counts for HAR were 28 and 10. Both 601-query searches attained the best classical modularity, mean silhouette width and Davies–Bouldin index among eligible partitions in [0, 6]. Both also included the partition with the highest retrospective ARI in that interval.
 
-By default, fresh runs write to `<Cache>/v2-reproduction/<target>`. The plots target alone redraws the checked-in data. Use `-Results <directory>` to direct all stages to one specified output. Repeating the command resumes verified query-method and graph checkpoints. Interrupted individual native calls restart from the beginning. Failure details are written to `logs/errors.log`. Use separate output folders for separate configurations.
+Extending the search to all nonnegative resolutions added 3,994 Digits partitions and 7,218 HAR partitions. The full HAR path included a 57-cluster partition attained at a single resolution near 7.84, outside the sampled range.
 
-```powershell
-.\run.ps1 p0
-.\run.ps1 digits
-.\run.ps1 har
-.\run.ps1 job -Job search_har
-.\run.ps1 job -Job digits_k30
-.\run.ps1 blind
-.\run.ps1 evaluate
-```
+[Matched query budgets](results/tables/Table_Sx_a.csv) · [Coverage and optimum recovery](results/coverage_summary.csv) · [Adaptive search records](results/adaptive_search_summary.csv) · [Query sequences](results/queries/)
 
-The last two stages consume a completed all-cohort run. The digits and har targets run their own cohorts and emit tabular results. The all target adds both seeded vertex orders and the alternate-window sensitivity analysis to P0. Single-job names and checkpoint behavior are defined in [jobs.py](scripts/jobs.py). Inspect the [configuration](configs/design.json) and [test and provenance notes](VALIDATION.md).
+### Selection on the full resolution path
 
-## Data guide
+Of 4,096 Digits and 7,612 HAR partitions, 587 and 1,048, respectively, had 2–101 clusters. All four criteria were defined for this common set. Each gap is the difference between the maximum ARI among eligible partitions and the ARI of the selected partition.
 
-- [Coverage](results/coverage_summary.csv) and [adaptive queries](results/adaptive_search_summary.csv) report actual costs, stop reasons and recovery of any/all tied optima. The fixed r = 1 result is evaluated against the same window as the grids.
-- [Selections](results/criterion_selection.csv), [common valid set](results/common_valid_selection.csv), [post hoc maxima](results/oracle_ari.csv) and [gap components](results/ari_gap_decomposition.csv) are keyed by cohort, k, seed, method and eligibility. Interval metadata attached to sampled selections comes from subsequent verification.
-- [Graph sensitivity](results/graph_sensitivity.csv), [node order](results/node_order_sensitivity.csv) and [stride-2](results/har_stride2_sensitivity.csv) separate the three perturbations. Seed 0 denotes the original order. Cluster IDs and P identifiers are local to one path. Membership SHA-256 is computed after restoring original sample order and renumbering by first appearance.
-- [Table Sx-a](results/tables/Table_Sx_a.csv) and [Table Sx-b](results/tables/Table_Sx_b.csv) accompany the [four source tables](results/figure_source_data/) and [figures](results/figures/). [Timings](results/runtime_summary.csv) use one native worker per sampled query and four for exhaustive paths. Different worker counts and repeated graph preparation limit algorithm-level timing comparisons.
-- [Validation](results/validation_summary.csv) covers exact endpoints, interior probes, cache consistency and ARI identities. Detailed search traces record the actual query sequence. Full membership arrays, feature data and transient pool tables are local reproduction products.
+| Criterion | Digits clusters | ARI | Gap | HAR clusters | ARI | Gap |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Classical modularity | 12 | 0.86775 | 0.00700 | 14 | 0.56760 | 0.01772 |
+| Mean silhouette width | 9 | 0.73841 | 0.13634 | 2 | 0.33061 | 0.25471 |
+| Davies–Bouldin index | 95 | 0.23335 | 0.64140 | 2 | 0.33061 | 0.25471 |
+| Longest continuous interval | 11 | 0.81936 | 0.05540 | 3 | 0.49508 | 0.09025 |
+| Retrospective maximum ARI | 12 | 0.87476 | 0 | 6 | 0.58533 | 0 |
 
-All reported effects are descriptive for these graphs and fixed rules. Two additional traversals probe order dependence. The alternate-window analysis cannot establish temporal independence. No label-based choice of k or selection rule was made for deployment.
+Classical modularity yielded the smallest ARI gap in both primary cohorts. The maximum continuous interval widths were 0.31785 for Digits and 0.10139 for HAR. Across the two cohorts and four criteria, extending the upper resolution limit beyond 6 changed only the Digits Davies–Bouldin selection. The minimum index decreased from 1.8059 to 1.7362, the number of clusters increased from 10 to 95, and ARI decreased from 0.7504 to 0.2334.
 
-For a second check of the regenerated tables and winners, run the following commands after a complete all-cohort run. The verification script uses the local membership matrices and checks the files produced in the specified results directory.
+In HAR, silhouette and Davies–Bouldin selected the same two clusters. All 1,387 walking windows belonged to one cluster. The other contained 1,554 of 1,560 sitting, standing and lying windows. Agreement with participant identity was low (ARI 0.00026). The selected partition distinguished locomotion from stationary postures at a coarser scale than the six activity annotations.
 
-```powershell
-$env:MML_CACHE='F:\MMLProj\.mml-cross-domain'
-$env:MML_SOURCE=(Resolve-Path '../../..').Path
-$env:MML_V2_RESULTS=Join-Path $env:MML_CACHE 'v2-reproduction/all'
-& "$env:MML_CACHE/venv/Scripts/python.exe" tests/verify_delivery.py
-```
+[Full-path results](results/tables/Table_Sx_b.csv) · [Criterion-specific selections](results/criterion_selection.csv) · [Common eligible set](results/common_valid_selection.csv) · [Activity counts](results/figure_source_data/c.csv)
+
+### Contributions of sampling and selection to the ARI gap
+
+The search gap measures the reduction in the maximum attainable ARI attributable to sampling. The selection gap measures the difference between this sampled maximum and the ARI of the partition selected by an internal criterion.
+
+For HAR, the 61-query adaptive search attained a maximum ARI of 0.58146, compared with 0.58533 for exhaustive enumeration in [0, 6]. The modularity optimum had an ARI of 0.56760. The total gap of 0.01772 comprised a search gap of 0.00387 and a selection gap of 0.01386, with each term rounded independently. At 601 queries, both sampling strategies had zero search gap, while the silhouette selection gap remained 0.25471.
+
+[Retrospective maxima](results/oracle_ari.csv) · [Gap decomposition](results/ari_gap_decomposition.csv)
+
+### Sensitivity to graph construction, vertex order and window sampling
+
+| Cohort | Neighbors | Edges | Intervals | Partitions | Eligible partitions | Maximum ARI | Clusters at maximum |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Digits | 10 | 50,405 | 3,627 | 3,607 | 473 | 0.88606 | 13 |
+| Digits | 20 | 106,936 | 4,129 | 4,096 | 587 | 0.87476 | 12 |
+| Digits | 30 | 160,293 | 4,313 | 4,262 | 750 | 0.85762 | 12 |
+| HAR | 10 | 107,257 | 6,798 | 6,714 | 885 | 0.58472 | 16 |
+| HAR | 20 | 267,479 | 7,703 | 7,612 | 1,048 | 0.58533 | 6 |
+| HAR | 30 | 448,880 | 7,875 | 7,761 | 997 | 0.61804 | 10 |
+
+All six graphs were connected. The maximum ARI was identical with and without the 2–101 cluster restriction in each case. Increasing the neighborhood size from 10 to 30 reduced the maximum ARI on Digits and increased it on HAR. On HAR at 10 neighbors, the longest interval selected a partition with higher ARI than modularity did (0.57756 and 0.45358, respectively).
+
+Two permutations of the same 20-neighbor graphs yielded 3,954 and 3,947 distinct Digits partitions and 7,470 and 7,566 HAR partitions. For HAR, the ARI of the modularity optimum decreased from 0.56760 in the original order to 0.47501 and 0.46746. The corresponding retrospective maxima were 0.58533, 0.58610 and 0.58427.
+
+Retaining alternate windows within each HAR participant yielded 1,475 observations and 3,464 distinct partitions. Silhouette and Davies–Bouldin again selected two clusters (ARI 0.32856). The ARIs for modularity and the longest interval were 0.53119 and 0.49344, respectively. The maximum attainable ARI was 0.58948.
+
+[Neighborhood size](results/graph_sensitivity.csv) · [Vertex order](results/node_order_sensitivity.csv) · [Alternate windows](results/har_stride2_sensitivity.csv)
+
+## Interpretation and limitations
+
+For these graphs, incomplete coverage coexisted with recovery of all three internal score optima at 601 queries. The Digits result for Davies–Bouldin also shows that improving an internal score can reduce agreement with reference annotations. The attainable set depends on the graph, traversal order and fixed decision rules. The sampling comparison covers one adaptive heuristic, and the two permutations provide a limited assessment of order sensitivity.
+
+The alternate-window subset shares data with the primary HAR cohort. The released features lack the recording boundaries required to establish temporal independence. ARI describes within-cohort agreement at the granularity of the recorded labels. Predictive performance on new observations was outside the study design.

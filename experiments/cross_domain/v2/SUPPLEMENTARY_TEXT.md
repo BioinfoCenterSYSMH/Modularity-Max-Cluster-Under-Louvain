@@ -1,31 +1,54 @@
-# Exhaustive Louvain partition enumeration beyond single-cell transcriptomics
+# Supplementary methods for the Digits and UCI HAR analyses
 
-## Supplementary Methods
+[Study results](README.md) · [Analysis specification](configs/design.json) · [Computational validation](VALIDATION.md)
 
-We evaluated deterministic Simple Louvain on two non-transcriptomic feature matrices. We divided the 64 pixel intensities of each of 1,797 handwritten digits by 16. For Human Activity Recognition Using Smartphones (HAR), we clustered the 2,947 windows from nine official test participants together using the 561 released features at their published scale. A sensitivity analysis retained alternate windows within each participant in file order (1,475 windows). The released feature table does not identify continuous recording boundaries.
+## Data and preprocessing
 
-We selected the 20 nearest distinct non-self neighbors by Euclidean distance, resolving ties by original row index. Samples sharing t neighbors received weight t/(40 − t) for every positive t. We fixed vertex order and enumerated the entire non-negative resolution axis without a cluster cap. We also enumerated the closed interval [0, 6] independently. We compared partitions after renumbering clusters by first occurrence and retained exact rational endpoints and endpoint inclusion.
+The Digits dataset comprised all 1,797 images returned by scikit-learn's [`load_digits`](https://scikit-learn.org/stable/modules/generated/sklearn.datasets.load_digits.html). The 64 pixel intensities of each 8 × 8 image were divided by 16. The [UCI Human Activity Recognition Using Smartphones dataset](https://archive.ics.uci.edu/dataset/240/human+activity+recognition+using+smartphones) contributed 2,947 test windows from nine participants. The analysis used the 561 published features at their released scale. The 21 training participants and nine test participants were disjoint.
 
-We queried resolution 1 and uniform grids with steps 1, 0.1 and 0.01. Our adaptive heuristic began with the seven integer resolutions. It bisected the widest interval with different endpoint partitions, breaking ties by the smaller left endpoint, until reaching 61 or 601 queries or exhausting intervals wider than 10⁻⁸. Each search used only its observed assignments. We measured coverage against all distinct partitions in the same closed interval.
+For the alternate-window sensitivity analysis, rows 1, 3, 5, … were retained within each test participant in file order. The resulting 1,475 windows were restored to their original global order before graph construction. The released tables lack continuous recording boundaries.
 
-Among partitions with 2–101 clusters, we independently maximized classical modularity and mean Euclidean silhouette, minimized the Davies–Bouldin index, and, for exhaustive paths, maximized the longest continuous resolution interval. Disjoint intervals contributed separately. After freezing selections, we measured agreement with digit or activity labels by the adjusted Rand index (ARI). The search gap compares the highest attainable ARIs in matching exhaustive and sampled sets. The selection gap compares the sampled maximum with the ARI of the selected partition. We also rebuilt each graph with 10 and 30 neighbors.
+## Graph construction and enumeration
 
-## Supplementary Results
+For each sample, all other samples were ordered by squared Euclidean distance and then by original numeric row index. The first *k* samples formed the neighborhood. Sparse multiplication of the binary neighbor incidence matrix by its transpose gave the number of shared neighbors *t* for each pair. Every off-diagonal pair with positive overlap received Jaccard weight *t* / (2*k* − *t*). The primary analysis used *k* = 20.
 
-At 20 neighbors, the full paths contained 4,096 Digits and 7,612 HAR partitions, including 102 and 394 within [0, 6]. With 601 queries, uniform sampling recovered 96 and 283 partitions, whereas adaptive sampling recovered 101 and 301. At 61 queries, adaptive sampling recovered two fewer partitions per cohort than uniform sampling. Both 601-query strategies recovered all three score-based optima and the highest-ARI partition in the window.
+The [compact Simple Louvain implementation](../../../pending/python-compact/) enumerated the full nonnegative resolution path with strict Jaccard encoding, fixed traversal and no cluster cap. Independent enumerations covered the closed interval [0, 6] for both primary cohorts. Interval endpoints were stored as rational numbers with separate inclusion flags. Each membership vector was mapped to original sample order and its clusters renumbered in order of first appearance. Distinct vectors defined distinct partitions, including partitions attained only at a single resolution. Partition identifiers are local to each path.
 
-Across the full paths, modularity selected partitions with ARIs of 0.868 and 0.568, compared with attainable maxima of 0.875 and 0.585. Silhouette selected two HAR clusters that largely separated walking from static postures (ARI 0.331 against the six activities). On Digits, extending the search beyond 6 reduced the minimum Davies–Bouldin index from 1.806 to 1.736 and increased the selected cluster count from 10 to 95. Agreement with digit labels decreased from 0.750 to 0.233.
+## Finite resolution searches
 
-As neighborhood size increased from 10 to 30, maximum attainable ARI decreased from 0.886 to 0.858 for Digits and increased from 0.585 to 0.618 for HAR.
+The comparison included a single query at resolution 1, uniform grids with steps 1, 0.1 and 0.01, and adaptive searches with budgets of 61 and 601 queries. Uniform grids included 0 and 6. Each adaptive search began with the seven integer resolutions from 0 through 6. Among intervals wider than 10⁻⁸ with different endpoint partitions, the procedure bisected the widest interval at its exact rational midpoint. The smaller left endpoint resolved width ties. The initial queries counted toward the budget.
 
-## Supplementary Figure Sx | Exhaustive Louvain partition enumeration beyond single-cell transcriptomics
+Each search used a separate set of single-point evaluations. The adaptive procedure used only previously observed memberships. An interval with identical endpoint partitions may contain unobserved interior changes. Coverage was the number of distinct sampled partitions divided by the number attained anywhere in [0, 6], before filtering by cluster count. The alternate-window analysis used exact replay of the original uniform grids.
 
-**a**, Coverage of all distinct partitions in [0, 6] at k = 20. Parentheses give independent query counts. Each numeric column reports the percentage covered and the number missed. Blue circles denote Digits and orange squares denote HAR. **b**, ARI of partitions selected on the full non-negative path at k = 20 among candidates with 2–101 clusters. Open symbols denote post hoc maxima over that set. **c**, Row percentages of the six HAR activities in the two clusters selected by silhouette under the same eligibility rule. **d**, Highest ARI across the full path for each graph. Unrestricted and 2–101-cluster maxima coincided at all six settings. Lines join observed settings for each cohort.
+## Partition selection
 
-## Supplementary Table Sx legend
+The primary analysis considered partitions with 2–101 clusters. For each candidate set, the following rules were applied independently.
 
-**a**, Uniform and adaptive searches at matched budgets, with coverage calculated over all distinct partitions within [0, 6]. **b**, Cohort size, graph neighborhood size, full and eligible partition counts, selected cluster count, post hoc ARI and gap to the highest attainable ARI for each full-path criterion. The gap uses the same 2–101-cluster eligibility as selection. The machine-readable files retain unrounded values.
+- **Classical modularity.** The maximum Newman–Girvan modularity was determined from exact rational scores under a common reference definition.
+- **Mean silhouette width.** Euclidean distances in the preprocessed feature space were used for all samples. The mean was maximized, with a contribution of zero for singleton observations.
+- **Davies–Bouldin index.** Within-cluster scatter was the mean Euclidean distance to the centroid. For each cluster, the maximum ratio of summed scatter to centroid separation was taken over all other clusters. The mean of these maxima was minimized. Coincident centroids and globally zero scatter were flagged as degenerate.
+- **Longest continuous interval.** For each partition, contiguous occurrences were joined after intersection with the target domain. The maximum width of a single connected interval determined the score. Disjoint widths were evaluated separately. This criterion was restricted to exhaustive paths. The infinite tail consisted entirely of singleton clusters and fell outside the primary eligibility range.
 
-## Suggested Discussion paragraph
+All tied optima were retained. The smallest SHA-256 digest of canonical membership determined the representative partition. Interval annotations for sampled partitions were added after the search. A secondary analysis repeated the original modularity and silhouette comparisons without the 101-cluster cap.
 
-Exhaustive enumeration makes it possible to distinguish losses due to finite sampling from differences between a selection criterion and the reference annotation. In both cohorts, hundreds of queries still left attainable partitions unobserved, yet the finer grid recovered the best-scoring candidates in the specified window. Extending the resolution range sometimes improved an internal score while reducing agreement with labels. The HAR example illustrates how an internally coherent partition can capture a coarser distinction than the recorded activities. These observations depend on graph construction and deterministic traversal order. They concern clustering within the observed cohorts and provide no estimate of predictive performance on new observations.
+## External agreement
+
+Selections were recorded and hashed before digit or activity labels entered the evaluation. The adjusted Rand index (ARI) was computed from integer contingency-table pair counts. For a sampled set *S* and the corresponding exhaustive set *E*, let *M*(*A*) denote the maximum observed ARI over the eligible partitions in *A*. For the selected partition *p* in *S*, the decomposition is
+
+$$
+M(E) - \mathrm{ARI}(p) = \underbrace{M(E) - M(S)}_{\text{search gap}} + \underbrace{M(S) - \mathrm{ARI}(p)}_{\text{selection gap}}.
+$$
+
+The same graph, traversal, resolution domain and eligibility rule defined both sets. The retrospective maximum is conditional on those choices.
+
+## Sensitivity analyses
+
+Graphs were rebuilt with 10 and 30 neighbors using the original order. For the order analysis, two PCG64 permutations (seeds 20261213 and 20261214) were applied to both axes of each 20-neighbor graph. Inverse permutation restored the original adjacency matrix. Membership vectors were returned to original order before comparison. The order analysis evaluated modularity, interval width and retrospective ARI maxima. A separate analysis used the alternate-window HAR subset at 20 neighbors.
+
+## Figure and table legends
+
+**[Figure 1](results/figures/Supplementary_Figure_Sx.pdf).** (a) Coverage of distinct partitions in [0, 6] at 20 neighbors. Parentheses indicate query counts. The numeric columns report percentage recovered and number missed. Blue circles denote Digits and orange squares denote HAR. (b) ARI for each full-path selection among partitions with 2–101 clusters. Open symbols denote retrospective maxima. (c) Within-activity percentages of HAR windows assigned to each of the two clusters selected by silhouette. (d) Maximum attainable ARI on each full path. Lines connect observed neighborhood sizes.
+
+**[Table A](results/tables/Table_Sx_a.csv).** Coverage for uniform and adaptive sampling at matched budgets. The denominator includes all distinct partitions in [0, 6].
+
+**[Table B](results/tables/Table_Sx_b.csv).** Cohort size, neighborhood size, full and eligible partition counts, selected cluster counts, ARI and gap to the maximum ARI over eligible partitions. Machine-readable values retain the precision of the original exports.

@@ -1,11 +1,37 @@
-# 跨领域 MML 实验预注册
+# Prespecified protocol for the initial cross-domain analysis
 
-2026-12-09。在读取任何标签评分前冻结。代码基线 fb96d0a29d23d68305b22c8b011fe0129a3cd66d，使用 pending/python-compact 的 9044 Simple 紧凑邻接内核。固定输入行序、原生访问顺序、移动及并列规则。
+This English translation documents the protocol fixed on 9 December 2026 before evaluation against the reference labels. The [original record at commit 68be999](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/68be999368a162466dd4ae6e06f6a01d0b9805e7/experiments/cross_domain/protocol.md) establishes the prespecified design. The implementation baseline was `fb96d0a29d23d68305b22c8b011fe0129a3cd66d`, using the 9044 Simple Louvain kernel in `pending/python-compact`. Input order, vertex traversal, move rules and tie resolution were fixed.
 
-* Digits 使用 load_digits 的全部 1797 行，以原始零起始行号为 ID，64 个像素除以 16。HAR 保留 UCI 官方划分，核对 21 名训练与 9 名测试受试者互斥。直接使用已发布的 561 维特征，无额外拟合，仅在 2947 个测试窗口上聚类。隔窗实验按每名测试受试者在发布文件中的行序取第 1、3、5…行，再按原始行号合并，重新构图。受试者仅用于核对划分及隔窗抽取；特征文件无原始连续采集片段起止时间，隔窗无法保证消除所有物理时间重叠。
-* 使用双精度平方欧氏距离排列近邻，按 (距离, 数值 ID) 对所有非自身候选排序后取前 20，保留 k 边界上完整平局。通过有向 0/1 邻居指示矩阵的稀疏乘积求交集 t，去对角线，在所有 t>0 的无向边使用 t/(40−t)。核验恰好 k 个不同非自身邻居、对称和精确权重编码。行序、特征、近邻及 CSR 图各自做 SHA-256。
-* 主调用严格 jaccard、k=20、max_clusters=None、lower="0"、r_max="Inf"、自动分段。完整路径用 4 个原生 worker，BLAS/OpenMP 各 1 线程；各正式队列串行运行。单点窗口调用用 1 worker（接口限制），含每次相同的 Python 图验证、原生准备、Q 计算及返回表构造。
-* 固定 r=1 和 3 个闭区间 [0,6] 网格，共 7、61、601 次查询。全用 Fraction 回放，保留端点开闭及零宽点；同窗分母取与闭区间相交的唯一成员向量，另列非负半轴。按各群首次出现顺序规范化为从 0 开始的小端 int32，按向量比较，报告 SHA-256。独立基线逐网格运行各查询并对照成员，不复用跨网格重复调用。
-* 主评分为预处理后的原特征欧氏距离的平均轮廓。每个样本到各群的均距使用全队列；单元素群和 a=b=0 的点贡献 0，群数不在 [2,n−1] 的候选不计。先在无标签小图上验证及计时，正式队列预计算欧氏距离，并用确定性模拟成员向量测量全行评分，按预估每图 5n 个候选及 300 秒评分预算选择全行或固定抽样。若预测超出预算，固定 PCG64(20261209) 无放回选 256 个焦点行，排序后对所有方法和划分共用；仍与所有群成员比较，标为估计。模式和焦点 ID 在枚举前写盘。300 秒是选择评分模式的预算。事后获得真实划分数不改变模式。
-* 每个候选保留内核精确经典模块度 Q。轮廓按双精度最大值选，精确相等时取规范成员摘要字典序最小者；Q 用有理数比较，平局同规则。先冻结两套赢家，再计算数字/活动 ARI、HAR 受试者 ARI 和各方法的事后数字/活动 ARI 上界。群组成报个数。Digits 各网格与同窗赢家若不同，以两个划分中同群伙伴集合发生变化的最小 8 个 ID 展示原图，附两个群号；另对照半轴赢家。
-* 资源预算为每队列 1 小时、进程树 RSS 12 GiB、专用临时目录 8 GiB，超限记录已有输出和失败阶段。每 0.25 秒监测 Python 及可观察子进程 RSS、专用临时目录大小，并报告 Windows 进程峰值工作集。DLL worker 是 Python 进程内线程。记录构图、内核枚举、原生 Q、结果传输/表构造、评分、回放和独立网格墙钟。构建下载和绘图不计入枚举。所有标签结果仅描述本图及固定 Simple Louvain 规则。
+## Cohorts and preprocessing
+
+Digits comprises all 1,797 observations returned by `load_digits`. Original zero-based row indices identify observations. Each of the 64 pixel intensities is divided by 16.
+
+The UCI HAR analysis retains the official split and checks that the 21 training and nine test participants are disjoint. The 2,947 test windows are clustered jointly using all 561 features at their released scale. The alternate-window analysis retains rows 1, 3, 5, … within each participant in file order, restores global row order and rebuilds the graph. Participant IDs are used for split verification and subsampling before evaluation. The feature tables lack recording boundaries, so temporal overlap may persist in the subset.
+
+## Graph construction and enumeration
+
+All non-self neighbors are ranked by double-precision squared Euclidean distance, with numeric sample ID resolving ties across the entire candidate set. The first 20 distinct neighbors define each row of a binary incidence matrix. Multiplication by its transpose gives the number of shared neighbors *t*. Every off-diagonal pair with *t* > 0 receives weight *t* / (40 − *t*). Checks cover neighborhood size, self-exclusion, symmetry and exact Jaccard encoding. SHA-256 digests identify row order, features, neighbor indices and the compressed sparse row graph.
+
+Enumeration uses strict Jaccard weights, `k=20`, `max_clusters=None`, `lower="0"`, `r_max="Inf"` and automatic subdivision. Cohorts run serially. Complete paths use four native workers, with one thread each for BLAS and OpenMP. Independent point queries use one worker and include Python graph validation, native preparation, classical modularity and construction of the returned tables.
+
+## Resolution sampling and comparison
+
+The reference queries comprise resolution 1 and the inclusive grids on [0, 6] with steps of 1, 0.1 and 0.01 (7, 61 and 601 points). Each grid is evaluated independently, including resolutions shared across grids. Replay uses rational arithmetic and respects open, closed and singleton intervals. The denominator for coverage is the number of distinct membership vectors attained in [0, 6]. Counts for all nonnegative resolutions are reported separately.
+
+Cluster IDs are assigned from zero in order of first appearance. The canonical vectors use little-endian 32-bit integers. Membership comparisons use the vectors directly, with SHA-256 digests recorded for identification.
+
+## Scoring and external evaluation
+
+The primary criterion is mean silhouette width in the preprocessed feature space, using Euclidean distances to all members of each cluster. A singleton observation or one with both within-cluster and nearest-cluster mean distances equal to zero contributes zero. Eligible partitions have 2 to *n* − 1 clusters.
+
+A pilot on an unlabeled graph checks the implementation. Before enumeration, a timing pilot with deterministic synthetic memberships and precomputed distances estimates the cost of scoring 5 × *n* partitions. A projection above 300 seconds triggers a fixed sample of 256 focal rows drawn without replacement using PCG64 with seed 20261209. The sorted focal rows are shared across partitions and search methods, with distances evaluated against the full cohort. The resulting score is designated an estimate. The scoring mode and row identifiers are recorded before enumeration, independently of the observed partition count.
+
+Classical modularity is retained as an exact rational value for each partition. The maximum double-precision silhouette and maximum exact modularity are selected separately. Ties are resolved by the lexicographically smallest canonical membership digest. Both selections are frozen before calculation of digit or activity ARI, participant ARI for HAR and the maximum attainable digit or activity ARI for each candidate set.
+
+Cluster composition is reported as counts. For Digits, comparisons between distinct grid and exact selections display the eight lowest sample IDs whose sets of cluster peers differ, with the image and both cluster IDs. Full-path selections provide an additional comparison.
+
+## Resource measurements
+
+Each cohort has limits of one hour, 12 GiB of process-tree resident memory and 8 GiB of temporary storage. The monitor samples the Python process, observable children and dedicated temporary directory every 0.25 seconds. Native workers execute within the Python process. Windows peak working set is recorded separately. A limit violation retains the completed outputs and identifies the interrupted stage.
+
+Timing records distinguish graph construction, native enumeration, modularity calculation, transfer and table construction, silhouette scoring, interval replay and independent queries. Download, compilation and plotting times are excluded from enumeration. Inference is restricted to the observed graphs and fixed Simple Louvain rules.
