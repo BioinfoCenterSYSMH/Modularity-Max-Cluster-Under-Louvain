@@ -2,16 +2,31 @@
 # 请先按同目录教程安装所需的包。
 
 # 1. Open the graph. 读入教学数据。
+from hashlib import sha256
+from pathlib import Path
+from urllib.request import urlretrieve
+
 import scanpy as sc
 import matplotlib.pyplot as plt
 from mml_clustering import enumerate_louvain
 
 # url is a string giving the download address.
 # url 是字符串，保存下载地址。
-url = "https://raw.githubusercontent.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/main/docs/hesc/hesc.h5ad"
+url = "https://raw.githubusercontent.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/9b553c25c2057c2d5b9ffee9b991c1ead2575253/docs/hesc/hesc.h5ad"
+# path is a Path object. Keep a separate copy for this data version.
+# path 是 Path 对象，指定这个版本的教学文件保存在何处。
+path = Path("mml-hesc-9b553c2.h5ad")
+if not path.exists():
+    urlretrieve(url, path)
+# expected is the SHA-256 string for this file. Check it before loading.
+# expected 是这份教学文件的 SHA-256 校验值（字符串），读入前先核对。
+expected = "b0ff80fbf54fa72fe4878a9a22a51c1d8d46946cd0282e14fa0cbc5ed36e324d"
+if sha256(path.read_bytes()).hexdigest() != expected:
+    raise ValueError("File mismatch. Run this example in an empty folder.")
+
 # adata is an AnnData object containing the cells, graph and coordinates.
 # adata 是 AnnData 对象，里面有细胞、邻接图和坐标。
-adata = sc.read("mml-hesc.h5ad", backup_url=url)
+adata = sc.read_h5ad(path)
 print(list(adata.obsp))
 print(adata.obsp["RNA_snn"].shape)
 

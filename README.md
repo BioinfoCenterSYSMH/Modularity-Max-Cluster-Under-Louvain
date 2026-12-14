@@ -1,5 +1,7 @@
 # MML
 
+**Explore every clustering across resolutions without choosing a grid.**
+
 **English** · [简体中文](README.zh-CN.md)　|　[Start with R](docs/examples/r.md) · [Start with Python](docs/examples/python.md) · [Proofs and runtime](#proofs-and-runtime) · [Downloads](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/latest)
 
 ## Tired of tuning the clustering resolution in single-cell RNA-seq?
@@ -23,7 +25,7 @@ Both grids miss a five-cluster solution that appears near `0.012`. The clusterin
 
 **MML lists every distinct clustering the selected algorithm can return as the resolution changes.** Start with the SNN graph that Seurat passes to `FindClusters()`. Keep the graph, cell order, algorithm settings and random seed fixed. MML gives you the assignment of each cell and the exact resolution ranges that produce it, including results that occur at a single point.
 
-For the Louvain models [described below](#proofs-and-runtime), MML can cover $0 \le r < \infty$ in polynomial time. The 975 results above come from Simple Louvain with no cluster cap. By default MML keeps solutions with at most 101 clusters. The R and Python tutorials show how to lift that cap.
+On a Jaccard SNN graph with a fixed neighbor count, **MML can enumerate every distinct Simple Louvain result across all nonnegative resolutions in polynomial time** under the [conditions below](#proofs-and-runtime). The example above removes the default limit of 101 clusters to find all 975 solutions. Both tutorials show how to do this.
 
 Choose a score that reflects your question. MML computes **classical modularity** for each candidate. You can also use the memberships to calculate silhouette width or the Dunn index in a chosen embedding, apply CDI to expression counts, or score how well a set of markers separates the groups. Check the preferred direction of each score and inspect the leading candidates.
 
@@ -53,7 +55,9 @@ Both tutorials also cover search limits, Seurat Louvain and Leiden, and how to u
 
 **How can a finite search cover a continuous range?** When a cell compares two groups, each score is a straight line in the resolution. The preferred group can change where the lines cross. MML checks the crossing itself and the ranges on either side. For the 498 cells above, the five-cluster solution P3 occurs only from about 0.01076 to 0.01486. A grid with step 0.05 skips the entire interval. [Check the boundaries](docs/grid.md)
 
-For Jaccard SNN graphs with a fixed neighbor count, the proofs bound both the number of possible crossings and the work between them by polynomials in the number of cells. Fix the ordering and tie rules, and for Seurat Louvain also fix the random seed, number of starts and iteration limit. The bounds describe the reference algorithms. Runtime on a particular graph depends on the search limits and the decisions that change.
+[Gupta and Roughgarden’s work on single-parameter greedy algorithms](https://doi.org/10.1137/15M1050276) inspired us to track where scores cross. For Louvain, we prove that both the number of possible crossings and the work between them grow at most polynomially with the number of cells. [How the proof builds on earlier work](docs/MATHEMATICAL_PROOF.md#related-work)
+
+The proof assumes a Jaccard SNN graph with a fixed neighbor count and positive total edge weight. Fix the rules for ordering visits, moving cells and breaking ties. For Seurat Louvain, also fix the random seed, number of starts and iteration limit. In Seurat Louvain mode, the default modularity function covers $0 \le r < \infty$. Its second modularity function restricts the search to $[0,1]$.
 
 [Simple Louvain proof](docs/MATHEMATICAL_PROOF.md) · [Seurat Louvain proof](docs/seurat/POLYNOMIAL.md) · [Lean proofs and Leiden model](proofs/README.md)
 
@@ -62,6 +66,14 @@ For Jaccard SNN graphs with a fixed neighbor count, the proofs bound both the nu
 **How much time do the limits save?** On 40,000 cells, the full search averaged **5 h 40 min**. Keeping at most 101 clusters reduced the mean to **1 h 6 min**. Searching only through resolution 1 took **2 min 31 s** and excluded all results found only above 1.
 
 MML Simple Louvain ran with eight workers on five SNN graphs per size from the [fibroblast atlas](https://doi.org/10.1038/s41586-021-03549-5). Times start after graph loading. Points show means and bars show one standard deviation. Both axes are logarithmic. [Measurements and settings](docs/benchmarks/README.md)
+
+## References
+
+- Classical modularity · [Newman & Girvan (2004)](https://doi.org/10.1103/PhysRevE.69.026113)
+- Resolution parameter · [Reichardt & Bornholdt (2006)](https://doi.org/10.1103/PhysRevE.74.016110)
+- Louvain · [Blondel et al. (2008)](https://doi.org/10.1088/1742-5468/2008/10/P10008)
+- Single-parameter greedy algorithms · [Gupta & Roughgarden (2017)](https://doi.org/10.1137/15M1050276)
+- Leiden · [Traag et al. (2019)](https://doi.org/10.1038/s41598-019-41695-z)
 
 ## Authors
 

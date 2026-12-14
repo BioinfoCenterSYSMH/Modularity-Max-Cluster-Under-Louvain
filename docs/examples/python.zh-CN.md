@@ -19,17 +19,30 @@ python -m pip install scanpy scikit-learn
 
 ## 1. 读入示例，看看图在哪里
 
-[教学文件](../hesc/README.md)已经准备好分群用的图、评分用的 10 个主成分以及画图用的 UMAP 坐标。Scanpy 第一次运行时会把 `mml-hesc.h5ad` 下载到当前文件夹，以后优先读取本地文件。
+[教学文件](../hesc/README.md)已经准备好分群用的图、评分用的 10 个主成分以及画图用的 UMAP 坐标。首次运行会把 `mml-hesc-9b553c2.h5ad` 下载到当前文件夹。以后会复用这份文件，每次读入前都会[核对校验值](../hesc/README.md#checksums)。
 
 ```python
+from hashlib import sha256
+from pathlib import Path
+from urllib.request import urlretrieve
+
 import scanpy as sc
 import matplotlib.pyplot as plt
 from mml_clustering import enumerate_louvain
 
 # url 是字符串，保存下载地址。
-url = "https://raw.githubusercontent.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/main/docs/hesc/hesc.h5ad"
+url = "https://raw.githubusercontent.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/9b553c25c2057c2d5b9ffee9b991c1ead2575253/docs/hesc/hesc.h5ad"
+# path 是 Path 对象，指定这个版本的教学文件保存在何处。
+path = Path("mml-hesc-9b553c2.h5ad")
+if not path.exists():
+    urlretrieve(url, path)
+# expected 是这份教学文件的 SHA-256 校验值（字符串），读入前先核对。
+expected = "b0ff80fbf54fa72fe4878a9a22a51c1d8d46946cd0282e14fa0cbc5ed36e324d"
+if sha256(path.read_bytes()).hexdigest() != expected:
+    raise ValueError("File mismatch. Run this example in an empty folder.")
+
 # adata 是 AnnData 对象，里面有细胞、邻接图和坐标。
-adata = sc.read("mml-hesc.h5ad", backup_url=url)
+adata = sc.read_h5ad(path)
 print(list(adata.obsp))
 print(adata.obsp["RNA_snn"].shape)
 ```

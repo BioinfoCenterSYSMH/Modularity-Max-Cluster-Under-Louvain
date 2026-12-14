@@ -7,9 +7,15 @@ library(MML)
 
 # url and path are strings giving the download address and a temporary file.
 # url 和 path 是字符串，分别保存下载地址和临时文件名。
-url <- "https://raw.githubusercontent.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/main/docs/hesc/hesc.rds"
+url <- "https://raw.githubusercontent.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/9b553c25c2057c2d5b9ffee9b991c1ead2575253/docs/hesc/hesc.rds"
 path <- tempfile(fileext = ".rds")
 download.file(url, path, mode = "wb", quiet = TRUE)
+# expected is the SHA-256 string for this file. Check it before loading.
+# expected 是这份教学文件的 SHA-256 校验值（字符串），读入前先核对。
+expected <- "f91ce558b11f5e15e03001556028b973bbb7ed6f95dfafbe7512c375db82a78c"
+if (digest::digest(file = path, algo = "sha256") != expected) {
+  stop("The file does not match the tutorial. Download it again.")
+}
 
 # hesc is a Seurat object containing the cells, graph and coordinates.
 # hesc 是 Seurat 对象，里面有细胞、邻接图和坐标。

@@ -47,16 +47,21 @@ install.packages(c("Seurat", "clusterCrit", "cluster"))
 
 ## 1. 读入示例，看看图在哪里
 
-[教学文件](../hesc/README.md)已经准备好分群用的图、评分用的 10 个主成分以及画图用的 UMAP 坐标。R 里的 `<-` 把右边的结果存到左边的变量中。`readRDS()` 打开下载好的文件。
+[教学文件](../hesc/README.md)已经准备好分群用的图、评分用的 10 个主成分以及画图用的 UMAP 坐标。R 里的 `<-` 把右边的结果存到左边的变量中。`readRDS()` 打开下载好的文件。下面的代码会先核对[文件版本和校验值](../hesc/README.md#checksums)。
 
 ```r
 library(Seurat)
 library(MML)
 
 # url 和 path 是字符串，分别保存下载地址和临时文件名。
-url <- "https://raw.githubusercontent.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/main/docs/hesc/hesc.rds"
+url <- "https://raw.githubusercontent.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/9b553c25c2057c2d5b9ffee9b991c1ead2575253/docs/hesc/hesc.rds"
 path <- tempfile(fileext = ".rds")
 download.file(url, path, mode = "wb", quiet = TRUE)
+# expected 是这份教学文件的 SHA-256 校验值（字符串），读入前先核对。
+expected <- "f91ce558b11f5e15e03001556028b973bbb7ed6f95dfafbe7512c375db82a78c"
+if (digest::digest(file = path, algo = "sha256") != expected) {
+  stop("The file does not match the tutorial. Download it again.")
+}
 
 # hesc 是 Seurat 对象，里面有细胞、邻接图和坐标。
 hesc <- readRDS(path)

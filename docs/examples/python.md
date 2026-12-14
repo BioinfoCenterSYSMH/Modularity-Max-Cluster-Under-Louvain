@@ -19,17 +19,30 @@ Open a Python notebook or type `python` in the terminal. Run the blocks in order
 
 ## 1. Open the example and check the graph
 
-The [example file](../hesc/README.md) contains a graph for clustering, ten principal components for scoring and UMAP coordinates for plotting. Scanpy downloads `mml-hesc.h5ad` into the current folder on the first run and reuses it next time.
+The [example file](../hesc/README.md) contains a graph for clustering, ten principal components for scoring and UMAP coordinates for plotting. The first run downloads `mml-hesc-9b553c2.h5ad` into the current folder. Later runs reuse the file. The code [checks the file](../hesc/README.md#checksums) before reading it each time.
 
 ```python
+from hashlib import sha256
+from pathlib import Path
+from urllib.request import urlretrieve
+
 import scanpy as sc
 import matplotlib.pyplot as plt
 from mml_clustering import enumerate_louvain
 
 # url is a string giving the download address.
-url = "https://raw.githubusercontent.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/main/docs/hesc/hesc.h5ad"
+url = "https://raw.githubusercontent.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/9b553c25c2057c2d5b9ffee9b991c1ead2575253/docs/hesc/hesc.h5ad"
+# path is a Path object. Keep a separate copy for this data version.
+path = Path("mml-hesc-9b553c2.h5ad")
+if not path.exists():
+    urlretrieve(url, path)
+# expected is the SHA-256 string for this file. Check it before loading.
+expected = "b0ff80fbf54fa72fe4878a9a22a51c1d8d46946cd0282e14fa0cbc5ed36e324d"
+if sha256(path.read_bytes()).hexdigest() != expected:
+    raise ValueError("File mismatch. Run this example in an empty folder.")
+
 # adata is an AnnData object containing the cells, graph and coordinates.
-adata = sc.read("mml-hesc.h5ad", backup_url=url)
+adata = sc.read_h5ad(path)
 print(list(adata.obsp))
 print(adata.obsp["RNA_snn"].shape)
 ```

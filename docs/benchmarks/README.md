@@ -11,7 +11,7 @@ We used Simple Louvain with eight workers on subsamples from the [fibroblast atl
 | 1,000 | 2.66 | 2.45 | 1.54 | 0.17 |
 | 5,000 | 157.08 | 104.73 | 17.44 | 1.25 |
 | 10,000 | 1,235.36 | 565.70 | 60.97 | 5.94 |
-| 20,000 | 3,216.63 | 842.03 | 361.66 | 24.24 |
+| 20,000 | 3,216.63 | 842.03 | 176.32 | 24.24 |
 | 40,000 | 20,419.65 | 3,937.41 | 1,109.39 | 151.34 |
 
 All settings except the second measurement column retain every cluster count. In R, use `max_clusters = Inf` for those runs and `max_clusters = 101L` for the second. Set `r_max` to `Inf`, `Inf`, `15` or `1` respectively. The quadratic curves summarize the measurements over this range. The dashed curve is an exponential reference. The [mathematical proof](../MATHEMATICAL_PROOF.md) gives an independent worst-case bound.
