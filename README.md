@@ -51,6 +51,8 @@ Choose one language. Both tutorials start with installation and reproduce the co
 
 Both tutorials also cover search limits, Seurat Louvain and Leiden, and how to use your own data.
 
+How much does a finer resolution grid recover on other kinds of data? [Compare handwritten digits and smartphone activity recordings](docs/cross-domain/README.md).
+
 ## Proofs and runtime
 
 **How can a finite search cover a continuous range?** When a cell compares two groups, each score is a straight line in the resolution. The preferred group can change where the lines cross. MML checks the crossing itself and the ranges on either side. For the 498 cells above, the five-cluster solution P3 occurs only from about 0.01076 to 0.01486. A grid with step 0.05 skips the entire interval. [Check the boundaries](docs/grid.md)
