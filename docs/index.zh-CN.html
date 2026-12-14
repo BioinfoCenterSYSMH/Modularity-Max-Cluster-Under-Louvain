@@ -10,6 +10,7 @@
   <meta property="og:image" content="https://bioinfocentersysmh.github.io/Modularity-Max-Cluster-Under-Louvain/hesc/scanpy-p8.png">
   <link rel="alternate" hreflang="en" href="index.html">
   <link rel="alternate" hreflang="zh-CN" href="index.zh-CN.html">
+  <link rel="alternate" hreflang="x-default" href="index.html">
   <link rel="stylesheet" href="research/page.css">
   <script src="research/data.js" defer></script>
   <script src="research/page.js" defer></script>
@@ -43,12 +44,12 @@
     <div class="hero">
       <div class="intro">
         <h1>无需预设<span>分辨率</span>网格的图聚类</h1>
-        <p class="lead">分辨率改变时，Louvain 或 Leiden 能得到哪些分群？固定图和算法决策规则后，MML 列出每一种可达到的分群方案及其精确分辨率区间。</p>
+        <p class="lead">分辨率改变时，Louvain 或 Leiden 能得到哪些分群？固定图和算法决策规则后，MML（<span lang="en">Maximum Modularity in Louvain</span>）列出每一种可达到的分群方案及其精确分辨率区间。</p>
         <p class="authors">
-          <a href="mailto:1124315977@qq.com">王俊博</a> ·
-          <a href="mailto:434471183@qq.com">李国斌</a> ·
+          <a href="mailto:1124315977@qq.com">Junbo Wang</a> ·
+          <a href="mailto:434471183@qq.com">Guobin Li</a> ·
           <a href="https://github.com/Dofta">Ding Yuepeng</a> ·
-          <a href="mailto:liaojy3@mail.sysu.edu.cn">廖建友</a>
+          <a href="mailto:liaojy3@mail.sysu.edu.cn">Jianyou Liao</a>
         </p>
         <div class="actions">
           <a class="action" href="#explore">探索实验结果 <span aria-hidden="true">↓</span></a>
@@ -242,10 +243,7 @@
         </div>
       </div>
       <div class="sources">
-        <a href="https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/main/docs/cross-domain/README.zh-CN.md">实验设计与结果</a>
-        <a href="cross-domain/coverage.csv">覆盖率 (CSV)</a>
-        <a href="cross-domain/selection.csv">选择结果 (CSV)</a>
-        <a href="https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/tree/2be95096b9f7df3f5ee70e468c0753d0891918b0/experiments/cross_domain/v2">V2 实现和验证</a>
+        <a href="https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/experiments/cross-domain-digits-har/experiments/cross_domain/README.md">跨领域实验设计与结果（英文）</a>
       </div>
     </section>
     <section id="method">
@@ -352,13 +350,13 @@ subset(fit$intervals, partition %in% c("P7", "P8"))</code></pre>
       <p id="copy-status" role="status"></p>
       <details>
         <summary>数据来源与软件版本</summary>
-        <p>HESC 的分群数量和 P6、P8 的评分来自 <a href="https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/132050c/docs/hesc/methods.md">Beta 13（132050c）</a>，当前内置参考数据保留了这些结果。图中使用教程的 UMAP 坐标。成纤维细胞性能测试采用新版八线程方案。Digits 和 UCI HAR 采用<a href="https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/tree/2be95096b9f7df3f5ee70e468c0753d0891918b0/experiments/cross_domain/v2">存档的 V2 实现</a>。安装指南跟随当前 main 分支。</p>
+        <p>HESC 的分群数量和 P6、P8 的评分来自 <a href="https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/132050c/docs/hesc/methods.md">Beta 13（132050c）</a>，当前内置参考数据保留了这些结果。图中使用教程的 UMAP 坐标。成纤维细胞性能测试采用新版八线程方案。安装指南跟随当前 main 分支。</p>
       </details>
     </section>
   </main>
   <footer class="wrap">
     <h2>作者与引用</h2>
-    <p>王俊博、李国斌和廖建友共同开发了 MML，并对文中报告的结果共同负责。Ding Yuepeng 为 Digits 和 UCI HAR 跨领域研究编写了实验方案、分析代码和报告。</p>
+    <p>Junbo Wang、Guobin Li 和 Jianyou Liao 共同开发了 MML，并对文中报告的结果共同负责。Ding Yuepeng 为 Digits 和 UCI HAR 跨领域研究编写了实验方案、分析代码和报告。</p>
     <p>论文尚在撰写中，如需引用，请先<a href="https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/main/README.zh-CN.md#作者">联系作者</a>。</p>
     <div class="sources">
       <a href="https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain">源代码</a>

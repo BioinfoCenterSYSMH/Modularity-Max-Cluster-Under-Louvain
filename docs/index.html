@@ -10,6 +10,7 @@
   <meta property="og:image" content="https://bioinfocentersysmh.github.io/Modularity-Max-Cluster-Under-Louvain/hesc/scanpy-p8.png">
   <link rel="alternate" hreflang="en" href="index.html">
   <link rel="alternate" hreflang="zh-CN" href="index.zh-CN.html">
+  <link rel="alternate" hreflang="x-default" href="index.html">
   <link rel="stylesheet" href="research/page.css">
   <script src="research/data.js" defer></script>
   <script src="research/page.js" defer></script>
@@ -43,7 +44,7 @@
     <div class="hero">
       <div class="intro">
         <h1>Clustering without a resolution grid</h1>
-        <p class="lead">Which groups can Louvain or Leiden find as the resolution changes? MML lists every distinct result and its exact resolution intervals for a fixed graph and fixed decision rules.</p>
+        <p class="lead">Which groups can Louvain or Leiden find as the resolution changes? For a fixed graph and fixed decision rules, Maximum Modularity in Louvain (MML) lists every distinct clustering and the exact resolution intervals that produce it.</p>
         <p class="authors">
           <a href="mailto:1124315977@qq.com">Junbo Wang</a> ·
           <a href="mailto:434471183@qq.com">Guobin Li</a> ·
@@ -242,10 +243,7 @@
         </div>
       </div>
       <div class="sources">
-        <a href="https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/main/docs/cross-domain/README.md">Study design and results</a>
-        <a href="cross-domain/coverage.csv">Coverage (CSV)</a>
-        <a href="cross-domain/selection.csv">Selection (CSV)</a>
-        <a href="https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/tree/2be95096b9f7df3f5ee70e468c0753d0891918b0/experiments/cross_domain/v2">V2 implementation and validation</a>
+        <a href="https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/experiments/cross-domain-digits-har/experiments/cross_domain/README.md">Cross-domain study design and results</a>
       </div>
     </section>
     <section id="method">
@@ -352,7 +350,7 @@ subset(fit$intervals, partition %in% c("P7", "P8"))</code></pre>
       <p id="copy-status" role="status"></p>
       <details>
         <summary>Data provenance and software versions</summary>
-        <p>The HESC counts and P6/P8 scores were reported in <a href="https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/132050c/docs/hesc/methods.md">Beta 13 (132050c)</a> and are retained in the bundled reference. The plots use the tutorial UMAP coordinates. The fibroblast benchmarks use the newer eight-worker protocol. Digits and UCI HAR use the <a href="https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/tree/2be95096b9f7df3f5ee70e468c0753d0891918b0/experiments/cross_domain/v2">archived V2 implementation</a>. Installation links follow the current main branch.</p>
+        <p>The HESC counts and P6/P8 scores were reported in <a href="https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/132050c/docs/hesc/methods.md">Beta 13 (132050c)</a> and are retained in the bundled reference. The plots use the tutorial UMAP coordinates. The fibroblast benchmarks use the newer eight-worker protocol. Installation links follow the current main branch.</p>
       </details>
     </section>
   </main>
