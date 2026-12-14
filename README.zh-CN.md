@@ -168,8 +168,8 @@ mml$scores[mml$scores$is_max, c("partition", "n_clusters", "modularity")]
 
 - **王俊博（Junbo Wang）** · [1124315977@qq.com](mailto:1124315977@qq.com)
 - **李国斌（Guobin Li）** · [434471183@qq.com](mailto:434471183@qq.com)
-- **廖建友（Jianyou Liao）** · [liaojy3@mail.sysu.edu.cn](mailto:liaojy3@mail.sysu.edu.cn)
 - **Ding Yuepeng** · [@Dofta](https://github.com/Dofta)
+- **廖建友（Jianyou Liao）** · [liaojy3@mail.sysu.edu.cn](mailto:liaojy3@mail.sysu.edu.cn)
 
 ## 贡献者
 

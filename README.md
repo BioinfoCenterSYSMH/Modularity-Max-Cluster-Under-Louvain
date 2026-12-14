@@ -168,8 +168,8 @@ For your own SNN graph, `EnumerateLouvain()` searches all nonnegative resolution
 
 - **Junbo Wang** · [1124315977@qq.com](mailto:1124315977@qq.com)
 - **Guobin Li** · [434471183@qq.com](mailto:434471183@qq.com)
-- **Jianyou Liao** · [liaojy3@mail.sysu.edu.cn](mailto:liaojy3@mail.sysu.edu.cn)
 - **Ding Yuepeng** · [@Dofta](https://github.com/Dofta)
+- **Jianyou Liao** · [liaojy3@mail.sysu.edu.cn](mailto:liaojy3@mail.sysu.edu.cn)
 
 ## Contributors
 
