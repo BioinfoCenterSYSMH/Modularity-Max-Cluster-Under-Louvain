@@ -2,24 +2,30 @@
 
 [English](python.md) · [MML 首页](../../README.zh-CN.md) · [同一示例的 R 版](r.zh-CN.md) · [完整脚本](first-run.py)
 
-把这 498 个细胞分成 8 群或 9 群，差别在哪里？你会从一张已建好的共享近邻图（SNN）出发，用 MML 列出分群方案，按模块度选出一套，再画图比较。
+给这 498 个细胞分群时，模块度最高的方案把它们分成了 8 群。可要说哪种分法最接近原研究的细胞分类，答案却是 9 群。多出来的那一群，原来和哪些细胞在一起？我们先用 MML 找出各种分法，再把这两种结果画出来比较。
 
-[看图](#plot) · [用几何指标挑选](#geometry) · [缩短计算时间](#limits) · [Seurat Louvain 和 Leiden](#seurat) · [换成自己的数据](#own)
+[画出分群结果](#plot) · [换个指标选方案](#geometry) · [减少计算量](#limits) · [Seurat Louvain 和 Leiden](#seurat) · [换成自己的数据](#own)
 
-## 先安装 Python 包，只需一次
+<a id="先安装-python-包只需一次"></a>
 
-如果你使用 Windows x64 或 Linux x86-64（glibc 2.28 及以上），请准备 Python 3.10 或更新版本。在**终端**里运行下面的命令，Windows 可以用 PowerShell。它会安装独立运行的 Python 包 `mml-clustering` 0.3.1b13，无需安装 R。[其他安装方式](../../python/README.zh-CN.md)
+## 安装 MML、Scanpy 和 scikit-learn
+
+这份教程用的是 Python 3.10 或更高版本，支持 Windows x64 和 Linux x86-64（glibc 2.28 及以上）。只用 Python 就能做完整个例子，无需安装 R。
+
+先打开终端，Windows 用户可以打开 PowerShell。下面两行命令会安装 `mml-clustering` 0.3.1b13、画图用的 Scanpy 和评分用的 scikit-learn。[其他安装方式](../../python/README.zh-CN.md)
 
 ```sh
 python -m pip install -r https://raw.githubusercontent.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/v0.3.1.9080/python/wheels.txt
 python -m pip install scanpy scikit-learn
 ```
 
-接下来打开 Python 笔记本，或在终端输入 `python`。在同一个窗口依次运行代码块。`print()` 会显示结果，代码下方给出了可供对照的输出。
+接下来可以打开 Jupyter 笔记本，也可以直接在终端输入 `python`。在同一个窗口里依次运行下面的代码。每次遇到 `print()`，都可以拿屏幕上的结果和代码下方的示例对照一下。
 
-## 1. 读入示例，看看图在哪里
+<a id="1-读入示例看看图在哪里"></a>
 
-[教学文件](../hesc/README.md)已经准备好分群用的图、评分用的 10 个主成分以及画图用的 UMAP 坐标。首次运行会把 `mml-hesc-9b553c2.h5ad` 下载到当前文件夹。以后会复用这份文件，每次读入前都会[核对校验值](../hesc/README.md#checksums)。
+## 1. 读入数据，找到分群用的 SNN 图
+
+这次不用从头建图。[示例文件](../hesc/README.md)里已经有了分群用的共享近邻图（SNN）、后面打分要用的 10 个主成分，以及画图用的 UMAP 坐标。第一次运行时，代码会把 `mml-hesc-9b553c2.h5ad` 下载到当前文件夹。以后再运行，就直接用这份文件。每次读入前，代码都会自动[核对校验值](../hesc/README.md#checksums)。
 
 ```python
 from hashlib import sha256
@@ -32,16 +38,16 @@ from mml_clustering import enumerate_louvain
 
 # url 是字符串，保存下载地址。
 url = "https://raw.githubusercontent.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/9b553c25c2057c2d5b9ffee9b991c1ead2575253/docs/hesc/hesc.h5ad"
-# path 是 Path 对象，指定这个版本的教学文件保存在何处。
+# path 是 Path 对象，指定示例文件在本地的保存位置。
 path = Path("mml-hesc-9b553c2.h5ad")
 if not path.exists():
     urlretrieve(url, path)
-# expected 是这份教学文件的 SHA-256 校验值（字符串），读入前先核对。
+# expected 是字符串，存着原文件的 SHA-256 校验值。用它检查下载的文件是否完整。
 expected = "b0ff80fbf54fa72fe4878a9a22a51c1d8d46946cd0282e14fa0cbc5ed36e324d"
 if sha256(path.read_bytes()).hexdigest() != expected:
     raise ValueError("File mismatch. Run this example in an empty folder.")
 
-# adata 是 AnnData 对象，里面有细胞、邻接图和坐标。
+# adata 是 AnnData 对象，里面存着这 498 个细胞的数据、SNN 图和坐标。
 adata = sc.read_h5ad(path)
 print(list(adata.obsp))
 print(adata.obsp["RNA_snn"].shape)
@@ -52,20 +58,22 @@ print(adata.obsp["RNA_snn"].shape)
 (498, 498)
 ```
 
-图名是 `RNA_snn`。它的 498 行和 498 列对应同一批细胞。每个数值反映两个细胞通过共同近邻联系得有多紧密。
+看第一行，这张图叫 `RNA_snn`。第二行的两个 498 对应矩阵的行数和列数。行和列代表的是同一批细胞。比如，第 1 行第 2 列的数值，就反映了前两个细胞的近邻有多少重合。
 
 ## 2. 用 `enumerate_louvain()` 列出分群方案
 
-把 AnnData 对象 `adata` 和图名交给 MML。建这张图时，每个细胞取了 `k = 20` 个近邻。`weights = "jaccard"` 会按这个近邻数核对边的权重。把两个上限都设为无穷大，就能用 Simple Louvain 搜索所有非负分辨率，保留所有群数。
+把刚读进来的 AnnData 对象 `adata` 和图名 `RNA_snn` 填进去。建图时，每个细胞都取了 20 个近邻，所以这里填 `k = 20`。至于最后分成几群，不用事先指定。`weights = "jaccard"` 会检查图中的权重是否符合这个近邻数对应的 Jaccard 相似度。
+
+我们先不设上限。把 `r_max` 和 `max_clusters` 都设为 `float("inf")`，Simple Louvain 就会从 0 开始搜索所有非负分辨率，分成多少群都保留。
 
 ```python
-# fit 是 MMLResult 对象，包含四个 pandas 数据框和一个记录参数的字典。
+# fit 是 MMLResult 对象，分群结果存在四个 pandas 数据框里，参数存在一个字典里。
 fit = enumerate_louvain(
     adata, graph="RNA_snn", k=20, weights="jaccard",
     r_max=float("inf"), max_clusters=float("inf"),
 )
 print(type(fit).__name__)
-# scores 数据框每行是一种方案，intervals 数据框每行是一段分辨率区间。
+# scores 和 intervals 都是数据框。前者一行记一种分法，后者一行记一个分辨率区间。
 print(len(fit.scores))
 print(len(fit.intervals))
 ```
@@ -76,22 +84,26 @@ MMLResult
 992
 ```
 
-`enumerate_louvain()` 直接返回一个 **MMLResult 对象**。我们把它命名为 `fit`，用点号取出其中的一项。这里共得到 **975 种分群方案和 992 个区间**。同一种方案可以出现在多个区间里。
+`enumerate_louvain()` 返回一个 **MMLResult 对象**，这里把它取名为 `fit`。想看里面的哪一项，就在 `fit` 后面加一个点，再写上那一项的名字。比如 `fit.scores` 就是评分表。
 
-| 取出哪一项 | 类型 | 可以看什么 |
+再看输出的最后两行。**为什么只有 975 种分法，分辨率区间却有 992 个？** 因为同一种分法可能出现在几个不同的区间里。区间表每个区间记一行，评分表里同一种分法只记一次。
+
+| 想查看的内容 | 类型 | 表里记了什么 |
 | --- | --- | --- |
-| `fit.scores` | pandas 数据框 | 每种方案一行，查看群数和得分 |
-| `fit.partitions` | pandas 数据框 | 每个细胞一行，每种方案一列群号 |
-| `fit.intervals` | pandas 数据框 | 哪些分辨率会得到这个方案 |
-| `fit.recommendation` | pandas 数据框 | 一个最高分方案及能得到它的分辨率 |
+| `fit.scores` | pandas 数据框 | 每行一种方案，列出群数和得分 |
+| `fit.partitions` | pandas 数据框 | 每行一个细胞，沿着这一行可以看它在不同方案里分到了哪一群 |
+| `fit.intervals` | pandas 数据框 | 每个分辨率区间对应哪种方案 |
+| `fit.recommendation` | pandas 数据框 | 模块度最高的方案之一，以及能得到它的一个分辨率 |
 | `fit.settings` | 字典 | 图名、近邻数等运行参数 |
 
-## 3. 从评分表里挑一个方案
+<a id="3-从评分表里挑一个方案"></a>
 
-用 `head(6)` 看前六行。`partition` 是方案编号，`n_clusters` 才是这个方案分成了几群。
+## 3. 看看哪种分法的模块度最高
+
+先用 `head(6)` 看看评分表的前六行。这里有两列容易看混。`partition` 是方案编号，`n_clusters` 是群数。
 
 ```python
-# scores 是从 fit.scores 取出四列组成的 pandas 数据框。
+# scores 是 pandas 数据框，这里只取 fit.scores 里要看的四列。
 scores = fit.scores[["partition", "n_clusters", "modularity", "is_max"]]
 print(scores.head(6))
 ```
@@ -106,12 +118,14 @@ print(scores.head(6))
 5        P6           8    0.863349    True
 ```
 
-**P6 是第六种方案，把细胞分成了八群。** 末列的 `True` 表示它的经典模块度在 975 种方案中最高。换成自己的数据时，最高分可能排在后面。用 `scores[scores["is_max"]]` 能看到所有最高分方案，包括并列的情况。
+拿最后一行来说，**P6 里的 6 是方案编号，旁边的 8 才是群数。** 它的 `is_max` 是 `True`，说明在全部 975 种方案中，P6 的经典模块度最高。
+
+这次正好在前六行就看到了 P6。换成自己的数据，最高分可能排在很后面。用 `scores[scores["is_max"]]` 就能把得分最高的方案都找出来，有并列的也会一起列出。
 
 ```python
-# chosen 是字符串，保存选中的方案编号。
+# chosen 是字符串，记下我们想看的方案编号。
 chosen = "P6"
-# fit.partitions 是数据框。每行是一个细胞，每个以 P 开头的列是一种方案。
+# fit.partitions 是数据框，每行一个细胞。看 P6 这一列，就知道各个细胞分到了哪一群。
 print(fit.partitions[[chosen]].head())
 ```
 
@@ -124,27 +138,31 @@ Sclerotome.p2c2r2         4
 DLL1PXM.p8c11r8           1
 ```
 
-左边是细胞名，右边是 P6 里的群号。前两个细胞分别属于第 1 群和第 2 群。现在就能用这些群号画图。要查看 P6 对应的精确分辨率区间，可以运行 `print(fit.intervals[fit.intervals["partition"] == chosen])`。
+左边是细胞名，右边是这个细胞在 P6 里的群号。比如第一个细胞和第五个细胞都标着 1，说明它们分在了同一群。
+
+有了这列群号，就可以直接画图了。如果还想知道分辨率取哪些值会得到 P6，可以运行 `print(fit.intervals[fit.intervals["partition"] == chosen])`。
 
 <a id="plot"></a>
 
-## 4. 用 `sc.pl.umap()` 画出选中的分群
+<a id="4-用-scplumap-画出选中的分群"></a>
 
-按 `chosen` 取出那一列群号。用细胞名匹配，即使行的顺序变了，群号也能写回对应的细胞。新列取名 `mml_group`。下面的输出依次给出第 1 到第 8 群的细胞数。
+## 4. 用 `sc.pl.umap()` 画图，比较两种分法
+
+现在 `chosen` 里存的是 `"P6"`，所以我们取出 P6 这一列，按细胞名把群号填到 `mml_group` 里。这样即使两边的细胞顺序不一样，群号也不会填错。画图时，告诉 Scanpy 按这一列着色就行。
 
 ```python
-# labels 是按细胞名索引的 pandas Series，每个细胞对应一个群号。
+# labels 是一列群号（pandas Series），用细胞名就能查到对应的群号。
 labels = fit.partitions.set_index("cell")[chosen]
-# adata.obs 是细胞信息数据框。新列 mml_group 是按细胞名对齐的分类 Series。
+# adata.obs 是记录细胞信息的数据框。新加的 mml_group 列是分类变量（pandas Series）。
 adata.obs["mml_group"] = labels.reindex(adata.obs_names).astype("category")
 print(adata.obs["mml_group"].value_counts().sort_index().tolist())
 
-# colors 是列表，给示例中第 1 到第 9 群依次配色。
+# colors 是列表，按群号从 1 到 9 依次指定颜色。
 colors = ["#33A02C", "#6A3D9A", "#A6CEE3", "#E31A1C", "#B2DF8A",
           "#FB9A99", "#1F78B4", "#B15928", "#FF7F00"]
 if labels.nunique() > len(colors):
     colors = None
-# ax 是 Matplotlib 的 Axes 对象，表示画出这张图的坐标区。
+# ax 是 Matplotlib 的 Axes 对象。想改标题或坐标轴时会用到它。
 ax = sc.pl.umap(adata, color="mml_group", palette=colors, size=14,
                 title=chosen, show=False)
 plt.show()
@@ -154,34 +172,42 @@ plt.show()
 [68, 51, 75, 62, 68, 55, 83, 36]
 ```
 
-想画右图，把第 3 步最后一段的 `chosen` 改成 `"P8"`，只需重跑那段和第 4 步。图和 UMAP 坐标都沿用原来的。P8 与[九类参考标签](../hesc/methods.zh-CN.md)最吻合。
+这 8 个数字依次是各群的细胞数。留意一下倒数第二个数，第 7 群有 **83 个细胞**。
+
+再看看 P8。它和原研究的[九类参考标签](../hesc/methods.zh-CN.md)最吻合。回到第 3 步最后一段，把 `chosen` 改成 `"P8"`，重新运行那一段和第 4 步就能画出右图，不用再跑一遍 MML。
 
 | P6 · 8 群 | P8 · 9 群 |
 | --- | --- |
 | ![P6 的第 7 群有 83 个蓝色细胞](../hesc/scanpy-p6.png) | ![P8 把其中 20 个细胞分入橙色的第 9 群](../hesc/scanpy-p8.png) |
 
-**UMAP 图**中每个点代表一个细胞，横纵轴是两个 UMAP 坐标，颜色代表群号。看左上角，P6 的第 7 群有 83 个细胞。换成 P8 后，63 个仍为蓝色，20 个变成橙色的第 9 群。其余各群的成员都没变。 [复现图中排版](../hesc/plot.py)
+看两张 UMAP 图的左上角。每个点代表一个细胞。同一个细胞在两张图里的位置一样，颜色由群号决定。左图那 83 个蓝点到了右图，有 63 个仍是蓝色，另外 20 个变成了橙色。多出来的第 9 群，就是从原来的第 7 群里分出来的。其余各群的成员都没变。[查看这两张图的完整绘图代码](../hesc/plot.py)
 
 <a id="geometry"></a>
 
-## 5. 用 scikit-learn 按自己选的几何指标挑分群
+<a id="5-用-scikit-learn-按自己选的几何指标挑分群"></a>
 
-各群分得开吗？把**同一组细胞坐标**和**每个方案的一列群号**交给 [scikit-learn](https://scikit-learn.org/stable/modules/clustering.html#clustering-performance-evaluation) 打分。分群已经由 MML 算好。这里用建图时的 10 个主成分衡量距离，UMAP 只用于展示。
+## 5. 用 scikit-learn 给不同的分群方案打分
 
-### 先决定比较哪些方案
+刚才按模块度选出了 P6。如果换个标准，想看看同一群里的细胞挨得近不近、不同群之间隔得远不远，又该怎么选？
 
-假设你预计最多有 12 群，这次就比较 2 到 12 群的方案。换数据时请根据研究问题调整范围。这组指标要求至少有两群，且群数小于细胞数。
+用 [scikit-learn](https://scikit-learn.org/stable/modules/clustering.html#clustering-performance-evaluation) 就可以给已有的方案打分。每次都用同一批细胞的坐标，只换一列群号。这里算距离用的是建图时的 10 个主成分，前面的 UMAP 图只用来看分群结果。
+
+<a id="先决定比较哪些方案"></a>
+
+### 先想想，哪些方案值得比较？
+
+比如，凭以往的经验，你估计这批细胞最多能分成 12 群，那就先比较 2 到 12 群的方案。12 只是这个例子里的上限，你可以按自己的研究问题来定。要算下面这组指标，至少得有两群，也不能每个细胞都单独成群。
 
 ```python
 import numpy as np
 import pandas as pd
 from sklearn import metrics
 
-# X 是 NumPy 数组，按 AnnData 的细胞顺序排列，每个细胞有 10 个主成分坐标。
+# X 是 NumPy 数组。行按 adata 里的细胞顺序排列，10 列对应 10 个主成分。
 X = adata.obsm["X_pca"][:, :10]
-# memberships 是分群数据框，按同样的细胞顺序排列。
+# memberships 是分群数据框，细胞顺序和 X 的行顺序一致。
 memberships = fit.partitions.set_index("cell").loc[adata.obs_names]
-# candidates 是数据框，只保留你想比较的分群方案。
+# candidates 是筛选后的数据框，里面是接下来要比较的方案。
 candidates = scores[scores["n_clusters"].between(2, 12)]
 print(len(candidates))
 if candidates.empty:
@@ -192,23 +218,25 @@ if candidates.empty:
 27
 ```
 
-975 种方案中有 **27 种**符合条件。这里筛选能省下评分时间。要缩短枚举时间，可以在[运行 MML 前设上限](#limits)。
+筛完以后，975 种方案里只有 **27 种**需要打分。因为 MML 已经把分群方案都算出来了，这样筛只能节省打分的时间。如果一开始就知道最多想分多少群，可以[在运行 MML 前设好上限](#limits)。
 
-### 每个方案只打一次分
+<a id="每个方案只打一次分"></a>
 
-| `metric` 怎么填 | 指标看什么 | 怎么选 |
+### 给这 27 种方案逐一打分
+
+| `metric` 可以填什么 | 衡量的是什么 | 怎样算好 |
 | --- | --- | --- |
-| `"CH"` · Calinski–Harabasz | 群间差异相对群内差异有多大 | 取最大 |
-| `"DB"` · Davies–Bouldin | 各群是否紧凑，和最容易混淆的群是否分得开 | 取最小 |
-| `"silhouette"` · 平均轮廓系数 | 细胞是否更接近自己所在的群 | 取最大 |
+| `"CH"` · Calinski–Harabasz | 和群内的差异相比，各群之间的差异有多大 | 越大越好 |
+| `"DB"` · Davies–Bouldin | 每个群有多紧凑，和最容易混淆的那个群隔得有多远 | 越小越好 |
+| `"silhouette"` · 平均轮廓系数 | 平均来看，细胞离自己所在的群更近，还是离最近的其他群更近 | 越大越好 |
 
-三个 scikit-learn 函数都接收坐标和群号。循环会把方案编号和分数放在同一行，方便之后取回群号。
+下面这段循环每次取出一种方案的群号，连同细胞坐标一起传给 scikit-learn 的三个评分函数。算完以后，方案编号和三个分数会排在同一行。选好方案，再按编号就能找到对应的那一列群号。
 
 ```python
-# rows 是列表。循环每次为一种候选方案添加一个字典。
+# rows 是个列表。每算完一种方案，就把方案编号和得分存成一个字典，加到列表里。
 rows = []
 for pid in candidates["partition"]:
-    # pid 是 "P6" 这样的字符串。groups 是存放这套群号的 pandas Series。
+    # pid 是方案编号（字符串），比如 "P6"。groups 是这个方案下的一列群号（pandas Series）。
     groups = memberships[pid]
     rows.append({
         "partition": pid,
@@ -217,7 +245,7 @@ for pid in candidates["partition"]:
         "silhouette": metrics.silhouette_score(X, groups),
     })
 
-# geometry 是数据框，每行是一个候选方案，每个指标占一列。
+# geometry 是汇总得分的数据框。每行一种方案，第一列是编号，后面各列是得分。
 geometry = pd.DataFrame(rows)
 print(geometry.head(6))
 ```
@@ -232,23 +260,25 @@ print(geometry.head(6))
 5        P6  172.760004  0.809900    0.521489
 ```
 
-### 改一行，选择你想用的指标
+<a id="改一行选择你想用的指标"></a>
 
-先用 `"CH"`。想换指标，只要改下面的 `metric`，重跑这一段。代码用未四舍五入的分数比较。
+### 按你关心的指标选方案
+
+看上表最后一行，P6 的 CH 约为 172.76。在这 6 行里，它的 CH 最高。把其余 21 种也算上呢？下面的代码会用未经四舍五入的分数比较全部 27 种方案。要换指标，只需改 `metric` 这一行，再运行这一段。
 
 ```python
 # metric 是字符串，可填 "CH"、"DB" 或 "silhouette"。
 metric = "CH"
-# valid 是数据框，只保留所选指标得分为有限数值的方案。
+# valid 是数据框，已去掉当前指标得分缺失或为无穷大的方案。
 valid = geometry[np.isfinite(geometry[metric])]
 if valid.empty:
     raise ValueError("No finite scores for this metric")
 # best 是数值。这三个指标中，只有 DB 取最小值。
 best = valid[metric].min() if metric == "DB" else valid[metric].max()
-# winners 是数据框，保留全部并列最优的方案。
+# winners 是数据框，列出按这个指标选出的所有最优方案，包括并列的情况。
 winners = valid[valid[metric] == best]
 print(winners["partition"].tolist())
-# 只有一个最优方案时，用它的编号作图。
+# 如果只有一种方案得分最好，就把它的编号存到 chosen 里，方便画图。
 if len(winners) == 1:
     chosen = winners["partition"].iloc[0]
 ```
@@ -257,20 +287,22 @@ if len(winners) == 1:
 ['P6']
 ```
 
-CH 选出 **P6**。此时 `chosen` 已更新，直接重跑[第 4 步](#plot)即可画图。如果并列，请把 `chosen` 依次设为各个胜出方案的编号，分别画图。
+结果还是 **P6**。它的编号已经存进 `chosen`，回到[第 4 步](#plot)就能画图。如果有好几种方案并列第一，代码会把它们都列出来。把 `chosen` 依次改成这些方案的编号，就能一张一张地画出来比较。
 
-**如果你预计恰好有九群呢？** 把 `.between(2, 12)` 改成 `.eq(9)`，重跑第 5 步。符合条件的有六种方案，CH 选 P11，DB 选 P7。可以进一步检查分群有分歧的细胞及其标志基因。
+**如果只看分成 9 群的方案呢？** 把 `.between(2, 12)` 改成 `.eq(9)`，再做一遍第 5 步。同样是 9 群，也有 6 种分法。P11 的 CH 最高，P7 的 DB 最低。可以把这两列群号放在一起，看看哪些细胞分得不一样，再回头看看它们的标志基因。
 
-**为什么要先定范围？** 如果比较 2 到 497 群的全部 974 种方案，DB 最低的是 P974。它分了 497 群，其中 496 群只有一个细胞。仅凭 DB 低，还不能确定这些群是否对应有意义的细胞类型。
+**为什么要先定一个大致的范围？** 举个极端的例子。如果把 2 到 497 群的 974 种方案都拿来比，DB 最低的是 P974。可它把 498 个细胞分成了 497 群，其中 496 群都只有一个细胞。光凭 DB 最低，很难说每一群都代表一种细胞类型。
 
 <a id="limits"></a>
 
-## 6. 缩短计算时间
+<a id="6-缩短计算时间"></a>
 
-分辨率只搜索到 1，保留最多八群的方案，使用至多两个工作线程。运行时会提示搜索范围是 [0, 1]。
+## 6. 数据量大时，怎样少算一些？
+
+如果你只关心分辨率从 0 到 1、群数不超过 8 的结果，可以在调用 MML 时就把这两个条件写进去。这里还设了 `workers = 2`，最多用两个工作线程。运行时看到 `[0, 1]` 的提示，说明分辨率上限已经生效。
 
 ```python
-# small 是 MMLResult 对象，保存限制范围后的结果。
+# small 是 MMLResult 对象，保存这次设了上限的分群结果。
 small = enumerate_louvain(
     adata, graph="RNA_snn", k=20, weights="jaccard",
     r_max=1, max_clusters=8, workers=2,
@@ -282,20 +314,26 @@ print(len(small.scores))
 6
 ```
 
-剩下六种方案，P6 仍在其中。P8 需要更高的分辨率和九个群，因此会被排除。减小 `r_max` 能缩小搜索范围。降低 `max_clusters` 也能让 Simple Louvain 跳过部分计算。默认上限是 101 群。部分 Seurat 模式会先搜索，再按群数筛选。
+这次只剩 6 种方案。P6 还在，P8 却不见了。原因很简单，P8 分了 9 群，分辨率也要高于 1 才会出现。哪怕只设其中一个上限，也会把它排除掉。
+
+调低 `r_max` 可以缩小搜索范围。用 Simple Louvain 时，调低 `max_clusters`（默认值为 101）也能省去一部分计算。在部分 Seurat 模式下，MML 会先算完再按群数筛选，这时限制群数未必会更快。
 
 <a id="seurat"></a>
 
-## 7. 使用 Seurat Louvain 或 Leiden
+<a id="7-使用-seurat-louvain-或-leiden"></a>
 
-按 Seurat 5.5 的编号选择算法。**无需填写 `resolution`。** 为了让示例快些跑完，`r_max = 1` 将搜索范围限定在从 0 到 1 的整个区间。去掉 `r_max` 就会在当前设置下搜索所有非负分辨率。将 `max_clusters` 设为 `float("inf")` 就能放开默认群数上限。
+## 7. 怎么沿用 Seurat 的 Louvain 或 Leiden 算法？
+
+算法编号和 Seurat 5.5 一样。**这里不用填 `resolution`。** 例子里的 `r_max = 1` 是为了让你快些看到结果。MML 会把 0 到 1 之间的分辨率都考虑进去，并不只算分辨率等于 1 的情形。
+
+要搜索所有非负分辨率，删去 `r_max = 1` 即可。如果连群数也不想限制，就把 `max_clusters` 设为 `float("inf")`。
 
 ### Louvain
 
-算法 1 是 Louvain。要用带多层细化的 Louvain，把编号改为 2。
+普通 Louvain 选 `"algorithm": 1`。如果你在 Seurat 里用的是带多层细化的 Louvain，把 1 改成 2 即可。
 
 ```python
-# lou 是 MMLResult 对象。seurat_control 是指定算法设置的字典。
+# lou 是 MMLResult 对象。用 seurat_control 这个字典指定算法和参数。
 lou = enumerate_louvain(
     adata, graph="RNA_snn", k=20, weights="jaccard",
     r_max=1, workers=2, louvain_engine="seurat",
@@ -313,10 +351,10 @@ print(lou.scores.loc[lou.scores["is_max"], ["partition", "n_clusters", "modulari
 
 ### Leiden
 
-图和搜索范围保持不变，把算法编号改成 4。
+换成 Leiden 也用刚才那张图，分辨率范围照旧，只把算法编号改成 4。
 
 ```python
-# lei 是 MMLResult 对象。seurat_control 是指定算法设置的字典。
+# lei 是 MMLResult 对象。用 seurat_control 这个字典指定算法和参数。
 lei = enumerate_louvain(
     adata, graph="RNA_snn", k=20, weights="jaccard",
     r_max=1, workers=2, louvain_engine="seurat",
@@ -332,15 +370,15 @@ print(lei.scores.loc[lei.scores["is_max"], ["partition", "n_clusters", "modulari
 6        P7           8    0.863349
 ```
 
-Louvain 得到六种方案，Leiden 得到七种。模块度最高的分别是 P6 和 P7。每次运行都会重新编号。想看 Leiden 的最高分方案，设 `fit = lei` 和 `chosen = "P7"`，再运行[第 4 步](#plot)。
+在这个范围内，Louvain 找到了 6 种分法，Leiden 找到了 7 种。按模块度选，前者选中 P6，后者选中 P7。想把 Leiden 的结果画出来，先运行 `fit = lei` 和 `chosen = "P7"`，再做一遍[第 4 步](#plot)。
 
 <details>
-<summary>和 Seurat 比较时要对齐哪些设置？</summary>
+<summary>想和 Seurat 的结果做比较，哪些设置要保持一致？</summary>
 
-- **Louvain** · 对齐 SNN 图、细胞顺序、随机种子、启动次数、迭代上限和单例归并设置。默认模块度设置覆盖所有非负分辨率，Seurat 的第二种模块度设置只搜索 [0, 1]。
-- **Leiden** · 算法 4 对应 Seurat 5.5 的 `leidenbase` 模块度路径（RBConfiguration）。优化时，每个正值矩阵项对应一条有向单位边。另行报告的经典模块度使用去掉自环的加权图。该模式不支持 igraph 后端或 CPM 目标。
+- **Louvain** · 先确认用的是同一张 SNN 图，细胞顺序也相同。随机种子、随机启动次数、迭代上限，以及怎样处理只有一个细胞的群，都要保持一致。默认的模块度函数支持所有非负分辨率。如果用 Seurat 的第二种模块度函数，搜索范围就只有 [0, 1]。
+- **Leiden** · 算法 4 对应 Seurat 5.5 中用 `leidenbase` 优化模块度的做法（RBConfiguration）。分群时，矩阵里的每个正值都代表一条权重为 1 的有向边。给分群方案计算经典模块度时，则用原来的加权图，去掉自环。这个模式不适用于 igraph 后端或 CPM 目标函数。
 
-MML 使用精确算术。接近平局时，Seurat 的浮点计算可能选中不同的群。每次运行都会单独编号，比较结果时请看细胞归属。
+MML 用精确算术，Seurat 用浮点数计算。两个候选群的得分非常接近时，一点点舍入误差就可能让细胞分到不同的群里。每次运行还会重新给方案编号，所以比较两次结果时，最好直接看哪些细胞分在了一起。
 
 </details>
 
@@ -348,6 +386,8 @@ MML 使用精确算术。接近平局时，Seurat 的浮点计算可能选中不
 
 ## 换成自己的数据
 
-把 `adata` 换成自己的 AnnData 对象。在 `adata.obsp` 中找到 Jaccard SNN 图，并填入建图用的近邻数。Scanpy 的 `connectivities` 可能采用不同的权重。画图需要 `adata.obsm["X_umap"]`。评分时选取实际用于建图的主成分。若群数改变，可去掉 `palette=colors`，让 Scanpy 自动配色。
+把 `adata` 换成自己的 AnnData 对象。先看看 `adata.obsp` 里哪一张是 Jaccard SNN 图，再把建图时用的近邻数填到 `k` 里。Scanpy 的 `connectivities` 有时用的是另一种权重，使用前记得核实。
+
+打分时，选你当初建图用的那些主成分。画图前，确认 `adata.obsm["X_umap"]` 里已有 UMAP 坐标。群数和示例不同的话，去掉 `palette=colors`，就可以让 Scanpy 自动配色。
 
 [准备自己的图](../../python/README.zh-CN.md#8-换用自己的图或-anndata-文件) · [免下载的 10 细胞练习](../../python/README.zh-CN.md) · [教学数据说明](../hesc/README.md)
