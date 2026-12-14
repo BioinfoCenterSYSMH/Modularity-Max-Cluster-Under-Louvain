@@ -1,7 +1,7 @@
 Package: MML
 Type: Package
 Title: MML Exact Louvain and Leiden Resolution Paths on Seurat Graphs
-Version: 0.3.1.9013
+Version: 0.3.1.9080
 Authors@R: c(
     person("Junbo", "Wang", role = c("aut", "cre"),
            email = "99457639+SYSUWangJunbo@users.noreply.github.com"),
@@ -33,13 +33,12 @@ URL:
 BugReports: https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/issues
 Encoding: UTF-8
 Depends: R (>= 4.2.0)
-Imports: Matrix, parallelly, Rcpp, SeuratObject (>= 4.1.0), withr (>=
+Imports: digest, filelock, Matrix, parallelly, Rcpp, SeuratObject (>= 4.1.0), withr (>=
         2.5.1)
 LinkingTo: BH, Rcpp
 Suggests: Seurat
 SystemRequirements: C++17
 NeedsCompilation: yes
-Packaged: 2026-12-01 12:53:59 UTC; CodexSandboxOffline
 Author: Junbo Wang [aut, cre],
   Guobin Li [aut],
   Jianyou Liao [aut]

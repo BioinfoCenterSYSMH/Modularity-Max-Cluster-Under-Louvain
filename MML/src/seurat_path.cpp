@@ -4,20 +4,31 @@
 #include "leiden_optimizer.h"
 #include <cstdint>
 #include <tuple>
+#include <type_traits>
 
 namespace {
 using namespace mml_path_common;
 
 struct ScanResult {
     IntervalData path;
+    mml_s55::ReuseStats counters;
     std::uint64_t exact_runs = 0;
     std::uint64_t right_runs = 0;
+    std::uint64_t excluded_traces = 0;
+};
+
+struct CapPlan {
+    int cap=0;
+    bool merge=true;
+    bool fast=false;
+    bool automatic=false;
+    std::vector<mml_s55::Exclusion> gaps;
 };
 
 // Each trace uses the same seed and replays the full set of starts. Thus a
 // winning-start switch is a boundary even when no start changes its partition.
 template <typename Optimizer>
-ScanResult scan(const Optimizer& optimizer, Rational current,
+ScanResult scan(Optimizer& optimizer, Rational current,
                 const std::optional<Rational>& upper, bool include_upper) {
     ScanResult result;
     PartitionIndex index;
@@ -70,8 +81,28 @@ ScanResult scan(const Optimizer& optimizer, Rational current,
 }
 template <typename Optimizer>
 Rcpp::List scan_intervals(const Optimizer& optimizer, int n, Rcpp::CharacterVector split_points,
-                          const std::optional<Rational>& limit, int workers, const char* mode) {
+                          const std::optional<Rational>& limit, int workers, const char* mode,
+                          const CapPlan& plan = {}) {
     auto starts = interior_splits(split_points, limit);
+    if (plan.automatic && workers>1 && (!limit || *limit>0)) {
+        // The existing interval queue dispatches these in increasing order.
+        // Quadratic spacing gives more jobs near the expensive low-r end.
+        const int parts=std::min(256,std::min(64,workers)*4);
+        const Rational span=limit ? *limit : Rational(4);
+        for (int i=1;i<parts;++i) starts.push_back(span*(i*i)/(parts*parts));
+        if (!limit) for(int i=1;i<=std::min(19,workers)+1;++i)
+            starts.emplace_back(Integer(1)<<(i+1));
+    }
+    // A cap boundary at the requested upper limit creates a separate
+    // point task. It need not have the same owner as its left limit.
+    for (const auto& gap : plan.gaps) {
+        if (gap.lower > 0) starts.push_back(gap.lower);
+        if (gap.upper && (!limit || *gap.upper <= *limit)) starts.push_back(*gap.upper);
+    }
+    if (!plan.gaps.empty() || plan.automatic) {
+        std::sort(starts.begin(),starts.end());
+        starts.erase(std::unique(starts.begin(),starts.end()),starts.end());
+    }
     Rcpp::CharacterVector splits(starts.size());
     for (std::size_t s = 0; s < starts.size(); ++s) splits[s] = starts[s].str();
     starts.insert(starts.begin(), Rational(0));
@@ -79,15 +110,38 @@ Rcpp::List scan_intervals(const Optimizer& optimizer, int n, Rcpp::CharacterVect
     auto scanned = map_intervals(starts.size(), used, [&](std::size_t s) {
         const bool last = s + 1 == starts.size();
         const auto end = last ? limit : std::optional<Rational>(starts[s+1]);
-        return scan(optimizer, starts[s], end, last && limit.has_value());
+        if constexpr (!std::is_same_v<Optimizer, mml_leiden::Optimizer>) {
+            auto it = std::upper_bound(plan.gaps.begin(),plan.gaps.end(),starts[s],
+                [](const Rational& point,const mml_s55::Exclusion& gap){return point<gap.lower;});
+            if (it != plan.gaps.begin()) {
+                const auto& gap = *std::prev(it);
+                if (!gap.upper || starts[s] < *gap.upper) {
+                    ScanResult omitted;
+                    omitted.path.partitions.push_back(Labels(n,-1));
+                    append(omitted.path.segments,1,starts[s].str(),end ? end->str() : "Inf",
+                           true,last && limit.has_value());
+                    return omitted;
+                }
+            }
+            typename Optimizer::Runner runner(optimizer,plan.cap,plan.merge,plan.fast);
+            auto result = scan(runner, starts[s], end, last && limit.has_value());
+            result.excluded_traces = runner.excluded_traces;
+            result.counters = runner.stats;
+            return result;
+        } else {
+            return scan(optimizer, starts[s], end, last && limit.has_value());
+        }
     });
 
     std::vector<IntervalData> blocks;
     blocks.reserve(scanned.size());
-    std::uint64_t exact_runs = 0, right_runs = 0;
+    std::uint64_t exact_runs = 0, right_runs = 0, excluded_traces = 0;
+    mml_s55::ReuseStats counts;
     for (auto& part : scanned) {
+        counts+=part.counters;
         exact_runs += part.exact_runs;
         right_runs += part.right_runs;
+        excluded_traces += part.excluded_traces;
         blocks.push_back(std::move(part.path));
     }
     auto path = merge_intervals(std::move(blocks));
@@ -96,7 +150,7 @@ Rcpp::List scan_intervals(const Optimizer& optimizer, int n, Rcpp::CharacterVect
         poll_path_interrupt();
         for (int u = 0; u < n; ++u) membership(u, p) = path.partitions[p][u] + 1;
     }
-    return Rcpp::List::create(
+    auto answer = Rcpp::List::create(
         Rcpp::_["membership"] = membership,
         Rcpp::_["intervals"] = interval_frame(path.segments),
         Rcpp::_["search_plan"] = Rcpp::List::create(
@@ -107,17 +161,54 @@ Rcpp::List scan_intervals(const Optimizer& optimizer, int n, Rcpp::CharacterVect
             Rcpp::_["effective_workers"] = used,
             Rcpp::_["exact_point_runs"] = static_cast<double>(exact_runs),
             Rcpp::_["right_limit_runs"] = static_cast<double>(right_runs)));
+    if constexpr (!std::is_same_v<Optimizer, mml_leiden::Optimizer>) {
+        Rcpp::List search = answer["search_plan"];
+        search["compact_weights"] = std::is_same_v<Optimizer,mml_s55::CompactOptimizer>;
+        search["filtered_traces"] = static_cast<double>(excluded_traces);
+        search["accelerated"] = plan.fast;
+        if (plan.fast) {
+            Rcpp::List stats=Rcpp::List::create(
+                Rcpp::_["hits"]=static_cast<double>(counts.hits),
+                Rcpp::_["starts"]=static_cast<double>(counts.starts),
+                Rcpp::_["closed_hits"]=static_cast<double>(counts.closed_hits),
+                Rcpp::_["right_resumes"]=static_cast<double>(counts.right_resumes),
+                Rcpp::_["point_resumes"]=static_cast<double>(counts.point_resumes),
+                Rcpp::_["replay_moves"]=static_cast<double>(counts.replay_moves),
+                Rcpp::_["prefix_visits"]=static_cast<double>(counts.prefix_visits),
+                Rcpp::_["evaluated"]=static_cast<double>(counts.evaluated),
+                Rcpp::_["arc_reads"]=static_cast<double>(counts.arc_reads),
+                Rcpp::_["moves"]=static_cast<double>(counts.moves),
+                Rcpp::_["stable_skips"]=static_cast<double>(counts.stable_skips),
+                Rcpp::_["skip_runs"]=static_cast<double>(counts.skip_runs),
+                Rcpp::_["notices"]=static_cast<double>(counts.notices),
+                Rcpp::_["graph_hits"]=static_cast<double>(counts.graph_hits),
+                Rcpp::_["coarse_stops"]=static_cast<double>(counts.coarse_stops),
+                Rcpp::_["overflow"]=static_cast<double>(counts.overflow),
+                Rcpp::_["contractions"]=static_cast<double>(counts.contractions));
+            search["reuse"]=stats;
+        }
+        Rcpp::CharacterVector lower(plan.gaps.size()),upper(plan.gaps.size());
+        for (std::size_t i=0;i<plan.gaps.size();++i) {
+            lower[i]=plan.gaps[i].lower.str();
+            upper[i]=plan.gaps[i].upper ? plan.gaps[i].upper->str() : "Inf";
+        }
+        search["certified_exclusions"] = Rcpp::DataFrame::create(
+            Rcpp::_["lower"]=lower,Rcpp::_["upper"]=upper);
+        answer["search_plan"]=search;
+    }
+    return answer;
 }
 
 } // namespace
 
 // [[Rcpp::export(rng = false)]]
-Rcpp::List seurat_path_cpp(int n, Rcpp::IntegerVector i, Rcpp::IntegerVector j,
+Rcpp::List seurat_limited_cpp(int n, Rcpp::IntegerVector i, Rcpp::IntegerVector j,
                            Rcpp::IntegerVector type, Rcpp::NumericVector values,
                            Rcpp::NumericVector overlap, int k,
                            Rcpp::CharacterVector split_points, std::string r_max, int workers,
                            int algorithm, int modularity_fxn, int n_start, int n_iter,
-                           int random_seed) {
+                           int random_seed, int cap, bool merge, bool accelerate=true, bool automatic=false) {
+    if (cap < 0) Rcpp::stop("Invalid Seurat cluster cap.");
     if (algorithm != 1 && algorithm != 2) Rcpp::stop("Seurat Louvain algorithm must be 1 or 2.");
     if (modularity_fxn != 1 && modularity_fxn != 2) Rcpp::stop("modularity.fxn must be 1 or 2.");
     if (workers < 1 || n_start < 1 || n_iter < 1) Rcpp::stop("workers, n.start and n.iter must be positive.");
@@ -126,6 +217,7 @@ Rcpp::List seurat_path_cpp(int n, Rcpp::IntegerVector i, Rcpp::IntegerVector j,
 
     const auto encoding = encode_weights(values, overlap, k);
     std::vector<mml_s55::Edge> edges;
+    Integer total=0;
     edges.reserve(i.size());
     for (R_xlen_t e = 0; e < i.size(); ++e) {
         if ((e & 16383) == 0) poll_path_interrupt();
@@ -133,6 +225,7 @@ Rcpp::List seurat_path_cpp(int n, Rcpp::IntegerVector i, Rcpp::IntegerVector j,
             Rcpp::stop("Invalid Seurat optimizer edge or weight index.");
         }
         edges.push_back({i[e] - 1, j[e] - 1, encoding.weights[type[e] - 1]});
+        total += 2 * edges.back().w;
     }
     // FindClusters reads the lower triangle in compressed-column order.
     // Our R adapter supplies the upper triangle; recover the native visit
@@ -140,15 +233,27 @@ Rcpp::List seurat_path_cpp(int n, Rcpp::IntegerVector i, Rcpp::IntegerVector j,
     std::sort(edges.begin(), edges.end(), [](const auto& a, const auto& b) {
         return std::tie(a.u, a.v) < std::tie(b.u, b.v);
     });
-    mml_s55::Optimizer optimizer(n, edges, encoding.scale, algorithm, modularity_fxn,
-                                 n_start, n_iter, random_seed);
-    // The optimizer owns its immutable adjacency. Release this temporary
-    // ordered edge list before allocating interval results.
-    std::vector<mml_s55::Edge>().swap(edges);
-
     auto limit = upper_limit(r_max);
     if (modularity_fxn == 2 && (!limit || *limit > 1)) limit = Rational(1);
-    return scan_intervals(optimizer, n, split_points, limit, workers, "seurat_exact_trace");
+    CapPlan plan{cap,merge,accelerate,accelerate && automatic,mml_s55::excluded_intervals(n,edges,encoding.scale,modularity_fxn,cap,merge,limit)};
+    auto run = [&](const auto& optimizer) {
+        std::vector<mml_s55::Edge>().swap(edges);
+        return scan_intervals(optimizer,n,split_points,limit,workers,"seurat_exact_trace",plan);
+    };
+    if (total < (Integer(1)<<63))
+        return run(mml_s55::CompactOptimizer(n,edges,encoding.scale,algorithm,modularity_fxn,n_start,n_iter,random_seed));
+    return run(mml_s55::Optimizer(n,edges,encoding.scale,algorithm,modularity_fxn,n_start,n_iter,random_seed));
+}
+
+// [[Rcpp::export(rng = false)]]
+Rcpp::List seurat_path_cpp(int n, Rcpp::IntegerVector i, Rcpp::IntegerVector j,
+                           Rcpp::IntegerVector type, Rcpp::NumericVector values,
+                           Rcpp::NumericVector overlap, int k,
+                           Rcpp::CharacterVector split_points, std::string r_max, int workers,
+                           int algorithm, int modularity_fxn, int n_start, int n_iter,
+                           int random_seed) {
+    return seurat_limited_cpp(n,i,j,type,values,overlap,k,split_points,r_max,workers,
+                              algorithm,modularity_fxn,n_start,n_iter,random_seed,0,true);
 }
 
 // [[Rcpp::export(rng = false)]]

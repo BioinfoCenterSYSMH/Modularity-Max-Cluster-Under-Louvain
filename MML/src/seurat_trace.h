@@ -19,10 +19,27 @@ struct Edge {
 // traces use the optimizer's own tie rules.
 struct Trace {
     const bool right;
+    const Rational start;
     bool differs_at_start = false;
 
     explicit Trace(const Rational& start, bool right_limit)
-        : right(right_limit), num(numerator(start)), den(denominator(start)) {}
+        : right(right_limit), start(start), num(numerator(start)), den(denominator(start)) {}
+
+    const Integer& numerator_at_start() const { return num; }
+    const Integer& denominator_at_start() const { return den; }
+
+    void bound(const Integer& n, const Integer& d) {
+        if (end_den == 0 || n * end_den < end_num * d) {
+            end_num = n;
+            end_den = d;
+        }
+    }
+
+    int order_bound(const Integer& n,const Integer& d) {
+        const int cmp=end_den==0 ? -1 : Integer(n*end_den).compare(end_num*d);
+        if (cmp<0) {end_num=n;end_den=d;}
+        return cmp;
+    }
 
     int compare(const Integer& a, const Integer& b) {
         if (b == 0) return a.sign();
@@ -39,10 +56,7 @@ struct Trace {
             // winning boundary once, after the optimizer has returned.
             const Integer candidate_num = sign > 0 ? a : -a;
             const Integer candidate_den = sign > 0 ? -b : b;
-            if (end_den == 0 || candidate_num * end_den < end_num * candidate_den) {
-                end_num = candidate_num;
-                end_den = candidate_den;
-            }
+            bound(candidate_num, candidate_den);
         }
         return sign;
     }

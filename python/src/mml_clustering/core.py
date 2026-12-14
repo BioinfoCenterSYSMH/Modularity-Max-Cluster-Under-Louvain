@@ -1,4 +1,4 @@
-"""MML Beta 13 on SciPy matrices and AnnData objects."""
+"""MML on SciPy matrices and AnnData objects."""
 import json
 import logging
 import math

@@ -9,7 +9,7 @@ validate_control_names <- function(x) {
 seurat_controls <- function(input) {
     defaults <- list(algorithm = 1L, modularity.fxn = 1L, n.start = 10L, n.iter = 10L,
                      random.seed = 0L, group.singletons = TRUE, resolution = 0.8,
-                     graph.name = NULL, cluster.name = NULL, verbose = TRUE,
+                     graph.name = NULL, cluster.name = NULL, verbose = TRUE, keep.raw = TRUE, accelerate = TRUE,
                      initial.membership = NULL, node.sizes = NULL, leiden_method = NULL,
                      leiden_objective_function = NULL, method = NULL,
                      temp.file.location = NULL, edge.file.name = NULL)
@@ -37,13 +37,14 @@ seurat_controls <- function(input) {
     if (!x$modularity.fxn %in% 1:2) stop("modularity.fxn must be 1 or 2.", call. = FALSE)
     for (field in c("n.start", "n.iter")) x[[field]] <- integer_setting(x[[field]], field, 1)
     x$random.seed <- integer_setting(x$random.seed, "random.seed", -.Machine$integer.max)
-    for (field in c("group.singletons", "verbose")) {
+    for (field in c("group.singletons", "verbose", "keep.raw", "accelerate")) {
         if (!identical(x[[field]], TRUE) && !identical(x[[field]], FALSE))
             stop(field, " must be TRUE or FALSE.", call. = FALSE)
     }
     leiden <- c("initial.membership", "node.sizes", "leiden_method", "leiden_objective_function")
     supplied <- leiden[!vapply(x[leiden], is.null, logical(1))]
     if (x$algorithm == 4L) {
+        if (!x$keep.raw) stop("keep.raw = FALSE requires Seurat Louvain algorithm 1 or 2.", call. = FALSE)
         if (!is.null(x$leiden_method) && !identical(x$leiden_method, "leidenbase"))
             stop("The exact Leiden engine supports leiden_method = 'leidenbase'.", call. = FALSE)
         if (!is.null(x$leiden_objective_function) && !identical(x$leiden_objective_function, "modularity"))
@@ -81,7 +82,7 @@ leiden_vector <- function(value, default, name, upper) {
 }
 
 seurat_enumeration <- function(vertices, cells, edges, values, encoding, ranges, requested,
-                               workers, cap, control, graph, has_diagonal) {
+                               workers, cap, control, graph, has_diagonal, automatic = FALSE) {
     n <- length(vertices)
     types <- match(edges$x, values)
     is_leiden <- control$algorithm == 4L
@@ -91,9 +92,11 @@ seurat_enumeration <- function(vertices, cells, edges, values, encoding, ranges,
         raw <- leiden_path_cpp(n, edges$i, edges$j, has_diagonal, ranges$split_points, ranges$r_max,
                               workers, control$n.iter, max(1L, control$random.seed), initial - 1L, sizes)
     } else {
-        raw <- seurat_path_cpp(n, edges$i, edges$j, types, values, encoding$overlap, encoding$k,
+        raw <- seurat_limited_cpp(n, edges$i, edges$j, types, values, encoding$overlap, encoding$k,
                                ranges$split_points, ranges$r_max, workers, control$algorithm,
-                               control$modularity.fxn, control$n.start, control$n.iter, control$random.seed)
+                               control$modularity.fxn, control$n.start, control$n.iter, control$random.seed,
+                               if (control$keep.raw) 0L else cap, control$group.singletons,
+                               control$accelerate, automatic)
     }
     # Seurat resets its seed before sampling recipients. Restore the caller's RNG and
     # pin R 4's default sampling algorithm; the C++ caller memoises draws by tie size.
@@ -105,17 +108,22 @@ seurat_enumeration <- function(vertices, cells, edges, values, encoding, ranges,
                                raw$membership, raw$intervals, control$group.singletons, cap,
                                control$resolution, requested, if (is_leiden) 1L else control$modularity.fxn,
                                choose_recipient)
-    raw_ids <- paste0("Raw", seq_len(ncol(raw$membership)))
-    colnames(raw$membership) <- raw_ids
     row_index <- match(cells, vertices)
-    raw_table <- data.frame(cell = cells, raw$membership[row_index, , drop = FALSE],
-                            row.names = cells, check.names = FALSE)
-    raw$intervals$n_clusters <- apply(raw$membership, 2L, max)[raw$intervals$partition]
-    raw$intervals$partition <- raw_ids[raw$intervals$partition]
-    path$raw <- list(partitions = raw_table, intervals = raw$intervals)
     path$search_plan <- raw$search_plan
+    path$search_plan$filtered_before_grouping <- path$filtered_before_grouping
     queries <- path$queries
-    queries$raw_partition <- raw_ids[queries$raw_partition]
+    if (control$keep.raw) {
+        raw_ids <- paste0("Raw", seq_len(ncol(raw$membership)))
+        colnames(raw$membership) <- raw_ids
+        raw_table <- data.frame(cell = cells, raw$membership[row_index, , drop = FALSE],
+                                row.names = cells, check.names = FALSE)
+        raw$intervals$n_clusters <- apply(raw$membership, 2L, max)[raw$intervals$partition]
+        raw$intervals$partition <- raw_ids[raw$intervals$partition]
+        path$raw <- list(partitions = raw_table, intervals = raw$intervals)
+        queries$raw_partition <- raw_ids[queries$raw_partition]
+    } else {
+        queries$raw_partition <- rep.int(NA_character_,nrow(queries))
+    }
     output_ids <- if (ncol(path$membership)) paste0("P", seq_len(ncol(path$membership))) else character()
     queries$partition <- output_ids[queries$partition]
     headers <- control$cluster.name
@@ -133,7 +141,8 @@ seurat_enumeration <- function(vertices, cells, edges, values, encoding, ranges,
     path$query_idents <- as.data.frame(columns, row.names = cells, check.names = FALSE,
                                        stringsAsFactors = FALSE)
     if (control$verbose) message(if (is_leiden) "Seurat Leiden " else "Seurat Louvain ",
-                                 control$algorithm, ": ", ncol(raw$membership),
-                                 " optimizer labelings, ", ncol(path$membership), " eligible partitions.")
+                                 control$algorithm, ": ", if (control$keep.raw)
+                                     paste0(ncol(raw$membership), " optimizer labelings, "),
+                                 ncol(path$membership), " eligible partitions.")
     path
 }

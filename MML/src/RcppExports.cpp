@@ -115,6 +115,26 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// enumerate_capped_columns_cpp
+Rcpp::List enumerate_capped_columns_cpp(int n, Rcpp::IntegerVector i, Rcpp::IntegerVector j, Rcpp::IntegerVector type, Rcpp::NumericVector values, Rcpp::NumericVector overlap, int k, Rcpp::CharacterVector split_points, std::string r_max, int workers, int max_clusters);
+RcppExport SEXP _MML_enumerate_capped_columns_cpp(SEXP nSEXP, SEXP iSEXP, SEXP jSEXP, SEXP typeSEXP, SEXP valuesSEXP, SEXP overlapSEXP, SEXP kSEXP, SEXP split_pointsSEXP, SEXP r_maxSEXP, SEXP workersSEXP, SEXP max_clustersSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< int >::type n(nSEXP);
+    Rcpp::traits::input_parameter< Rcpp::IntegerVector >::type i(iSEXP);
+    Rcpp::traits::input_parameter< Rcpp::IntegerVector >::type j(jSEXP);
+    Rcpp::traits::input_parameter< Rcpp::IntegerVector >::type type(typeSEXP);
+    Rcpp::traits::input_parameter< Rcpp::NumericVector >::type values(valuesSEXP);
+    Rcpp::traits::input_parameter< Rcpp::NumericVector >::type overlap(overlapSEXP);
+    Rcpp::traits::input_parameter< int >::type k(kSEXP);
+    Rcpp::traits::input_parameter< Rcpp::CharacterVector >::type split_points(split_pointsSEXP);
+    Rcpp::traits::input_parameter< std::string >::type r_max(r_maxSEXP);
+    Rcpp::traits::input_parameter< int >::type workers(workersSEXP);
+    Rcpp::traits::input_parameter< int >::type max_clusters(max_clustersSEXP);
+    rcpp_result_gen = Rcpp::wrap(enumerate_capped_columns_cpp(n, i, j, type, values, overlap, k, split_points, r_max, workers, max_clusters));
+    return rcpp_result_gen;
+END_RCPP
+}
 // enumerate_path_cpp
 Rcpp::List enumerate_path_cpp(int n, Rcpp::IntegerVector i, Rcpp::IntegerVector j, Rcpp::IntegerVector type, Rcpp::NumericVector values, Rcpp::NumericVector overlap, int k);
 RcppExport SEXP _MML_enumerate_path_cpp(SEXP nSEXP, SEXP iSEXP, SEXP jSEXP, SEXP typeSEXP, SEXP valuesSEXP, SEXP overlapSEXP, SEXP kSEXP) {
@@ -152,6 +172,103 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< int >::type fxn(fxnSEXP);
     Rcpp::traits::input_parameter< Rcpp::Function >::type sample_tie(sample_tieSEXP);
     rcpp_result_gen = Rcpp::wrap(seurat_results_cpp(n, i, j, type, values, overlap, k, raw, intervals, group_singletons, cap, points, r_max, fxn, sample_tie));
+    return rcpp_result_gen;
+END_RCPP
+}
+// cp_open_cpp
+Rcpp::List cp_open_cpp(Rcpp::List graph, std::string lower, std::string upper, Rcpp::CharacterVector splits, int units, int cap);
+RcppExport SEXP _MML_cp_open_cpp(SEXP graphSEXP, SEXP lowerSEXP, SEXP upperSEXP, SEXP splitsSEXP, SEXP unitsSEXP, SEXP capSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< Rcpp::List >::type graph(graphSEXP);
+    Rcpp::traits::input_parameter< std::string >::type lower(lowerSEXP);
+    Rcpp::traits::input_parameter< std::string >::type upper(upperSEXP);
+    Rcpp::traits::input_parameter< Rcpp::CharacterVector >::type splits(splitsSEXP);
+    Rcpp::traits::input_parameter< int >::type units(unitsSEXP);
+    Rcpp::traits::input_parameter< int >::type cap(capSEXP);
+    rcpp_result_gen = Rcpp::wrap(cp_open_cpp(graph, lower, upper, splits, units, cap));
+    return rcpp_result_gen;
+END_RCPP
+}
+// cp_tile_cpp
+Rcpp::List cp_tile_cpp(SEXP ptr, int ix, int workers);
+RcppExport SEXP _MML_cp_tile_cpp(SEXP ptrSEXP, SEXP ixSEXP, SEXP workersSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< SEXP >::type ptr(ptrSEXP);
+    Rcpp::traits::input_parameter< int >::type ix(ixSEXP);
+    Rcpp::traits::input_parameter< int >::type workers(workersSEXP);
+    rcpp_result_gen = Rcpp::wrap(cp_tile_cpp(ptr, ix, workers));
+    return rcpp_result_gen;
+END_RCPP
+}
+// cp_merge_open_cpp
+SEXP cp_merge_open_cpp(int n, std::string total);
+RcppExport SEXP _MML_cp_merge_open_cpp(SEXP nSEXP, SEXP totalSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< int >::type n(nSEXP);
+    Rcpp::traits::input_parameter< std::string >::type total(totalSEXP);
+    rcpp_result_gen = Rcpp::wrap(cp_merge_open_cpp(n, total));
+    return rcpp_result_gen;
+END_RCPP
+}
+// cp_merge_add_cpp
+void cp_merge_add_cpp(SEXP ptr, Rcpp::List block);
+RcppExport SEXP _MML_cp_merge_add_cpp(SEXP ptrSEXP, SEXP blockSEXP) {
+BEGIN_RCPP
+    Rcpp::traits::input_parameter< SEXP >::type ptr(ptrSEXP);
+    Rcpp::traits::input_parameter< Rcpp::List >::type block(blockSEXP);
+    cp_merge_add_cpp(ptr, block);
+    return R_NilValue;
+END_RCPP
+}
+// cp_merge_finish_cpp
+Rcpp::List cp_merge_finish_cpp(SEXP ptr);
+RcppExport SEXP _MML_cp_merge_finish_cpp(SEXP ptrSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< SEXP >::type ptr(ptrSEXP);
+    rcpp_result_gen = Rcpp::wrap(cp_merge_finish_cpp(ptr));
+    return rcpp_result_gen;
+END_RCPP
+}
+// cp_score_numerators_cpp
+Rcpp::CharacterVector cp_score_numerators_cpp(Rcpp::CharacterVector exact, std::string total);
+RcppExport SEXP _MML_cp_score_numerators_cpp(SEXP exactSEXP, SEXP totalSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< Rcpp::CharacterVector >::type exact(exactSEXP);
+    Rcpp::traits::input_parameter< std::string >::type total(totalSEXP);
+    rcpp_result_gen = Rcpp::wrap(cp_score_numerators_cpp(exact, total));
+    return rcpp_result_gen;
+END_RCPP
+}
+// seurat_limited_cpp
+Rcpp::List seurat_limited_cpp(int n, Rcpp::IntegerVector i, Rcpp::IntegerVector j, Rcpp::IntegerVector type, Rcpp::NumericVector values, Rcpp::NumericVector overlap, int k, Rcpp::CharacterVector split_points, std::string r_max, int workers, int algorithm, int modularity_fxn, int n_start, int n_iter, int random_seed, int cap, bool merge, bool accelerate, bool automatic);
+RcppExport SEXP _MML_seurat_limited_cpp(SEXP nSEXP, SEXP iSEXP, SEXP jSEXP, SEXP typeSEXP, SEXP valuesSEXP, SEXP overlapSEXP, SEXP kSEXP, SEXP split_pointsSEXP, SEXP r_maxSEXP, SEXP workersSEXP, SEXP algorithmSEXP, SEXP modularity_fxnSEXP, SEXP n_startSEXP, SEXP n_iterSEXP, SEXP random_seedSEXP, SEXP capSEXP, SEXP mergeSEXP, SEXP accelerateSEXP, SEXP automaticSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< int >::type n(nSEXP);
+    Rcpp::traits::input_parameter< Rcpp::IntegerVector >::type i(iSEXP);
+    Rcpp::traits::input_parameter< Rcpp::IntegerVector >::type j(jSEXP);
+    Rcpp::traits::input_parameter< Rcpp::IntegerVector >::type type(typeSEXP);
+    Rcpp::traits::input_parameter< Rcpp::NumericVector >::type values(valuesSEXP);
+    Rcpp::traits::input_parameter< Rcpp::NumericVector >::type overlap(overlapSEXP);
+    Rcpp::traits::input_parameter< int >::type k(kSEXP);
+    Rcpp::traits::input_parameter< Rcpp::CharacterVector >::type split_points(split_pointsSEXP);
+    Rcpp::traits::input_parameter< std::string >::type r_max(r_maxSEXP);
+    Rcpp::traits::input_parameter< int >::type workers(workersSEXP);
+    Rcpp::traits::input_parameter< int >::type algorithm(algorithmSEXP);
+    Rcpp::traits::input_parameter< int >::type modularity_fxn(modularity_fxnSEXP);
+    Rcpp::traits::input_parameter< int >::type n_start(n_startSEXP);
+    Rcpp::traits::input_parameter< int >::type n_iter(n_iterSEXP);
+    Rcpp::traits::input_parameter< int >::type random_seed(random_seedSEXP);
+    Rcpp::traits::input_parameter< int >::type cap(capSEXP);
+    Rcpp::traits::input_parameter< bool >::type merge(mergeSEXP);
+    Rcpp::traits::input_parameter< bool >::type accelerate(accelerateSEXP);
+    Rcpp::traits::input_parameter< bool >::type automatic(automaticSEXP);
+    rcpp_result_gen = Rcpp::wrap(seurat_limited_cpp(n, i, j, type, values, overlap, k, split_points, r_max, workers, algorithm, modularity_fxn, n_start, n_iter, random_seed, cap, merge, accelerate, automatic));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -208,8 +325,16 @@ static const R_CallMethodDef CallEntries[] = {
     {"_MML_enumerate_interval_cpp", (DL_FUNC) &_MML_enumerate_interval_cpp, 10},
     {"_MML_enumerate_parallel_cpp", (DL_FUNC) &_MML_enumerate_parallel_cpp, 10},
     {"_MML_enumerate_capped_parallel_cpp", (DL_FUNC) &_MML_enumerate_capped_parallel_cpp, 11},
+    {"_MML_enumerate_capped_columns_cpp", (DL_FUNC) &_MML_enumerate_capped_columns_cpp, 11},
     {"_MML_enumerate_path_cpp", (DL_FUNC) &_MML_enumerate_path_cpp, 7},
     {"_MML_seurat_results_cpp", (DL_FUNC) &_MML_seurat_results_cpp, 15},
+    {"_MML_cp_open_cpp", (DL_FUNC) &_MML_cp_open_cpp, 6},
+    {"_MML_cp_tile_cpp", (DL_FUNC) &_MML_cp_tile_cpp, 3},
+    {"_MML_cp_merge_open_cpp", (DL_FUNC) &_MML_cp_merge_open_cpp, 2},
+    {"_MML_cp_merge_add_cpp", (DL_FUNC) &_MML_cp_merge_add_cpp, 2},
+    {"_MML_cp_merge_finish_cpp", (DL_FUNC) &_MML_cp_merge_finish_cpp, 1},
+    {"_MML_cp_score_numerators_cpp", (DL_FUNC) &_MML_cp_score_numerators_cpp, 2},
+    {"_MML_seurat_limited_cpp", (DL_FUNC) &_MML_seurat_limited_cpp, 19},
     {"_MML_seurat_path_cpp", (DL_FUNC) &_MML_seurat_path_cpp, 15},
     {"_MML_leiden_path_cpp", (DL_FUNC) &_MML_leiden_path_cpp, 11},
     {NULL, NULL, 0}

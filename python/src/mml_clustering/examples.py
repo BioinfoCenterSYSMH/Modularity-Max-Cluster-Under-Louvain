@@ -25,7 +25,7 @@ def load_example(name="ten_cells"):
 
 
 def verify_example(name="ten_cells", *, workers=None):
-    """Enumerate and compare every membership, interval, score and recommendation with R Beta 10."""
+    """Enumerate and compare every membership, interval, score and recommendation with the frozen R reference."""
     graph,cells,k = load_example(name)
     result = enumerate_louvain(graph,cell_names=cells,k=k,max_clusters=math.inf,workers=workers)
     with gzip.open(Path(__file__).with_name("data")/(name+".json.gz"),"rt",encoding="utf8") as f:

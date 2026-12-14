@@ -2,7 +2,35 @@
 
 **English** · [简体中文](methods.zh-CN.md)
 
-MML v0.3.0 enumerates 975 distinct partitions of the same 498 HESC cells. Each column of the membership matrix assigns a cluster to every cell. Each criterion is maximized over the partitions that meet its scoring requirements. All maxima use the scores before display rounding. [All candidate scores](partition-scores.csv) · [Cell assignments of all winners](winning-memberships.csv)
+How does the score affect your choice of clusters? MML found 975 ways to group 498 cells from a human embryonic stem cell differentiation study. **P6 (8 clusters)** has the highest mean silhouette and classical modularity. **P8 (9 clusters)** agrees most closely with the nine reference classes. Compare their cell labels in [winning-memberships.csv](winning-memberships.csv).
+
+## Rank the 975 partitions
+
+Download [partition-scores.csv](partition-scores.csv) and run either example in its folder. Both show the top three partitions by mean silhouette without installing extra packages. Higher scores are better for all five criteria. Each example skips rows with a missing score only for the criterion you choose.
+
+### R
+
+```r
+scores <- read.csv("partition-scores.csv")
+metric <- "silhouette_mean"
+ranked <- order(scores[[metric]], decreasing = TRUE, na.last = NA)
+scores[head(ranked, 3), c("partition", "n_clusters", metric)]
+```
+
+### Python
+
+```python
+import csv
+
+metric = "silhouette_mean"
+with open("partition-scores.csv", encoding="utf-8", newline="") as f:
+    rows = [row for row in csv.DictReader(f) if row[metric]]
+rows.sort(key=lambda row: float(row[metric]), reverse=True)
+for row in rows[:3]:
+    print(row["partition"], row["n_clusters"], row[metric])
+```
+
+You should see **P6, P5, P11** in that order. P6 has a mean silhouette of 0.521489. Change `metric` to `"ARI_reference"`, `"classical_Q"`, `"rogue_weighted_mean"` or `"sccaf_accuracy"` to compare other rankings. Only ARI needs the reference classes. The examples sort before rounding. When scores tie for first place, all tied partitions are winners.
 
 ## Each criterion measures a different property
 
@@ -13,10 +41,24 @@ MML v0.3.0 enumerates 975 distinct partitions of the same 498 HESC cells. Each c
 
 ## Reproducing the results
 
-From a checkout of this repository, run the commands below in `docs/hesc` after installing MML v0.3.0. The MML example supplies the ordered membership columns. The scripts use the original HESC expression data and PCA coordinates for the expression- and distance-based scores. The public inputs to ROGUE and SCCAF are checked against pinned checksums. [MML installation and ARI example](../../README.md) · [HESC expression object](https://github.com/BioinfoCenterSYSMH/SUN-Project/blob/fce0623bb02f3e6292a9421c0af23acfc6a0abc7/data/hesc_demo.rda)
+[Install MML for R](../../README.md) and run the commands below from `docs/hesc` in a local copy of this repository. The graph and labels bundled with MML 0.3.1.9080 are identical to those used in the original analysis. Each column of the label matrix assigns every cell to a cluster for one partition. [The data loader](hesc_data.R) checks the SHA-256 digest of each input it reads.
+
+### Recalculate mean silhouette locally
+
+With the R package `cluster` installed, run
+
+```sh
+Rscript score_silhouette.R hesc-pca.csv silhouette_scores.csv
+```
+
+Compare `mean_silhouette_width` in the output with `silhouette_mean` in the score table, matching by `partition`. With MML 0.3.1.9080, all 974 defined scores agreed to within 10⁻¹². In P975 every cell forms its own cluster, so both tables leave that score blank.
+
+### Recalculate ROGUE and SCCAF from expression data
+
+The preparation scripts download and verify the original expression inputs for ROGUE and SCCAF. [HESC expression object](https://github.com/BioinfoCenterSYSMH/SUN-Project/blob/fce0623bb02f3e6292a9421c0af23acfc6a0abc7/data/hesc_demo.rda)
 
 ```r
-install.packages(c("cluster", "data.table", "digest", "dplyr", "R.utils", "remotes", "tibble"))
+install.packages(c("data.table", "digest", "dplyr", "R.utils", "remotes", "tibble"))
 remotes::install_github("PaulingLiu/ROGUE@6e1c8f9ee419c8c323ce9816841f78545dc17bf9")
 ```
 
@@ -28,10 +70,8 @@ Rscript prepare_sccaf.R sccaf_input
 python -m pip install numpy==1.26.4 scipy==1.14.0 scikit-learn==1.4.2
 python -m pip download --no-deps --dest deps SCCAF==0.0.10
 python score_sccaf.py --data sccaf_input --deps deps --workers 2
-
-Rscript score_silhouette.R hesc-pca.csv silhouette_scores.csv
 ```
 
 The score CSV gives one row per partition. A blank score and its status identify a candidate outside that metric’s scoring domain. The three `sccaf_correct_seed*` columns give correct predictions out of 249 per split. `first_r_lower` is the exact lower endpoint of the partition’s first interval. `first_r_included` records whether the partition is attained at that endpoint.
 
-[R package for reproducing the v0.3.0 analysis](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/tag/v0.3.0)
+[R package used for the original analysis (v0.3.0)](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/tag/v0.3.0)
