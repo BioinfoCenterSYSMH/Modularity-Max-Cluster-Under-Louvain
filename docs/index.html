@@ -1,13 +1,372 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="MML traces the resolution path of deterministic Louvain clustering on Jaccard shared-nearest-neighbor graphs."><title>MML | Maximum Modularity in Louvain</title><style>
-:root{color-scheme:light;--ink:#183c32;--line:#c6d1c4;--paper:#fafaf4;--rust:#a84621}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.56 'Source Sans 3','Segoe UI',sans-serif}main,nav,footer{max-width:1120px;margin:auto;padding:0 clamp(18px,5vw,58px)}nav{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:20px;padding-bottom:20px;border-bottom:1px solid var(--line)}a{color:var(--ink);text-underline-offset:4px}nav strong{font:700 25px Georgia,serif}nav span{display:flex;gap:22px;flex-wrap:wrap}nav a{font-size:15px}.hero{padding:clamp(40px,6vw,80px) 0 42px}.hero h1,h2{font-family:'STIX Two Text',Georgia,serif;font-weight:normal;letter-spacing:-.045em;line-height:1.05}.hero h1{font-size:clamp(45px,7vw,90px);margin:0;max-width:900px}.authors{color:var(--rust);margin:20px 0}.lead{max-width:750px;font-size:clamp(20px,2.3vw,27px);line-height:1.38}.buttons{display:flex;gap:10px;flex-wrap:wrap}.buttons a{border:1px solid var(--ink);padding:8px 18px;border-radius:3px;text-decoration:none}.buttons a:first-child{background:var(--ink);color:white}section{padding:34px 0;border-top:1px solid var(--line)}h2{font-size:clamp(32px,4vw,47px);margin:0 0 20px}h3{font-size:20px}p{max-width:78ch}.pair{display:grid;grid-template-columns:1fr 1.25fr;gap:4vw;align-items:center}figure{margin:0}svg{width:100%;height:auto}figcaption,footer{font-size:14px}table{width:100%;border-collapse:collapse}th,td{padding:9px 6px;text-align:left;border-bottom:1px solid var(--line)}th{font-weight:600}.scroll{overflow-x:auto}pre{padding:20px;border-left:3px solid var(--rust);background:#eef1e8;overflow:auto}footer{padding-top:22px;padding-bottom:38px}.links{display:flex;flex-wrap:wrap;gap:20px}@media(max-width:700px){.pair{grid-template-columns:1fr}nav span{gap:10px}pre{font-size:13px}}
-</style></head><body><nav aria-label="Sections"><strong>MML</strong><span><a href="#method">Method</a><a href="#results">Results</a><a href="#code">Code</a></span></nav>
-<main><header class="hero"><h1>Maximum Modularity<br>in Louvain</h1><p class="authors">Junbo Wang · Guobin Li · Jianyou Liao</p><p class="lead">Which clusterings can Louvain return as its resolution changes? MML traces every reachable final partition under fixed decision rules on a Jaccard shared-nearest-neighbor graph.</p><div class="buttons"><a href="https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/">Source code</a><a href="https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/132050c/docs/MATHEMATICAL_PROOF.md">Mathematical proof</a><a href="https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/tree/132050c/downloads/MML-Beta13">Beta 13 downloads</a></div></header>
-<section id="method"><h2>Following the decisions</h2><p>At each step, the gain from a candidate move is a straight line in the resolution parameter. Where two lines cross, the preferred move may change. MML follows the branches through community contraction and checks the exact crossing as well as its right-hand side. In the ten-cell example, one partition occurs only at <strong>r = 45/17</strong>.</p><p>With equal-size neighborhoods of fixed size <i>k</i>, symmetric pruning and the specified deterministic Louvain rules, the dense reference algorithm has a polynomial unit-cost exact-arithmetic operation bound. The package records interval endpoints and scores the retained partitions. Set the cluster cap to infinity to retain every cluster count.</p><a href="https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/tree/132050c/lean">Formal specification and Lean proofs</a></section>
-<section id="results"><h2>One graph, different choices</h2><p>In Beta 13, on the HESC graph, 498 cells yield 975 distinct partitions across 992 resolution intervals. Which one to select depends on the research question.</p><div class="scroll"><table><thead><tr><th>Selection criterion</th><th>Partition</th><th>Clusters</th><th>Classical Q</th><th>Reference ARI</th></tr></thead><tbody><tr><td>Classical modularity or silhouette</td><td>P6</td><td>8</td><td>0.86335</td><td>0.93096</td></tr><tr><td>Agreement with reference labels</td><td>P8</td><td>9</td><td>0.85322</td><td>0.97390</td></tr></tbody></table></div><p>Reference ARI uses known annotations. Each criterion is evaluated on its eligible candidates. <a href="https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/132050c/docs/hesc/methods.md">Scoring rules</a> · <a href="https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/132050c/docs/hesc/partition-scores.csv">Candidate scores</a></p></section>
-<section class="pair"><div><h2>Runtime on prebuilt graphs</h2><p>The authors report 84,509 partitions at 20,000 fibroblast cells, with 45.8 minutes spent in enumeration. Measurements use four workers and <i>k</i> = 20, with every cluster count retained.</p><a href="https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/132050c/validation/BETA13_BENCHMARK.md">Benchmark settings</a></div><figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 320" role="img" aria-labelledby="chart-title chart-desc"><title id="chart-title">Enumeration time on fibroblast graphs</title><desc id="chart-desc">Four workers, k=20. Engine time rises from 2.88 seconds at 1,000 cells to 2,750.26 seconds at 20,000 cells. Both axes are logarithmic.</desc><rect width="620" height="320" fill="#f5f5ec"/><g font-family="Arial,sans-serif" font-size="14" fill="#294439"><text x="22" y="25">Engine time (s)</text><path d="M68 245H565" stroke="#c9d1be"/><text x="59" y="250" text-anchor="end">1</text><path d="M68 187H565" stroke="#c9d1be"/><text x="59" y="192" text-anchor="end">10</text><path d="M68 129H565" stroke="#c9d1be"/><text x="59" y="134" text-anchor="end">100</text><path d="M68 71H565" stroke="#c9d1be"/><text x="59" y="76" text-anchor="end">1000</text><polyline fill="none" stroke="#33705b" stroke-width="3" points="72,218.39471728290792 321.81826176142397,124.1122014746807 429.4091308807119,84.74512510652559 537,45.51631225983036"/><circle cx="72" cy="218.39471728290792" r="5" fill="#b34d21"/><text x="82" y="206.39471728290792" text-anchor="start">2.88</text><text x="72" y="274" text-anchor="middle">1k</text><circle cx="321.81826176142397" cy="124.1122014746807" r="5" fill="#b34d21"/><text x="321.81826176142397" y="112.1122014746807" text-anchor="middle">121.42</text><text x="321.81826176142397" y="274" text-anchor="middle">5k</text><circle cx="429.4091308807119" cy="84.74512510652559" r="5" fill="#b34d21"/><text x="429.4091308807119" y="72.74512510652559" text-anchor="middle">579.45</text><text x="429.4091308807119" y="274" text-anchor="middle">10k</text><circle cx="537" cy="45.51631225983036" r="5" fill="#b34d21"/><text x="537" y="33.51631225983036" text-anchor="middle">2750.26</text><text x="537" y="274" text-anchor="middle">20k</text><text x="305" y="307" text-anchor="middle">Cells · logarithmic axes</text></g></svg><figcaption>Beta 13 enumeration engine. The 5,000-cell point averages two runs. <a href="https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/132050c/docs/benchmarks/beta13-runtime-fit.tsv">Source data</a></figcaption></figure></section>
-<section id="code"><h2>Try the ten-cell example</h2><p>Install the Python package, then compare the output against the bundled reference and inspect the singleton resolution interval.</p><pre><code>from mml_clustering import verify_example
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>MML · Clustering without a resolution grid</title>
+  <meta name="description" content="Explore the exact Louvain and Leiden resolution paths on a fixed graph. Compare cell memberships, try a grid and reproduce the results in R or Python.">
+  <meta property="og:title" content="MML · Clustering without a resolution grid">
+  <meta property="og:description" content="Which clusterings does a grid miss? Explore the resolution path of 498 cells and compare the groups against their reference labels.">
+  <meta property="og:image" content="https://bioinfocentersysmh.github.io/Modularity-Max-Cluster-Under-Louvain/hesc/scanpy-p8.png">
+  <link rel="alternate" hreflang="en" href="index.html">
+  <link rel="alternate" hreflang="zh-CN" href="index.zh-CN.html">
+  <link rel="stylesheet" href="research/page.css">
+  <script src="research/data.js" defer></script>
+  <script src="research/page.js" defer></script>
+</head>
+<body id="top">
+  <a href="#content" class="skip">Skip to content</a>
+  <header class="mast">
+    <div class="wrap bar">
+      <a href="#top" class="brand" aria-label="MML home">
+        <svg viewBox="0 0 36 32" aria-hidden="true">
+          <path d="M4 24 12 6 24 26 32 8M4 24 24 26M12 6 32 8" fill="none" stroke="currentColor" stroke-width="1.6"/>
+          <circle cx="4" cy="24" r="3.9"/><circle cx="12" cy="6" r="4.5"/>
+          <circle cx="24" cy="26" r="4.5"/><circle cx="32" cy="8" r="3.9"/>
+        </svg>MML
+      </a>
+      <nav aria-label="Project sections">
+        <a href="#explore">Resolution path</a>
+        <a href="#cells">Cell groups</a>
+        <a href="#domains">Beyond cells</a>
+        <a href="#method">Theory</a>
+        <a href="#code">Reproduce</a>
+      </nav>
+      <div class="utilities">
+        <a id="language" lang="zh-CN" href="index.zh-CN.html">简体中文</a>
+        <a class="external" href="https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain">GitHub</a>
+      </div>
+    </div>
+  </header>
 
-result = verify_example("ten_cells", workers=1)
-intervals = result.intervals
-print(intervals.loc[intervals.lower == intervals.upper])</code></pre><div class="links"><a href="https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/main/python/README.md">Python installation</a><a href="https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/main/MML/README.md">R and Seurat</a><a href="https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/main/README.zh-CN.md">中文项目说明</a></div></section></main><footer>Experimental results are from MML Beta 13 at <a href="https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/commit/132050c">commit 132050c</a>. The installation guides follow the current main branch. Manuscript in preparation.</footer></body></html>
+  <main id="content" class="wrap">
+    <div class="hero">
+      <div class="intro">
+        <h1>Clustering without a resolution grid</h1>
+        <p class="lead">Which groups can Louvain or Leiden find as the resolution changes? MML lists every distinct result and its exact resolution intervals for a fixed graph and fixed decision rules.</p>
+        <p class="authors">
+          <a href="mailto:1124315977@qq.com">Junbo Wang</a> ·
+          <a href="mailto:434471183@qq.com">Guobin Li</a> ·
+          <a href="https://github.com/Dofta">Ding Yuepeng</a> ·
+          <a href="mailto:liaojy3@mail.sysu.edu.cn">Jianyou Liao</a>
+        </p>
+        <div class="actions">
+          <a class="action" href="#explore">Explore the results <span aria-hidden="true">↓</span></a>
+          <a href="#code">Start with R or Python</a>
+        </div>
+      </div>
+      <figure id="path" class="path">
+        <div class="figure-head">
+          <span>HESC · 498 cells · Simple Louvain</span>
+          <strong id="hero-count">P8 · 9 clusters</strong>
+        </div>
+        <div id="hero-map" class="hero-map">
+          <img src="hesc/scanpy-p8.png" alt="UMAP of the nine clusters in P8">
+        </div>
+        <fieldset class="controls hero-picks live">
+          <legend>Resolution <i>r</i></legend>
+          <div class="options" id="hero-presets">
+            <button data-tick="12">0.012</button>
+            <button data-tick="100">0.1</button>
+            <button data-tick="2800">2.8</button>
+            <button data-tick="2900" aria-pressed="true">2.9</button>
+            <button data-tick="3000">3.0</button>
+          </div>
+        </fieldset>
+        <div class="slider-line live">
+          <span>0</span>
+          <input id="resolution" type="range" aria-label="Resolution on the HESC graph" min="0" max="4200" value="2900">
+          <span>4.2</span>
+        </div>
+        <figcaption>
+          <div id="hero-interval" aria-live="polite">P8 · Fixed UMAP coordinates</div>
+          Each dot is a cell. P1, P2, … identify distinct clusterings.
+        </figcaption>
+      </figure>
+    </div>
+
+    <section id="explore">
+      <span id="results" class="anchor"></span>
+      <p class="eyebrow">01　/　Resolution path</p>
+      <h2>Which clusterings does a grid miss?</h2>
+      <p class="intro-text">In a study of human embryonic stem cell differentiation (HESC), ten evenly spaced resolutions from 0.1 to 1 all give the same eight clusters. The full interval from 0 to 1 contains six distinct clusterings. A narrow five-cluster solution appears near 0.012.</p>
+      <figure class="experiment live" id="grid">
+        <div class="toolbar">
+          <fieldset class="controls">
+            <legend>Grid step</legend>
+            <div class="options" id="grid-steps">
+              <button data-step="100" aria-pressed="true">0.1</button><button data-step="50">0.05</button>
+              <button data-step="10">0.01</button><button data-step="5">0.005</button>
+              <button data-step="2">0.002</button><button data-step="1">0.001</button>
+            </div>
+          </fieldset>
+          <label class="check"><input type="checkbox" id="include-zero">Include zero</label>
+        </div>
+        <div class="key-result" id="grid-result" aria-live="polite"></div>
+        <div id="grid-plot"></div>
+        <div class="legend">
+          <span><i class="swatch hit"></i>Found by the grid</span>
+          <span><i class="swatch missed"></i>Missed by the grid</span>
+          <span><i class="sample"></i>Sample position</span>
+        </div>
+        <figcaption id="grid-note"></figcaption>
+      </figure>
+      <div class="two-notes">
+        <div>
+          <h3>Where the grid starts matters</h3>
+          <p>The grid starts at the first positive step unless zero is selected. With a step of 0.005, the points 0.010 and 0.015 still straddle the entire P3 interval. The bands show the intervals returned by MML.</p>
+        </div>
+        <div>
+          <h3>What lies beyond 1?</h3>
+          <p>Across all nonnegative resolutions, MML finds <strong>975 distinct clusterings in 992 intervals</strong>. Some clusterings recur. This run used Simple Louvain on a fixed Jaccard shared nearest neighbor (SNN) graph with 20 neighbors and no cluster cap.</p>
+        </div>
+      </div>
+      <div class="sources">
+        <a href="https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/main/docs/grid.md">Reproduce the grid comparison</a>
+        <a href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE85066">Study data · GSE85066</a>
+        <a href="https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/main/docs/hesc/README.md">Graph and UMAP data</a>
+      </div>
+    </section>
+
+    <section id="cells">
+      <p class="eyebrow">02　/　Cell memberships</p>
+      <h2>Which cells form the ninth cluster?</h2>
+      <p class="intro-text">P6 ranks first by classical modularity (Q) and mean silhouette. P8 agrees most closely with the nine reference classes. The two solutions differ in how they group 20 cells. All three plots use the same UMAP coordinates so that only the labels change.</p>
+      <figure id="comparison" class="experiment">
+        <fieldset class="controls live">
+          <legend>Highlight</legend>
+          <div class="options" id="focus">
+            <button data-focus="all">All 498 cells</button>
+            <button data-focus="group" aria-pressed="true">P6 cluster 7 · 83</button>
+            <button data-focus="moved">20 reassigned cells</button>
+          </div>
+        </fieldset>
+        <div class="trio">
+          <figure>
+            <h3>P6 · 8 clusters</h3>
+            <p>Q = 0.86335　ARI = 0.93096</p>
+            <div class="map" id="map-p6"><img loading="lazy" src="hesc/scanpy-p6.png" alt="P6 cell assignments"></div>
+            <figcaption>Cluster 7 contains 83 cells.</figcaption>
+          </figure>
+          <figure>
+            <h3>P8 · 9 clusters</h3>
+            <p>Q = 0.85322　ARI = 0.97390</p>
+            <div class="map" id="map-p8"><img loading="lazy" src="hesc/scanpy-p8.png" alt="P8 cell assignments"></div>
+            <figcaption>63 remain in cluster 7. The other 20 form cluster 9.</figcaption>
+          </figure>
+          <figure>
+            <h3>Reference labels</h3>
+            <p>Nine annotated classes</p>
+            <div class="map" id="map-ref"></div>
+            <figcaption>All 20 cells in cluster 9 carry the MPS3 label.</figcaption>
+          </figure>
+        </div>
+        <div class="legend" id="map-key"></div>
+        <figcaption id="focus-note" aria-live="polite"></figcaption>
+      </figure>
+      <p class="note">Of the 22 cells labeled MPS3, 20 fall in P8 cluster 9 and two remain in cluster 7. We used these same labels to select P8 by adjusted Rand index (ARI), so this comparison measures agreement within this dataset. Independent biological validation would require additional evidence.</p>
+      <div id="nine" class="split inset">
+        <div>
+          <h3 class="subhead">Nine clusters, six ways</h3>
+          <p>The full path contains six different nine-cluster solutions. At resolutions 2.8, 2.9 and 3.0, the sequence is <strong>P7 → P8 → P7</strong>. A single cell switches between clusters 7 and 9. Cluster count alone hides this change.</p>
+          <fieldset class="controls live">
+            <legend>Resolution <i>r</i></legend>
+            <div id="nine-picks" class="options">
+              <button data-nine="2800" aria-pressed="true">2.8</button>
+              <button data-nine="2900">2.9</button>
+              <button data-nine="3000">3.0</button>
+            </div>
+          </fieldset>
+          <p class="live" id="pivot-readout" aria-live="polite"></p>
+        </div>
+        <figure class="live">
+          <div id="pivot-map"></div>
+          <figcaption>UMAP detail · The 83 cells originally in P6 cluster 7. The ring identifies the cell that changes groups.</figcaption>
+        </figure>
+      </div>
+      <div class="sources">
+        <a href="https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/main/docs/hesc/methods.md">Five scoring criteria</a>
+        <a href="hesc/partition-scores.csv">All 975 scores (CSV)</a>
+        <a href="hesc/winning-memberships.csv">Cell memberships (CSV)</a>
+        <a href="hesc/SUN-LICENSE.txt">SUN data license</a>
+      </div>
+    </section>
+
+    <section id="domains">
+      <p class="eyebrow">03　/　Beyond single cells</p>
+      <h2>Handwritten digits and human activity</h2>
+      <p class="intro-text">How many distinct clusterings can sampling recover on a fixed graph? Each dataset uses a 20-neighbor Jaccard SNN graph and a fixed vertex order. We count all clusterings in the closed range [0, 6], with no cluster cap.</p>
+      <figure class="experiment live" id="coverage">
+        <div class="toolbar">
+          <fieldset class="controls">
+            <legend>Sampling</legend>
+            <div class="options" id="methods">
+              <button data-method="grid" aria-pressed="true">Uniform grid</button>
+              <button data-method="adaptive">Adaptive</button>
+            </div>
+          </fieldset>
+          <fieldset class="controls">
+            <legend>Points</legend>
+            <div class="options" id="budgets">
+              <button data-budget="61">61</button><button data-budget="601" aria-pressed="true">601</button>
+            </div>
+          </fieldset>
+        </div>
+        <div class="datasets" aria-live="polite">
+          <div>
+            <h3>Digits</h3>
+            <p>1,797 handwritten digit images</p>
+            <div id="digits"></div>
+          </div>
+          <div>
+            <h3>UCI HAR</h3>
+            <p>2,947 smartphone sensor windows from 9 participants</p>
+            <div id="har"></div>
+          </div>
+        </div>
+        <div class="legend">
+          <span><i class="swatch hit"></i>Found</span>
+          <span><i class="swatch missed"></i>Missed</span>
+          <span>One square per distinct clustering, ordered by count</span>
+        </div>
+        <figcaption id="sampling-note"></figcaption>
+      </figure>
+      <div class="two-notes">
+        <div>
+          <h3>Does complete coverage change the winner?</h3>
+          <p>At 601 points, both searches missed some clusterings. Both still found the optima of classical modularity, mean silhouette and the Davies–Bouldin index among solutions with 2–101 clusters in [0, 6] on both datasets.</p>
+        </div>
+        <div>
+          <h3>What does a score favor?</h3>
+          <p>On the full nonnegative HAR path, among solutions with 2–101 clusters, mean silhouette selects two groups that largely separate walking from stationary postures (ARI 0.3306). Modularity selects 14 groups (ARI 0.5676). Both ARIs compare against the six activity labels.</p>
+        </div>
+      </div>
+      <div class="sources">
+        <a href="https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/main/docs/cross-domain/README.md">Study design and results</a>
+        <a href="cross-domain/coverage.csv">Coverage (CSV)</a>
+        <a href="cross-domain/selection.csv">Selection (CSV)</a>
+        <a href="https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/tree/2be95096b9f7df3f5ee70e468c0753d0891918b0/experiments/cross_domain/v2">V2 implementation and validation</a>
+      </div>
+    </section>
+    <section id="method">
+      <p class="eyebrow">04　/　Theory and performance</p>
+      <h2>How can a continuous range be searched?</h2>
+      <div class="split">
+        <div>
+          <p>Consider one move in a five-cell example. At a fixed step, each possible move has a modularity gain that is linear in the resolution <i>r</i>. The highest line gives the largest gain. A decision can change only where lines meet.</p>
+          <p>MML follows the decisions through later moves and graph contraction, checking both intervals and their endpoints. In a separate ten-cell example, one five-cluster result occurs only at <strong>r = 45/17</strong>.</p>
+          <fieldset class="controls live">
+            <legend>Resolution <i>r</i></legend>
+            <div id="gain-picks" class="options">
+              <button data-gain="0">0</button><button data-gain="0.5">0.5</button>
+              <button data-gain="1" aria-pressed="true">1</button><button data-gain="1.5">1.5</button>
+              <button data-gain="2">2</button><button data-gain="2.5">2.5</button>
+            </div>
+          </fieldset>
+          <p id="gain-result" aria-live="polite"></p>
+        </div>
+        <figure>
+          <div id="gain-plot"><img loading="lazy" src="proof-figures/gain-lines.en.svg" alt="The best move changes at line intersections."></div>
+          <figcaption>One decision for cell A. Ties between destinations follow label order. When the best gain is zero, A stays.</figcaption>
+        </figure>
+      </div>
+      <details>
+        <summary>What is covered by the proofs?</summary>
+        <p>For fixed-neighbor Jaccard SNN graphs with positive total edge weight and fixed decision rules, Simple Louvain admits polynomial-time enumeration in the stated arithmetic model. The Seurat Louvain proof fixes the order, seed, tie handling and start and iteration settings. Objective 1 covers all nonnegative resolutions and objective 2 covers [0, 1] in the Seurat interface.</p>
+        <p>The Leiden reference model treats the Seurat leidenbase RBConfiguration route with fixed ordering and outer iterations. See the separate model assumptions below. Completeness concerns the outputs of the specified algorithm as resolution varies. Other seeds or graphs can give different results.</p>
+      </details>
+      <details>
+        <summary>Related approaches to resolution selection</summary>
+        <p><a href="https://lazappi.github.io/clustree/articles/clustree.html">clustree</a> visualizes how cells move between existing clusterings. <a href="https://doi.org/10.1186/s12859-021-03957-4">chooseR</a> uses subsampling to assess robustness. <a href="https://leidenalg.readthedocs.io/en/stable/reference.html#leidenalg.Optimiser.resolution_profile">leidenalg</a> provides a bisection-based resolution profile. MML traces algorithm decisions to enumerate the attainable outcomes under its model. The crossing argument builds on work by <a href="https://arxiv.org/abs/1511.07147">Gupta and Roughgarden</a>.</p>
+      </details>
+      <div class="sources">
+        <a href="https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/main/docs/MATHEMATICAL_PROOF.md">Simple Louvain proof</a>
+        <a href="https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/main/docs/seurat/POLYNOMIAL.md">Seurat Louvain proof</a>
+        <a href="https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/main/proofs/README.md">Lean proofs and Leiden model</a>
+      </div>
+      <div id="runtime" class="inset">
+        <h3 class="subhead">How much time do search limits save?</h3>
+        <p>We timed Simple Louvain after loading each prebuilt fibroblast graph. Each point shows the mean and one standard deviation across five graphs, with 20 neighbors and eight workers. Both axes use logarithmic scales.</p>
+        <div class="split">
+          <figure>
+            <div id="time-plot"><img loading="lazy" src="benchmarks/runtime.en.png" alt="Runtime for four search settings on 1,000 to 40,000 cells."></div>
+          </figure>
+          <div class="live">
+            <label for="sample-size">Number of cells</label>
+            <select id="sample-size">
+              <option value="1000">1,000</option><option value="5000">5,000</option>
+              <option value="10000">10,000</option><option value="20000">20,000</option>
+              <option value="40000" selected>40,000</option>
+            </select>
+            <table>
+              <thead><tr><th>Search</th><th>Mean ± SD (s)</th></tr></thead>
+              <tbody id="time-data" aria-live="polite"></tbody>
+            </table>
+            <p class="note">Only the second setting limits the number of clusters. Shorter searches can exclude candidate solutions.</p>
+          </div>
+        </div>
+        <div class="sources">
+          <a href="https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/main/docs/benchmarks/README.md">Benchmark protocol</a>
+          <a href="benchmarks/means_sd.tsv">Measurements (TSV)</a>
+          <a href="https://doi.org/10.1038/s41586-021-03549-5">Fibroblast atlas</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="code">
+      <p class="eyebrow">05　/　Reproducibility</p>
+      <h2>Run the 498-cell example</h2>
+      <p class="intro-text">After installing MML, run either example to check the bundled graph against its reference. Expect 975 clusterings and 992 intervals. For your own data, remove the default 101-cluster cap if you want every cluster count.</p>
+      <div class="toolbar live">
+        <div class="options" id="languages" role="group" aria-label="Programming language">
+          <button data-code="python" aria-pressed="true">Python · Scanpy</button>
+          <button data-code="r">R · Seurat</button>
+        </div>
+        <button class="copy" id="copy">Copy code</button>
+      </div>
+      <div id="python">
+        <pre><code>from mml_clustering import verify_example
+
+fit = verify_example("hesc", workers=1)
+print(len(fit.scores), len(fit.intervals))
+print(fit.intervals[fit.intervals["partition"].isin(["P7", "P8"])])</code></pre>
+        <div class="sources">
+          <a href="https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/main/docs/examples/python.md">Install mml-clustering 0.3.1b13</a>
+          <a href="https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/main/docs/examples/first-run.py">Complete Scanpy script</a>
+          <a href="https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/main/python/README.md">Ten-cell example</a>
+        </div>
+      </div>
+      <div id="r">
+        <pre><code>library(MML)
+
+hesc &lt;- VerifyLouvainExample("hesc")
+fit &lt;- MMLResults(hesc)
+print(c(nrow(fit$scores), nrow(fit$intervals)))
+subset(fit$intervals, partition %in% c("P7", "P8"))</code></pre>
+        <div class="sources">
+          <a href="https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/main/docs/examples/r.md">Install MML 0.3.1.9080</a>
+          <a href="https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/main/docs/examples/first-run.R">Complete Seurat script</a>
+          <a href="https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/main/MML/README.md">R package guide</a>
+        </div>
+      </div>
+      <p id="copy-status" role="status"></p>
+      <details>
+        <summary>Data provenance and software versions</summary>
+        <p>The HESC counts and P6/P8 scores were reported in <a href="https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/132050c/docs/hesc/methods.md">Beta 13 (132050c)</a> and are retained in the bundled reference. The plots use the tutorial UMAP coordinates. The fibroblast benchmarks use the newer eight-worker protocol. Digits and UCI HAR use the <a href="https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/tree/2be95096b9f7df3f5ee70e468c0753d0891918b0/experiments/cross_domain/v2">archived V2 implementation</a>. Installation links follow the current main branch.</p>
+      </details>
+    </section>
+  </main>
+  <footer class="wrap">
+    <h2>Authors and citation</h2>
+    <p>Junbo Wang, Guobin Li and Jianyou Liao developed MML and take joint responsibility for the reported results. Ding Yuepeng contributed the experimental design, analysis code and report for Digits and UCI HAR.</p>
+    <p>The manuscript is in preparation. Please <a href="https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/main/README.md#authors">contact the authors</a> before citing this work.</p>
+    <div class="sources">
+      <a href="https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain">Source code</a>
+      <a href="https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/latest">Releases</a>
+      <a href="https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/issues">Questions and feedback</a>
+      <a href="https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/main/LICENSE">License</a>
+      <a href="#top">Back to top ↑</a>
+    </div>
+  </footer>
+</body>
+</html>
