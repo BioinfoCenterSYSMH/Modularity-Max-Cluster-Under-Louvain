@@ -51,6 +51,8 @@ Choose one language. Both tutorials start with installation and reproduce the co
 
 Both tutorials also cover search limits, Seurat Louvain and Leiden, and how to use your own data.
 
+The [Digits and UCI HAR study](docs/cross-domain/README.md) compares uniform and adaptive resolution sampling with exhaustive enumeration on handwritten digit images and smartphone sensor data.
+
 ## Proofs and runtime
 
 **How can a finite search cover a continuous range?** When a cell compares two groups, each score is a straight line in the resolution. The preferred group can change where the lines cross. MML checks the crossing itself and the ranges on either side. For the 498 cells above, the five-cluster solution P3 occurs only from about 0.01076 to 0.01486. A grid with step 0.05 skips the entire interval. [Check the boundaries](docs/grid.md)
@@ -82,7 +84,7 @@ MML Simple Louvain ran with eight workers on five SNN graphs per size from the [
 ## Contributors
 
 - Junbo Wang, Guobin Li, and Jianyou Liao developed MML and take joint responsibility for the reported results.
-- Ding Yuepeng ([@Dofta](https://github.com/Dofta)) contributed the protocol, analysis code, and [results report](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/fd5785f388fa3a618cfd72321fe0d2d4fdeb34e2/experiments/cross_domain/v2/README.md) for the [cross-domain experiments on Digits and UCI HAR](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/tree/experiments/cross-domain-digits-har).
+- Ding Yuepeng ([@Dofta](https://github.com/Dofta)) contributed the protocol, analysis code, and [results report](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/2be95096b9f7df3f5ee70e468c0753d0891918b0/experiments/cross_domain/v2/README.md) for the [cross-domain experiments on Digits and UCI HAR](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/tree/experiments/cross-domain-digits-har).
 
 The manuscript is in preparation. Please contact the authors before citing this work.
 
