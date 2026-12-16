@@ -88,7 +88,23 @@ MML Simple Louvain ran with eight workers on five SNN graphs per size from the [
 
 ## Citation
 
-Wang, J., Li, G., Ding, Y., Chen, J., Li, G., Chen, S., Zeng, J., Liao, J., Zheng, Y., & Liang, M. (2026). Polynomial-time enumeration of Louvain clusterings across all resolution values in single-cell RNA sequencing. *bioRxiv* (preprint). [10.64898/2026.12.13.773765](https://doi.org/10.64898/2026.12.13.773765)
+You can cite the [MML preprint](https://doi.org/10.64898/2026.12.13.773765) using this BibTeX entry.
+
+```bibtex
+@article{wang2026mml,
+  author  = {Junbo Wang and Guobin Li and Yuepeng Ding and Junrong Chen and
+             Gen Li and Suijun Chen and Junbo Zeng and Jianyou Liao and
+             Yiqing Zheng and Maojin Liang},
+  title   = {Polynomial-time enumeration of {Louvain} clusterings across all
+             resolution values in single-cell {RNA} sequencing},
+  journal = {bioRxiv},
+  year    = {2026},
+  month   = dec,
+  note    = {Preprint},
+  doi     = {10.64898/2026.12.13.773765},
+  url     = {https://doi.org/10.64898/2026.12.13.773765}
+}
+```
 
 [bioRxiv v1](https://www.biorxiv.org/content/10.64898/2026.12.13.773765v1), posted December 15, 2026. Code versions cited in v1: [R package and Lean proofs (v0.3.1.9080)](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/tree/v0.3.1.9080) · [Supplementary Fig. 7 code](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/tree/fd5785f388fa3a618cfd72321fe0d2d4fdeb34e2/experiments/cross_domain/v2).
 
