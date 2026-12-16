@@ -155,7 +155,10 @@ code { font-family: "Cascadia Code", Consolas, monospace; font-size: 15px }
 footer { padding: 46px 0 64px; border-top: 1px solid black }
 footer h2 { font-size: 32px; margin-bottom: 14px }
 footer #citation { margin-top: 30px }
-footer .publication { display: flex; flex-wrap: wrap; gap: 6px 20px }
+footer .publication, .bibtex-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 20px }
+footer .publication { max-width: none }
+#bibtex { margin-top: 16px }
+#bibtex pre { margin: 0 0 16px; white-space: pre-wrap; overflow-wrap: anywhere }
 footer p { max-width: 95ch; font-size: 15px }
 [hidden], html:not(.js) .live { display: none }
 .chart text { font: 13px "Segoe UI", Arial, "Microsoft YaHei", sans-serif; fill: #000 }
@@ -236,7 +239,7 @@ footer p { max-width: 95ch; font-size: 15px }
 }
 @media print {
   .mast { position: static }
-  .mast nav, .utilities, .copy, .actions, .slider-line { display: none }
+  .mast nav, .utilities, .copy, .actions, .slider-line, .bibtex-actions, #bibtex-status { display: none }
   main section { padding: 28px 0 }
   figure, pre { break-inside: avoid }
   .wrap { width: 100% }
