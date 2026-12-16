@@ -110,4 +110,6 @@ You can cite the [MML preprint](https://doi.org/10.64898/2026.12.13.773765) usin
 
 [bioRxiv v1](https://www.biorxiv.org/content/10.64898/2026.12.13.773765v1), posted December 15, 2026. Code versions cited in v1: [R package and Lean proofs (v0.3.1.9080)](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/tree/v0.3.1.9080) · [Supplementary Fig. 7 code](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/tree/fd5785f388fa3a618cfd72321fe0d2d4fdeb34e2/experiments/cross_domain/v2).
 
+We added the Seurat Louvain proofs after releasing v0.3.1.9080. The [Lean proof index](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/14a8d0323450c7f4f1d94d7f861148467f0e3a9f/proofs/README.md) covers Simple Louvain, Seurat Louvain and Leiden.
+
 [Get help](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/issues) · [Repository license](LICENSE) · [R license](MML/inst/COPYING) · [Python license](python/COPYING)

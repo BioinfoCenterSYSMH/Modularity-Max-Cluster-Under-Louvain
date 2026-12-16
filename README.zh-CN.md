@@ -126,4 +126,6 @@
 
 [bioRxiv v1](https://www.biorxiv.org/content/10.64898/2026.12.13.773765v1) 于 2026 年 12 月 15 日上线。该版本所用代码：[R 包与 Lean 证明（v0.3.1.9080）](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/tree/v0.3.1.9080) · [补充图 7 的代码](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/tree/fd5785f388fa3a618cfd72321fe0d2d4fdeb34e2/experiments/cross_domain/v2)。
 
+v0.3.1.9080 发布后，仓库补上了 Seurat Louvain 的 Lean 证明。[这份证明目录](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/14a8d0323450c7f4f1d94d7f861148467f0e3a9f/proofs/README.md)收录了 Simple Louvain、Seurat Louvain 和 Leiden 三种模型的证明。
+
 [提问与反馈](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/issues) · [仓库许可证](LICENSE) · [R 包许可证](MML/inst/COPYING) · [Python 包许可证](python/COPYING)
