@@ -2,6 +2,8 @@
 
 **分辨率不用一个个试，MML 可以一次列出不同分辨率下的所有分群方案。**
 
+[项目主页](https://bioinfocentersysmh.github.io/Modularity-Max-Cluster-Under-Louvain/index.zh-CN.html) · [bioRxiv 预印本](https://doi.org/10.64898/2026.12.13.773765)
+
 [English](README.md) · **简体中文**　|　[R 入门](docs/examples/r.zh-CN.md) · [Python 入门](docs/examples/python.zh-CN.md) · [数学证明与运行时间](#数学证明与运行时间) · [下载](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/latest)
 
 ## 做单细胞分析时，你也在反复调分辨率吗？

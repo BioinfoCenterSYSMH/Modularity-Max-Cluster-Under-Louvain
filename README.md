@@ -2,6 +2,8 @@
 
 **Explore every clustering across resolutions without choosing a grid.**
 
+[Project homepage](https://bioinfocentersysmh.github.io/Modularity-Max-Cluster-Under-Louvain/) · [bioRxiv preprint](https://doi.org/10.64898/2026.12.13.773765)
+
 **English** · [简体中文](README.zh-CN.md)　|　[Start with R](docs/examples/r.md) · [Start with Python](docs/examples/python.md) · [Proofs and runtime](#proofs-and-runtime) · [Downloads](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/latest)
 
 ## Tired of tuning the clustering resolution in single-cell RNA-seq?
