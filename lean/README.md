@@ -1,12 +1,6 @@
 # Exact Louvain resolution path in Lean 4
 
-本项目由王俊博、廖建友共同开发，开发过程中使用了 GPT-6.2 Astra 辅助。两位作者对本项目报告的结果共同负责。
-
-Junbo Wang and Jianyou Liao developed this project with assistance from GPT-6.2 Astra. Both authors take joint responsibility for the results reported in this project.
-
-**Manuscript in preparation. Please contact the author before citing this work.**
-
-**论文正在写作中。引用本项工作前，请先联系作者。** [Contact the author through GitHub Issues](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/issues/new)
+[Simple Louvain](#main-theorem) · [Seurat Louvain](#seurat-louvain-with-exact-arithmetic) · [Reproduce the checks](#reproduce-the-check) · [All proofs / 全部证明](../proofs/README.md)
 
 This project gives a Lean 4 proof that an exact enumeration recovers every final partition returned by a specified deterministic multilevel Louvain algorithm as its resolution ranges over all nonnegative real numbers on a fixed Jaccard shared nearest-neighbor (SNN) graph.
 
@@ -48,6 +42,31 @@ theorem Louvain.Metered.arithmetic_n14 (k : ℕ) (hk : 0 < k) :
 
 ## Seurat Louvain with exact arithmetic
 
+### Which partition does a resolution select?
+
+Fix the graph, input order, seed, permutation and tie rules, number of starts and iteration limit. For each resolution in the chosen domain, **exactly one row** of the interval table matches the result of a direct run of the reference algorithm. A partition that occurs only at a boundary gets a row of its own. The [interval proof](SeuratIntervals.lean) treats the boundary separately from the open interval on its right.
+
+Both ordinary Louvain (`algorithm = 1`) and multilevel refinement (`algorithm = 2`) support either objective. For a Jaccard SNN graph with $n$ cells, fix the positive neighbor count $k$, number of starts and iteration limit.
+
+| Objective | Resolution domain | Candidate scores inspected | Theorem |
+| --- | --- | --- | --- |
+| Weighted degree (`modularity.fxn = 1`) | $0 \le r < \infty$ | $O_k(n^{15})$ | [`degree_path`](SeuratComplete.lean#L92) |
+| Unit mass (`modularity.fxn = 2`) | $0 \le r \le 1$ | $O_k(n^{11})$ | [`unit_path`](SeuratComplete.lean#L103) |
+
+If the number of positive-weight edges grows at most linearly with $n$, [`snn_sparse`](SeuratSparse.lean#L27) gives $O_k(n^8)$ for either objective. Fixing $k$ alone does not guarantee this condition. The bounds count candidate entries inspected during moves and comparisons across starts, including decisions at each boundary and immediately to its right. The [arithmetic analysis](../docs/seurat/POLYNOMIAL.md) also accounts for traversing adjacency lists.
+
+### From a direct run to the final partition
+
+1. [`exact_table_execution`](SeuratOperational.lean#L174) links the table to a direct run with the original stopping rules. If two starts tie, the earlier one wins.
+2. [Singleton processing](SeuratSingleton.lean) assigns singletons in order when merging is enabled. Each assignment updates the recipient group before the next decision. The table retains the raw partition and applies the [cluster limit](SeuratComplete.lean#L69) to the processed partition.
+3. [`kept_iff` and `optima_iff`](SeuratSelection.lean) characterize the distinct eligible partitions and all ties for the highest classical modularity among them. The score is undefined if the graph has zero total weight.
+
+The theorems concern an exact mathematical model with fixed tie draws. Floating-point rounding in Seurat, R's random draws and the runtime of the compiled package lie outside these proofs.
+
+### Weighted-degree optimizer before singleton processing
+
+The following results establish coverage for the raw optimizer alone. The candidate bound here is looser than the one in [`degree_path`](SeuratComplete.lean#L92).
+
 The Seurat extension models the weighted-modularity optimizer in Seurat 5.5 (`modularity.fxn = 1`). It uses the seeded Java permutation stream, the unused-label stack, coarsening, optional multilevel refinement (`algorithm = 2`), the outer iteration limit, and the original order of the restarts. A tied restart score keeps the incumbent. The model covers the raw optimizer on the original off-diagonal graph. The double-precision Seurat executable and its `FindClusters` singleton postprocessing have separate semantics. [Seurat local moving and refinement](https://github.com/satijalab/seurat/blob/v5.5.0/src/ModularityOptimizer.cpp#L482-L635) · [Seurat restart selection](https://github.com/satijalab/seurat/blob/v5.5.0/src/RModularityOptimizer.cpp#L99-L141)
 
 - [`enumerate_exact_flow`](SeuratFlow.lean) gives soundness and completeness over all real $r \ge 0$. Each returned partition is attained at some resolution and every attained partition is returned. The scan includes boundary points and decisions immediately to their right, including changes in the winning restart. [Original Jaccard score scaling](SeuratJaccard.lean)
@@ -66,12 +85,27 @@ lake build
 lake env lean -DwarningAsError=true RawJaccard.lean
 lake env lean -DwarningAsError=true ArithmeticBound.lean
 lake env lean -DwarningAsError=true ScoredPath.lean
-lake env lean -DwarningAsError=true SeuratCost.lean
-lake env lean -DwarningAsError=true --run SeuratExample.lean
 ```
 
 The three source checks print the axiom dependencies of the main completeness, uniqueness, arithmetic-bound and scoring results. They use only `propext`, `Classical.choice` and `Quot.sound`.
 
+For Seurat Louvain, run the following checks after the same build. [SeuratAudit.lean](SeuratAudit.lean) prints the axiom dependencies of 39 results. The [four-cell cycle](SeuratExample.lean) checks the effect of the seed. [SeuratDemo.lean](SeuratDemo.lean) runs 17 checks, including an isolated winner, a closed endpoint, tied singleton assignments and the cluster limit.
+
+```sh
+lake env lean -DwarningAsError=true SeuratCost.lean
+lake env lean -DwarningAsError=true --run SeuratExample.lean
+lake env lean -DwarningAsError=true SeuratAudit.lean
+lake env lean -DwarningAsError=true --run SeuratDemo.lean
+```
+
 Run `lake env lean --run ScoredExample.lean` to verify both reachable partitions of a two-cell graph, their hand-computed scores $0$ and $-1/2$, and the unique winner. [Scoring example](ScoredExample.lean)
 
 A six-cell example exercises the critical resolution `108/95`. Run it with `lake env lean --run Example.lean`. [Example](Example.lean)
+
+## Authors · 作者
+
+Junbo Wang (王俊博) · Guobin Li (李国斌) · Jianyou Liao (廖建友)
+
+**Manuscript in preparation. Please contact the authors before citing this work.**
+
+**论文正在写作中。引用本项工作前，请先联系作者。** [Contact the authors through GitHub Issues](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/issues/new)

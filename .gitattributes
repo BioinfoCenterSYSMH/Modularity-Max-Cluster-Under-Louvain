@@ -1,0 +1,14 @@
+*.rds binary
+*.npz binary
+*.gz binary
+*.png binary
+MML/R/*.R text eol=lf
+MML/src/*.cpp text eol=lf
+MML/src/*.h text eol=lf
+MML/src/Makevars text eol=lf
+MML/tests/*.R text eol=lf
+MML/tests/*.inc text eol=lf
+MML/NAMESPACE text eol=lf
+MML/DESCRIPTION text eol=lf
+MML/man/*.Rd text eol=lf
+MML/inst/engineering/*.py text eol=lf

@@ -1,0 +1,12 @@
+name = "MMLLeidenProof"
+version = "0.1.0"
+defaultTargets = ["MMLLeiden"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "v4.19.0"
+
+[[lean_lib]]
+name = "MMLLeiden"
+roots = ["Path", "Enumeration", "Graph", "Jaccard", "LocalGain", "LeidenScore", "LeidenDecisions", "LeidenFlow", "LeidenTermination", "LeidenBridge", "LeidenCost", "LeidenOutput", "LeidenGain", "LeidenExample"]

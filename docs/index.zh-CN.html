@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>MML · 无需预设分辨率网格的图聚类</title>
+  <meta name="description" content="在固定图上探索 Louvain 与 Leiden 的分辨率路径，比较网格采样和完整枚举，查看每个细胞的分群变化，并用 R 或 Python 复现。">
+  <meta property="og:title" content="MML · 无需预设分辨率网格的图聚类">
+  <meta property="og:description" content="网格搜索遗漏了哪些分群？用 498 个细胞探索分辨率路径，对照参考注释查看分群的变化。">
+  <meta property="og:image" content="https://bioinfocentersysmh.github.io/Modularity-Max-Cluster-Under-Louvain/hesc/scanpy-p8.png">
+  <link rel="alternate" hreflang="en" href="index.html">
+  <link rel="alternate" hreflang="zh-CN" href="index.zh-CN.html">
+  <link rel="alternate" hreflang="x-default" href="index.html">
+  <link rel="stylesheet" href="research/page.css">
+  <script src="research/data.js" defer></script>
+  <script src="research/page.js" defer></script>
+</head>
+<body id="top">
+  <a href="#content" class="skip">跳至正文</a>
+  <header class="mast">
+    <div class="wrap bar">
+      <a href="#top" class="brand" aria-label="MML 首页">
+        <svg viewBox="0 0 36 32" aria-hidden="true">
+          <path d="M4 24 12 6 24 26 32 8M4 24 24 26M12 6 32 8" fill="none" stroke="currentColor" stroke-width="1.6"/>
+          <circle cx="4" cy="24" r="3.9"/><circle cx="12" cy="6" r="4.5"/>
+          <circle cx="24" cy="26" r="4.5"/><circle cx="32" cy="8" r="3.9"/>
+        </svg>MML
+      </a>
+      <nav aria-label="页面导航">
+        <a href="#explore">分辨率路径</a>
+        <a href="#cells">细胞分群</a>
+        <a href="#domains">跨领域实验</a>
+        <a href="#method">原理</a>
+        <a href="#code">复现</a>
+      </nav>
+      <div class="utilities">
+        <a id="language" lang="en" href="index.html">English</a>
+        <a class="external" href="https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain">GitHub</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="content" class="wrap">
+    <div class="hero">
+      <div class="intro">
+        <h1>无需预设<span>分辨率</span>网格的图聚类</h1>
+        <p class="lead">分辨率改变时，Louvain 或 Leiden 能得到哪些分群？固定图和算法决策规则后，MML（<span lang="en">Maximum Modularity in Louvain</span>）列出每一种可达到的分群方案及其精确分辨率区间。</p>
+        <p class="authors">
+          <a href="mailto:1124315977@qq.com">Junbo Wang</a> ·
+          <a href="mailto:434471183@qq.com">Guobin Li</a> ·
+          <a href="https://github.com/Dofta">Yuepeng Ding</a> ·
+          <a href="mailto:liaojy3@mail.sysu.edu.cn">Jianyou Liao</a>
+        </p>
+        <div class="actions">
+          <a class="action" href="#explore">探索实验结果 <span aria-hidden="true">↓</span></a>
+          <div class="resources">
+            <a href="https://www.biorxiv.org/content/10.64898/2026.12.13.773765v1">bioRxiv 预印本</a>
+            <a href="#code">用 R 或 Python 复现</a>
+          </div>
+        </div>
+      </div>
+      <figure id="path" class="path">
+        <div class="figure-head">
+          <span>HESC · 498 个细胞 · Simple Louvain</span>
+          <strong id="hero-count">P8 · 9 群</strong>
+        </div>
+        <div id="hero-map" class="hero-map">
+          <img src="hesc/scanpy-p8.png" alt="P8 的九群 UMAP 图">
+        </div>
+        <fieldset class="controls hero-picks live">
+          <legend>分辨率 <i>r</i></legend>
+          <div class="options" id="hero-presets">
+            <button data-tick="12">0.012</button>
+            <button data-tick="100">0.1</button>
+            <button data-tick="2800">2.8</button>
+            <button data-tick="2900" aria-pressed="true">2.9</button>
+            <button data-tick="3000">3.0</button>
+          </div>
+        </fieldset>
+        <div class="slider-line live">
+          <span>0</span>
+          <input id="resolution" type="range" aria-label="HESC 图上的分辨率" min="0" max="4200" value="2900">
+          <span>4.2</span>
+        </div>
+        <figcaption>
+          <div id="hero-interval" aria-live="polite">P8 · 固定 UMAP 坐标</div>
+          每个点代表一个细胞。P1、P2 等编号表示不同的分群方案。
+        </figcaption>
+      </figure>
+    </div>
+
+    <section id="explore">
+      <span id="results" class="anchor"></span>
+      <p class="eyebrow">01　/　分辨率路径</p>
+      <h2>网格搜索会漏掉哪些分群？</h2>
+      <p class="intro-text">在人胚胎干细胞分化研究（HESC）中，从 0.1 到 1 每隔 0.1 取一个值，十次得到的都是同一种八群方案。完整搜索 0 到 1 的区间可以找到六种分群。其中一种五群方案只在 0.012 附近出现。</p>
+      <figure class="experiment live" id="grid">
+        <div class="toolbar">
+          <fieldset class="controls">
+            <legend>网格步长</legend>
+            <div class="options" id="grid-steps">
+              <button data-step="100" aria-pressed="true">0.1</button><button data-step="50">0.05</button>
+              <button data-step="10">0.01</button><button data-step="5">0.005</button>
+              <button data-step="2">0.002</button><button data-step="1">0.001</button>
+            </div>
+          </fieldset>
+          <label class="check"><input type="checkbox" id="include-zero">包含零点</label>
+        </div>
+        <div class="key-result" id="grid-result" aria-live="polite"></div>
+        <div id="grid-plot"></div>
+        <div class="legend">
+          <span><i class="swatch hit"></i>网格命中</span>
+          <span><i class="swatch missed"></i>网格遗漏</span>
+          <span><i class="sample"></i>取样位置</span>
+        </div>
+        <figcaption id="grid-note"></figcaption>
+      </figure>
+      <div class="two-notes">
+        <div>
+          <h3>网格从哪里开始？</h3>
+          <p>默认从第一个正步长开始取点，也可将零点加入网格。即使步长缩小到 0.005，0.010 和 0.015 也刚好跨过 P3 的整个区间。图中色带表示 MML 返回的区间。</p>
+        </div>
+        <div>
+          <h3>分辨率超过 1 之后呢？</h3>
+          <p>在全部非负分辨率上，MML 找到 <strong>992 个区间，对应 975 种不同分群</strong>。同一种分群可能重复出现。此次运行固定了近邻数为 20 的 Jaccard 共享近邻图（SNN），采用 Simple Louvain，不限群数。</p>
+        </div>
+      </div>
+      <div class="sources">
+        <a href="https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/main/docs/grid.zh-CN.md">复现网格对比</a>
+        <a href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE85066">原始数据 · GSE85066</a>
+        <a href="https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/main/docs/hesc/README.md">建图与 UMAP 数据</a>
+      </div>
+    </section>
+
+    <section id="cells">
+      <p class="eyebrow">02　/　细胞归属</p>
+      <h2>第九群的细胞来自哪里？</h2>
+      <p class="intro-text">经典模块度（Q）和平均轮廓系数都选出 P6。与九类参考注释最吻合的是 P8。两种方案中有 20 个细胞的归属发生变化。下方三幅图使用相同的 UMAP 坐标，只改变分群或注释。</p>
+      <figure id="comparison" class="experiment">
+        <fieldset class="controls live">
+          <legend>高亮范围</legend>
+          <div class="options" id="focus">
+            <button data-focus="all">全部 498 个细胞</button>
+            <button data-focus="group" aria-pressed="true">P6 第 7 群 · 83</button>
+            <button data-focus="moved">归属变化的 20 个</button>
+          </div>
+        </fieldset>
+        <div class="trio">
+          <figure>
+            <h3>P6 · 8 群</h3>
+            <p>Q = 0.86335　ARI = 0.93096</p>
+            <div class="map" id="map-p6"><img loading="lazy" src="hesc/scanpy-p6.png" alt="P6 细胞分群"></div>
+            <figcaption>第 7 群共有 83 个细胞。</figcaption>
+          </figure>
+          <figure>
+            <h3>P8 · 9 群</h3>
+            <p>Q = 0.85322　ARI = 0.97390</p>
+            <div class="map" id="map-p8"><img loading="lazy" src="hesc/scanpy-p8.png" alt="P8 细胞分群"></div>
+            <figcaption>63 个留在第 7 群，另 20 个组成第 9 群。</figcaption>
+          </figure>
+          <figure>
+            <h3>参考注释</h3>
+            <p>原研究中的九类注释</p>
+            <div class="map" id="map-ref"></div>
+            <figcaption>第 9 群的 20 个细胞都标注为 MPS3。</figcaption>
+          </figure>
+        </div>
+        <div class="legend" id="map-key"></div>
+        <figcaption id="focus-note" aria-live="polite"></figcaption>
+      </figure>
+      <p class="note">22 个标注为 MPS3 的细胞中，有 20 个进入 P8 第 9 群，另 2 个仍在第 7 群。选择 P8 时已使用这批参考标签计算调整兰德指数（ARI），这里衡量的是同一数据集内的一致性。独立的生物学验证还需要其他证据。</p>
+      <div id="nine" class="split inset">
+        <div>
+          <h3 class="subhead">同样是九群，分法有六种</h3>
+          <p>完整路径上共有六种九群方案。在 2.8、2.9 和 3.0 这三个分辨率下，分群依次为 <strong>P7 → P8 → P7</strong>。只有一个细胞在第 7 群和第 9 群之间改变归属。单看群数无法识别这一变化。</p>
+          <fieldset class="controls live">
+            <legend>分辨率 <i>r</i></legend>
+            <div id="nine-picks" class="options">
+              <button data-nine="2800" aria-pressed="true">2.8</button>
+              <button data-nine="2900">2.9</button>
+              <button data-nine="3000">3.0</button>
+            </div>
+          </fieldset>
+          <p class="live" id="pivot-readout" aria-live="polite"></p>
+        </div>
+        <figure class="live">
+          <div id="pivot-map"></div>
+          <figcaption>UMAP 局部图 · 只显示 P6 原第 7 群的 83 个细胞，圆圈标出改变归属的细胞。</figcaption>
+        </figure>
+      </div>
+      <div class="sources">
+        <a href="https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/main/docs/hesc/methods.zh-CN.md">五种评价标准</a>
+        <a href="hesc/partition-scores.csv">975 种分群的评分 (CSV)</a>
+        <a href="hesc/winning-memberships.csv">细胞归属 (CSV)</a>
+        <a href="hesc/SUN-LICENSE.txt">SUN 数据许可</a>
+      </div>
+    </section>
+
+    <section id="domains">
+      <p class="eyebrow">03　/　跨领域实验</p>
+      <h2>手写数字与人体活动</h2>
+      <p class="intro-text">在固定图上进行采样，能找回多少种分群？每组数据分别构建近邻数为 20 的 Jaccard SNN 图，固定节点访问顺序。这里统计闭区间 [0, 6] 上的所有分群方案，不限群数。</p>
+      <figure class="experiment live" id="coverage">
+        <div class="toolbar">
+          <fieldset class="controls">
+            <legend>采样方式</legend>
+            <div class="options" id="methods">
+              <button data-method="grid" aria-pressed="true">均匀网格</button>
+              <button data-method="adaptive">自适应采样</button>
+            </div>
+          </fieldset>
+          <fieldset class="controls">
+            <legend>取点数</legend>
+            <div class="options" id="budgets">
+              <button data-budget="61">61</button><button data-budget="601" aria-pressed="true">601</button>
+            </div>
+          </fieldset>
+        </div>
+        <div class="datasets" aria-live="polite">
+          <div>
+            <h3>Digits</h3>
+            <p>1,797 张手写数字图像</p>
+            <div id="digits"></div>
+          </div>
+          <div>
+            <h3>UCI HAR</h3>
+            <p>9 名参与者的 2,947 个手机传感器时间窗</p>
+            <div id="har"></div>
+          </div>
+        </div>
+        <div class="legend">
+          <span><i class="swatch hit"></i>找到</span>
+          <span><i class="swatch missed"></i>遗漏</span>
+          <span>每格一种分群，仅按数量排列</span>
+        </div>
+        <figcaption id="sampling-note"></figcaption>
+      </figure>
+      <div class="two-notes">
+        <div>
+          <h3>覆盖更全，评分最高的方案就会变吗？</h3>
+          <p>取 601 个点时，两种采样方法都漏掉了一些方案。不过，在两组数据的 [0, 6] 区间内，限定为 2 至 101 群后，两种方法都找到了经典模块度、平均轮廓系数和 Davies–Bouldin 指数各自的最优解。</p>
+        </div>
+        <div>
+          <h3>不同指标偏好怎样的分群？</h3>
+          <p>在 HAR 的全部非负分辨率路径中，从 2 至 101 群的方案里按平均轮廓系数选出的两群主要区分行走与静止姿势（ARI 0.3306）。经典模块度选出 14 群（ARI 0.5676）。两个 ARI 都以六类活动标签为参照。</p>
+        </div>
+      </div>
+      <div class="sources">
+        <a href="https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/experiments/cross-domain-digits-har/experiments/cross_domain/README.md">跨领域实验设计与结果（英文）</a>
+      </div>
+    </section>
+    <section id="method">
+      <p class="eyebrow">04　/　原理与性能</p>
+      <h2>如何搜索连续的分辨率范围？</h2>
+      <div class="split">
+        <div>
+          <p>以五个细胞中的一次移动为例。固定当前步骤后，每个候选移动的模块度增益都是分辨率 <i>r</i> 的线性函数。最高的直线给出最大增益。只有在直线的交点处，决策才可能改变。</p>
+          <p>MML 继续追踪后续移动和图收缩过程中的决策，同时检查区间及其端点。在另一个十细胞示例中，一种五群方案仅在 <strong>r = 45/17</strong> 这一点出现。</p>
+          <fieldset class="controls live">
+            <legend>分辨率 <i>r</i></legend>
+            <div id="gain-picks" class="options">
+              <button data-gain="0">0</button><button data-gain="0.5">0.5</button>
+              <button data-gain="1" aria-pressed="true">1</button><button data-gain="1.5">1.5</button>
+              <button data-gain="2">2</button><button data-gain="2.5">2.5</button>
+            </div>
+          </fieldset>
+          <p id="gain-result" aria-live="polite"></p>
+        </div>
+        <figure>
+          <div id="gain-plot"><img loading="lazy" src="proof-figures/gain-lines.en.svg" alt="得分直线相交时，最优移动可能发生变化。"></div>
+          <figcaption>细胞 A 的一次决策。候选去向得分相同时按标签顺序选择，最大增益为零时留在原群。</figcaption>
+        </figure>
+      </div>
+      <details>
+        <summary>证明的适用范围</summary>
+        <p>对固定近邻数、总边权为正的 Jaccard SNN 图，固定决策规则后，Simple Louvain 可以在规定的算术模型下以多项式时间完成枚举。Seurat Louvain 的证明固定顺序、随机种子、平局规则以及启动和迭代设置。Seurat 接口中，目标函数 1 覆盖全部非负分辨率，目标函数 2 覆盖 [0, 1]。</p>
+        <p>Leiden 参考模型针对 Seurat 的 leidenbase RBConfiguration 路径，固定顺序和外层迭代次数。具体前提见下方模型说明。完备性针对指定算法随分辨率变化所能返回的结果。换用其他随机种子或图可能得到不同结果。</p>
+      </details>
+      <details>
+        <summary>与其他分辨率选择方法的联系</summary>
+        <p><a href="https://lazappi.github.io/clustree/articles/clustree.html">clustree</a> 展示细胞在已有分群间的归属变化。<a href="https://doi.org/10.1186/s12859-021-03957-4">chooseR</a> 通过子采样评估稳健性。<a href="https://leidenalg.readthedocs.io/en/stable/reference.html#leidenalg.Optimiser.resolution_profile">leidenalg</a> 提供基于二分搜索的分辨率路径。MML 通过追踪算法决策，枚举指定模型下可达到的分群。交点分析的思路受 <a href="https://arxiv.org/abs/1511.07147">Gupta 和 Roughgarden</a> 的研究启发。</p>
+      </details>
+      <div class="sources">
+        <a href="https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/main/docs/MATHEMATICAL_PROOF.md">Simple Louvain 证明</a>
+        <a href="https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/main/docs/seurat/POLYNOMIAL.zh-CN.md">Seurat Louvain 证明</a>
+        <a href="https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/main/proofs/README.md">Lean 证明与 Leiden 模型</a>
+      </div>
+      <div id="runtime" class="inset">
+        <h3 class="subhead">搜索范围如何影响用时？</h3>
+        <p>载入预先构建的成纤维细胞图后，开始测量 Simple Louvain 的用时。每个点表示五张图的均值，误差线表示上下各一个标准差，近邻数为 20，使用八个工作线程。两轴均为对数刻度。</p>
+        <div class="split">
+          <figure>
+            <div id="time-plot"><img loading="lazy" src="benchmarks/runtime.zh-CN.png" alt="四种搜索设置在 1,000 至 40,000 个细胞上的用时。"></div>
+          </figure>
+          <div class="live">
+            <label for="sample-size">细胞数</label>
+            <select id="sample-size">
+              <option value="1000">1,000</option><option value="5000">5,000</option>
+              <option value="10000">10,000</option><option value="20000">20,000</option>
+              <option value="40000" selected>40,000</option>
+            </select>
+            <table>
+              <thead><tr><th>搜索范围</th><th>均值 ± 标准差（秒）</th></tr></thead>
+              <tbody id="time-data" aria-live="polite"></tbody>
+            </table>
+            <p class="note">仅第二种设置限制群数。缩小搜索范围可能排除部分候选方案。</p>
+          </div>
+        </div>
+        <div class="sources">
+          <a href="https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/main/docs/benchmarks/README.md">测试设置</a>
+          <a href="benchmarks/means_sd.tsv">测量数据 (TSV)</a>
+          <a href="https://doi.org/10.1038/s41586-021-03549-5">成纤维细胞图谱</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="code">
+      <p class="eyebrow">05　/　实验复现</p>
+      <h2>复现 498 个细胞的示例</h2>
+      <p class="intro-text">安装 MML 后，任选一种语言验证内置图及其参考结果。预期得到 975 种分群和 992 个区间。使用自己的数据时，若需保留所有群数，请取消默认的 101 群上限。</p>
+      <div class="toolbar live">
+        <div class="options" id="languages" role="group" aria-label="编程语言">
+          <button data-code="python" aria-pressed="true">Python · Scanpy</button>
+          <button data-code="r">R · Seurat</button>
+        </div>
+        <button class="copy" id="copy">复制代码</button>
+      </div>
+      <div id="python">
+        <pre><code>from mml_clustering import verify_example
+
+fit = verify_example("hesc", workers=1)
+print(len(fit.scores), len(fit.intervals))
+print(fit.intervals[fit.intervals["partition"].isin(["P7", "P8"])])</code></pre>
+        <div class="sources">
+          <a href="https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/main/docs/examples/python.zh-CN.md">安装 Python 包 mml-clustering 0.3.1b13</a>
+          <a href="https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/main/docs/examples/first-run.py">完整 Scanpy 脚本</a>
+          <a href="https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/main/python/README.zh-CN.md">十细胞示例</a>
+        </div>
+      </div>
+      <div id="r">
+        <pre><code>library(MML)
+
+hesc &lt;- VerifyLouvainExample("hesc")
+fit &lt;- MMLResults(hesc)
+print(c(nrow(fit$scores), nrow(fit$intervals)))
+subset(fit$intervals, partition %in% c("P7", "P8"))</code></pre>
+        <div class="sources">
+          <a href="https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/main/docs/examples/r.zh-CN.md">安装 R 包 MML 0.3.1.9080</a>
+          <a href="https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/main/docs/examples/first-run.R">完整 Seurat 脚本</a>
+          <a href="https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/main/MML/README.md">R 包指南</a>
+        </div>
+      </div>
+      <p id="copy-status" role="status"></p>
+      <details>
+        <summary>数据来源与软件版本</summary>
+        <p>HESC 的分群数量和 P6、P8 的评分来自 <a href="https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/132050c/docs/hesc/methods.md">Beta 13（132050c）</a>，当前内置参考数据保留了这些结果。图中使用教程的 UMAP 坐标。成纤维细胞性能测试采用新版八线程方案。安装指南跟随当前 main 分支。</p>
+      </details>
+    </section>
+  </main>
+  <footer class="wrap">
+    <h2>项目贡献者</h2>
+    <p>Junbo Wang、Guobin Li 和 Jianyou Liao 共同开发了 MML，并对文中报告的结果共同负责。Yuepeng Ding 为 Digits 和 UCI HAR 跨领域研究编写了实验方案、分析代码和报告。</p>
+    <h2 id="citation">引用预印本</h2>
+    <p lang="en">Junbo Wang, Guobin Li, Yuepeng Ding, Junrong Chen, Gen Li, Suijun Chen, Junbo Zeng, Jianyou Liao, Yiqing Zheng, and Maojin Liang (2026).
+      <cite>Polynomial-time enumeration of Louvain clusterings across all resolution values in single-cell RNA sequencing</cite>. bioRxiv.</p>
+    <p class="publication"><span><a href="https://www.biorxiv.org/content/10.64898/2026.12.13.773765v1">第 1 版</a>于 <time datetime="2026-12-15">2026 年 12 月 15 日</time>上线</span>
+      <a href="https://doi.org/10.64898/2026.12.13.773765">DOI 10.64898/2026.12.13.773765</a>
+      <span class="bibtex-actions live">
+        <button type="button" class="copy" id="copy-bibtex">复制 BibTeX</button>
+        <a id="download-bibtex" download="wang2026mml.bib">下载 .bib</a>
+      </span>
+      <span id="bibtex-status" role="status"></span>
+    </p>
+    <details id="bibtex">
+      <summary>查看 BibTeX 条目</summary>
+      <pre><code lang="en">@article{wang2026mml,
+  author  = {Junbo Wang and Guobin Li and Yuepeng Ding and Junrong Chen and
+             Gen Li and Suijun Chen and Junbo Zeng and Jianyou Liao and
+             Yiqing Zheng and Maojin Liang},
+  title   = {Polynomial-time enumeration of {Louvain} clusterings across all
+             resolution values in single-cell {RNA} sequencing},
+  journal = {bioRxiv},
+  year    = {2026},
+  month   = dec,
+  note    = {Preprint},
+  doi     = {10.64898/2026.12.13.773765},
+  url     = {https://doi.org/10.64898/2026.12.13.773765}
+}</code></pre>
+    </details>
+    <div class="sources">
+      <a href="https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain">源代码</a>
+      <a href="https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/latest">下载</a>
+      <a href="https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/issues">问题与反馈</a>
+      <a href="https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/main/LICENSE">许可证</a>
+      <a href="#top">返回顶部 ↑</a>
+    </div>
+  </footer>
+</body>
+</html>

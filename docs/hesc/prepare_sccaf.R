@@ -1,17 +1,14 @@
 # Rscript prepare_sccaf.R OUTPUT_DIRECTORY [PATH_TO_hesc_demo.rda]
-# Input fixtures are supplied by MML's SUNLouvainPath 0.3.0 R package.
 suppressPackageStartupMessages(library(SeuratObject))
 suppressPackageStartupMessages(library(Matrix))
 args <- commandArgs(trailingOnly = TRUE)
 if (!length(args) || length(args) > 2L) {
     stop("Usage: Rscript prepare_sccaf.R OUTPUT_DIRECTORY [PATH_TO_hesc_demo.rda]")
 }
-stopifnot(as.character(packageVersion("SUNLouvainPath")) == "0.3.0")
-fixture <- function(name) {
-    readRDS(system.file("extdata", name, package = "SUNLouvainPath", mustWork = TRUE))
-}
-graph <- fixture("hesc_graph.rds")
-expected <- fixture("hesc_expected.rds")
+script <- sub("^--file=", "", grep("^--file=", commandArgs(), value = TRUE)[1L])
+source(file.path(dirname(script), "hesc_data.R"))
+graph <- read_hesc("graph")
+expected <- read_hesc("expected")
 commit <- "fce0623bb02f3e6292a9421c0af23acfc6a0abc7"
 checksum <- "e470105fc2a0a7540877fb1c1c47e364165a39100372abb23b5e1bf97827aee3"
 if (length(args) == 2L) {

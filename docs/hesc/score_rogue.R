@@ -6,10 +6,11 @@ suppressPackageStartupMessages({
     library(ROGUE)
 })
 args <- commandArgs(trailingOnly = TRUE)
-stopifnot(length(args) == 2L, as.character(packageVersion("SUNLouvainPath")) == "0.3.0")
+stopifnot(length(args) == 2L)
+script <- sub("^--file=", "", grep("^--file=", commandArgs(), value = TRUE)[1L])
+source(file.path(dirname(script), "hesc_data.R"))
+labels <- read_hesc("expected")$labels
 counts <- readRDS(args[1])
-fixture <- system.file("extdata", "hesc_expected.rds", package = "SUNLouvainPath", mustWork = TRUE)
-labels <- readRDS(fixture)$labels
 stopifnot(identical(colnames(counts), rownames(labels)), identical(dim(labels), c(498L, 975L)),
           all(counts@x >= 0), all(is.finite(counts@x)))
 

@@ -303,3 +303,11 @@ $$
 $$
 
 For a rational threshold $q$, the decision criterion is $Q(L_G(r))\ge q$ for some $r\ge0$. Comparing the maximum score with $q$ decides it. For fixed $k$, $W=O(n^2)$. The numerators and denominators of the critical resolutions and of midpoints between consecutive boundaries all have magnitudes polynomial in $n$. Comparisons can use integer cross-multiplication, with $O(\log(n+1))$ bits for these quantities and the additional input bit length of $q$ in the final comparison. Thus the decision problem belongs to $\mathrm{P}$ in the usual binary input model.
+
+## Related work
+
+[Gupta and Roughgarden (2017), *A PAC Approach to Application-Specific Algorithm Selection*](https://doi.org/10.1137/15M1050276), §§3.3.3–3.3.4, inspired our use of score crossings. For the single-parameter greedy algorithms they study, a range of parameter values gives the same sequence of decisions when every relevant comparison has the same outcome. They also discuss extensions to local search.
+
+A related example in hierarchical clustering is [Balcan, Dick and Lang (2020), *Learning to Link*](https://iclr.cc/virtual_2020/poster_S1eRbANtDB.html). Their execution tree records which sequences of merges occur in different regions of parameter space.
+
+For Louvain, each move can change the comparisons that follow. The proof above tracks those decisions through graph contraction, handles ties at the crossings themselves and bounds both the number of crossings and the work per run for a fixed neighbor count.
