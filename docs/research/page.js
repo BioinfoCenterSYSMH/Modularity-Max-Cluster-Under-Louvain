@@ -305,20 +305,27 @@
     for (const key of ["python","r"]) id(key).hidden = state.code !== key;
     id("copy-status").textContent = "";
   }
-  id("copy").onclick = async () => {
-    const source = id(state.code).querySelector("code");
+  async function copyText(source, status, message) {
+    status.textContent = "";
     try {
       await navigator.clipboard.writeText(source.textContent);
-      id("copy-status").textContent = t("Code copied.","代码已复制。");
+      status.textContent = message;
     } catch {
+      source.closest("details")?.setAttribute("open", "");
       const range = document.createRange();
       range.selectNodeContents(source);
       const selection = window.getSelection();
       selection.removeAllRanges();
       selection.addRange(range);
-      id("copy-status").textContent = t("Code selected. Press Ctrl+C or ⌘C to copy.","代码已选中，请按 Ctrl+C 或 ⌘C 复制。");
+      status.textContent = t("Text selected. Use Copy or press Ctrl+C or ⌘C.","文本已选中，请选择“复制”或按 Ctrl+C 或 ⌘C。");
     }
-  };
+  }
+  id("copy").onclick = () => copyText(id(state.code).querySelector("code"),
+    id("copy-status"), t("Code copied.","代码已复制。"));
+  const bibtex = id("bibtex").querySelector("code");
+  id("copy-bibtex").onclick = () => copyText(bibtex,
+    id("bibtex-status"), t("BibTeX copied.","BibTeX 已复制。"));
+  id("download-bibtex").href = "data:text/plain;charset=utf-8," + encodeURIComponent(bibtex.textContent + "\n");
 
   document.documentElement.classList.add("js");
   id("include-zero").checked = initial.get("zero") === "1";

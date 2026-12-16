@@ -104,6 +104,26 @@
 - 王俊博、李国斌和廖建友共同开发了 MML，并对文中报告的结果共同负责。
 - Yuepeng Ding（[@Dofta](https://github.com/Dofta)）为 [Digits 手写数字识别和 UCI HAR 人体活动识别实验](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/tree/experiments/cross-domain-digits-har)编写了实验方案、分析代码和[结果报告（英文）](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/2be95096b9f7df3f5ee70e468c0753d0891918b0/experiments/cross_domain/v2/README.md)。
 
-论文尚在撰写中，如需引用，请先联系作者。
+## 如何引用
+
+可使用以下 BibTeX 条目引用 [MML 预印本](https://doi.org/10.64898/2026.12.13.773765)。
+
+```bibtex
+@article{wang2026mml,
+  author  = {Junbo Wang and Guobin Li and Yuepeng Ding and Junrong Chen and
+             Gen Li and Suijun Chen and Junbo Zeng and Jianyou Liao and
+             Yiqing Zheng and Maojin Liang},
+  title   = {Polynomial-time enumeration of {Louvain} clusterings across all
+             resolution values in single-cell {RNA} sequencing},
+  journal = {bioRxiv},
+  year    = {2026},
+  month   = dec,
+  note    = {Preprint},
+  doi     = {10.64898/2026.12.13.773765},
+  url     = {https://doi.org/10.64898/2026.12.13.773765}
+}
+```
+
+[bioRxiv v1](https://www.biorxiv.org/content/10.64898/2026.12.13.773765v1) 于 2026 年 12 月 15 日上线。该版本所用代码：[R 包与 Lean 证明（v0.3.1.9080）](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/tree/v0.3.1.9080) · [补充图 7 的代码](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/tree/fd5785f388fa3a618cfd72321fe0d2d4fdeb34e2/experiments/cross_domain/v2)。
 
 [提问与反馈](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/issues) · [仓库许可证](LICENSE) · [R 包许可证](MML/inst/COPYING) · [Python 包许可证](python/COPYING)

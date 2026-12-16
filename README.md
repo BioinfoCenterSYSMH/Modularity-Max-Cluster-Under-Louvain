@@ -88,6 +88,26 @@ MML Simple Louvain ran with eight workers on five SNN graphs per size from the [
 - Junbo Wang, Guobin Li, and Jianyou Liao developed MML and take joint responsibility for the reported results.
 - Yuepeng Ding ([@Dofta](https://github.com/Dofta)) contributed the protocol, analysis code, and [results report](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/2be95096b9f7df3f5ee70e468c0753d0891918b0/experiments/cross_domain/v2/README.md) for the [cross-domain experiments on Digits and UCI HAR](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/tree/experiments/cross-domain-digits-har).
 
-The manuscript is in preparation. Please contact the authors before citing this work.
+## Citation
+
+You can cite the [MML preprint](https://doi.org/10.64898/2026.12.13.773765) using this BibTeX entry.
+
+```bibtex
+@article{wang2026mml,
+  author  = {Junbo Wang and Guobin Li and Yuepeng Ding and Junrong Chen and
+             Gen Li and Suijun Chen and Junbo Zeng and Jianyou Liao and
+             Yiqing Zheng and Maojin Liang},
+  title   = {Polynomial-time enumeration of {Louvain} clusterings across all
+             resolution values in single-cell {RNA} sequencing},
+  journal = {bioRxiv},
+  year    = {2026},
+  month   = dec,
+  note    = {Preprint},
+  doi     = {10.64898/2026.12.13.773765},
+  url     = {https://doi.org/10.64898/2026.12.13.773765}
+}
+```
+
+[bioRxiv v1](https://www.biorxiv.org/content/10.64898/2026.12.13.773765v1), posted December 15, 2026. Code versions cited in v1: [R package and Lean proofs (v0.3.1.9080)](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/tree/v0.3.1.9080) · [Supplementary Fig. 7 code](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/tree/fd5785f388fa3a618cfd72321fe0d2d4fdeb34e2/experiments/cross_domain/v2).
 
 [Get help](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/issues) · [Repository license](LICENSE) · [R license](MML/inst/COPYING) · [Python license](python/COPYING)
