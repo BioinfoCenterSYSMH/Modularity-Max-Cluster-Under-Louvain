@@ -1,0 +1,88 @@
+{
+  "finalbase": {
+    "budget_mib": "Inf",
+    "process_wall_s": 4.219,
+    "process_peak_mib": 540.42578125,
+    "call_s": 0.98,
+    "cpu_s": 0.6,
+    "peak_through_call_MiB": 540.42578125,
+    "resident_before_MiB": 259.984375,
+    "resident_after_MiB": 536.34765625,
+    "actual_workers": 1,
+    "mode": "memory",
+    "bytes": 288048000,
+    "partitions": 6001,
+    "intervals": 6001,
+    "tile_count": 0,
+    "max_cluster_count": 12000
+  },
+  "final512": {
+    "budget_mib": "512",
+    "process_wall_s": 5.141,
+    "process_peak_mib": 330.703125,
+    "call_s": 2.39,
+    "cpu_s": 1.46,
+    "peak_through_call_MiB": 327.44921875,
+    "resident_before_MiB": 258.65234375,
+    "resident_after_MiB": 327.4453125,
+    "actual_workers": 1,
+    "mode": "disk",
+    "bytes": 288048000,
+    "partitions": 6001,
+    "intervals": 6001,
+    "tile_count": 259,
+    "max_cluster_count": 12000,
+    "reduction": 0.38806930299460063,
+    "splits": 10,
+    "retries": 10,
+    "vs_baseline9080": {
+      "reference": "baseline9080",
+      "identical": {
+        "scores": true,
+        "intervals": true,
+        "recommendation": true,
+        "partitions": true
+      },
+      "sha256": {
+        "scores": "b2729a6e1148943550b6d4960250c4de187bd254a097be1aee6e18cb3ecb6cb7",
+        "intervals": "dfe51436e5abdb7d47ba9147b66c9a336120f811c2904729dffdd07af8cdea9f",
+        "recommendation": "13f53fb54a59ddec289cc4ad43770ccca3f4e404285603b24f39cd8f72cc6dba",
+        "ordered_membership_blocks": "932ed83e716d07e52c4f22a5066bb30520cf97eccf8e9fbd7a09f0b4adc81821"
+      },
+      "batch": 32,
+      "groups": 188,
+      "assignments": 72012000,
+      "seconds": 1.96
+    },
+    "vs_finalbase": {
+      "reference": "finalbase",
+      "identical": {
+        "scores": true,
+        "intervals": true,
+        "recommendation": true,
+        "partitions": true
+      },
+      "sha256": {
+        "scores": "b2729a6e1148943550b6d4960250c4de187bd254a097be1aee6e18cb3ecb6cb7",
+        "intervals": "dfe51436e5abdb7d47ba9147b66c9a336120f811c2904729dffdd07af8cdea9f",
+        "recommendation": "13f53fb54a59ddec289cc4ad43770ccca3f4e404285603b24f39cd8f72cc6dba",
+        "ordered_membership_blocks": "932ed83e716d07e52c4f22a5066bb30520cf97eccf8e9fbd7a09f0b4adc81821"
+      },
+      "batch": 32,
+      "groups": 188,
+      "assignments": 72012000,
+      "seconds": 2.35
+    }
+  },
+  "formula": {
+    "independent_closed_form": true,
+    "events": 6000,
+    "joined_pair_test": "r < 36006000/w",
+    "exact_Q_count": 6001,
+    "assignments": 72012000,
+    "lower_closed_upper_open": true,
+    "best": "P1",
+    "maximum_Q": "53996999/54009000",
+    "minimum_resolution": "0"
+  }
+}

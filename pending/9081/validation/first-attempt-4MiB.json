@@ -1,0 +1,97 @@
+{
+  "phase": "autotile",
+  "storage": "disk",
+  "workers": 4,
+  "time": 34.34,
+  "selection": "estimate",
+  "allocation": {
+    "tiles": [
+      {
+        "lower": "0",
+        "upper": "1",
+        "upper_closed": false,
+        "allowed": 4,
+        "used": 4,
+        "headroom_mb": 25725.66796875,
+        "budget_mb": 4,
+        "partitions": 20,
+        "elapsed": 0.03
+      },
+      {
+        "lower": "1",
+        "upper": "3",
+        "upper_closed": false,
+        "allowed": 4,
+        "used": 4,
+        "headroom_mb": 25755.92578125,
+        "budget_mb": 4,
+        "partitions": 88,
+        "elapsed": 0.11
+      },
+      {
+        "lower": "3",
+        "upper": "7",
+        "upper_closed": false,
+        "allowed": 4,
+        "used": 4,
+        "headroom_mb": 25724.26953125,
+        "budget_mb": 4,
+        "partitions": 274,
+        "elapsed": 0.32
+      },
+      {
+        "lower": "7",
+        "upper": "11",
+        "upper_closed": false,
+        "allowed": 4,
+        "used": 4,
+        "headroom_mb": 25668.11328125,
+        "budget_mb": 4,
+        "partitions": 512,
+        "elapsed": 0.54
+      },
+      {
+        "lower": "11",
+        "upper": "15",
+        "upper_closed": false,
+        "allowed": 4,
+        "used": 4,
+        "headroom_mb": 25631.16015625,
+        "budget_mb": 4,
+        "partitions": 485,
+        "elapsed": 0.69
+      },
+      {
+        "lower": "15",
+        "upper": "31",
+        "upper_closed": false,
+        "allowed": 4,
+        "used": 4,
+        "headroom_mb": 25102.15234375,
+        "budget_mb": 4,
+        "partitions": 882,
+        "elapsed": 1.18
+      },
+      {
+        "lower": "31",
+        "upper": "Inf",
+        "upper_closed": false,
+        "allowed": 4,
+        "used": 4,
+        "headroom_mb": 25106.0546875,
+        "budget_mb": 4,
+        "partitions": 541,
+        "elapsed": 0.25
+      }
+    ],
+    "splits": 6,
+    "retries": 12,
+    "workers": 4
+  },
+  "match": [
+    true,
+    true,
+    true,
+    true
+  ]
+}

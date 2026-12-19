@@ -1,0 +1,8 @@
+n	case	partitions	scores	intervals	recommendation	partial	disk_index_reloaded	labels
+1000	auto	True	True	True	True	True	False	2796000
+1000	small	True	True	True	True	True	True	2796000
+1000	sustained	True	True	True	True	True	True	2796000
+1000	split	True	True	True	True	True	True	2796000
+1000	oversized	True	True	True	True	True	True	2796000
+5000	auto	True	True	True	True	True	False	11730000
+5000	disk	True	True	True	True	True	True	11730000

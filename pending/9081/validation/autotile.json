@@ -1,0 +1,98 @@
+{
+  "phase": "autotile",
+  "storage": "disk",
+  "workers": 4,
+  "time": 17.87,
+  "selection": "estimate",
+  "allocation": {
+    "tiles": [
+      {
+        "lower": "0",
+        "upper": "1",
+        "upper_closed": false,
+        "allowed": 4,
+        "used": 4,
+        "headroom_mb": 23909.5703125,
+        "budget_mb": 4,
+        "partitions": 20,
+        "elapsed": 0.07
+      },
+      {
+        "lower": "1",
+        "upper": "3",
+        "upper_closed": false,
+        "allowed": 4,
+        "used": 4,
+        "headroom_mb": 23926.1953125,
+        "budget_mb": 4,
+        "partitions": 88,
+        "elapsed": 0.22
+      },
+      {
+        "lower": "3",
+        "upper": "7",
+        "upper_closed": false,
+        "allowed": 4,
+        "used": 4,
+        "headroom_mb": 23986.4453125,
+        "budget_mb": 4,
+        "partitions": 274,
+        "elapsed": 0.65
+      },
+      {
+        "lower": "7",
+        "upper": "11",
+        "upper_closed": false,
+        "allowed": 4,
+        "used": 4,
+        "headroom_mb": 23997.8046875,
+        "budget_mb": 4,
+        "partitions": 512,
+        "elapsed": 1.17
+      },
+      {
+        "lower": "11",
+        "upper": "15",
+        "upper_closed": false,
+        "allowed": 4,
+        "used": 4,
+        "headroom_mb": 24003.10546875,
+        "budget_mb": 4,
+        "partitions": 485,
+        "elapsed": 1.33
+      },
+      {
+        "lower": "15",
+        "upper": "31",
+        "upper_closed": false,
+        "allowed": 4,
+        "used": 4,
+        "headroom_mb": 23997.9140625,
+        "budget_mb": 4,
+        "partitions": 882,
+        "elapsed": 2.42
+      },
+      {
+        "lower": "31",
+        "upper": "Inf",
+        "upper_closed": false,
+        "allowed": 4,
+        "used": 4,
+        "headroom_mb": 24009.5859375,
+        "budget_mb": 4,
+        "partitions": 541,
+        "elapsed": 0.52
+      }
+    ],
+    "splits": 6,
+    "retries": 6,
+    "retry_seconds": 11,
+    "workers": 4
+  },
+  "match": [
+    true,
+    true,
+    true,
+    true
+  ]
+}

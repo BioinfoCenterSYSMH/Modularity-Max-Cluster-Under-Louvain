@@ -2,6 +2,10 @@
 
 **English** · [简体中文](README.zh-CN.md)
 
+## MML adjusts to available memory · R 0.3.1.9081 and Python 0.3.1b14
+
+Preview memory demand, set a worker ceiling and read large membership tables from disk. The tests compare individual cell labels, exact intervals, scores and recommendations under different memory budgets. [Downloads, usage and results](9081/README.md)
+
 ## Faster Seurat Louvain paths · MML 0.3.1.9080 for R
 
 Resume at the first decision that can change, keep the seeded visit order and evaluate exact ties. On the 406-cell graph the full two-worker comparison took 176.68 seconds in 9079 and 85.64 seconds in 9080, with identical outputs. [Downloads, polynomial bound, correctness and timings](9080/README.md)

@@ -1,0 +1,191 @@
+{
+  "sample": "NormalFibro n005000_rep01",
+  "k": 20,
+  "n": 5000,
+  "non_loop_edges": 218949,
+  "weights": "jaccard",
+  "engine": "simple",
+  "r_max": "Inf",
+  "max_clusters": "Inf",
+  "entry": "EnumerateLouvain",
+  "split_points": "auto",
+  "threads_requested": 4,
+  "threading": "4 logical processors, BLAS and OMP threads 1",
+  "repetitions": 1,
+  "run_order": [
+    "9080",
+    "9081"
+  ],
+  "timeout_seconds_per_process": {
+    "9080": 300,
+    "9081": 600
+  },
+  "timing": "Serial runs. Process includes setup and RDS serialization, excludes verification.",
+  "budget": "9081 process target 900 MiB via memory_limit_mb, no additional OS limit. 9080 defaults.",
+  "runs": {
+    "9080": {
+      "dll_sha256": "4e81ffc795952d39917ec2a1eab161c3a5318abd75f3f40b02bfce80033bd49d",
+      "version": "0.3.1.9080",
+      "R": "R version 4.6.0 (2026-04-24 ucrt)",
+      "exit_code": 0,
+      "process_wall_s": 249.063,
+      "process_peak_MiB": 794.46484375,
+      "call_s": 247.39,
+      "peak_through_call_MiB": 794.41015625,
+      "cpu_s": 536.07,
+      "resident_before_call_MiB": 253.82421875,
+      "workers": 4,
+      "storage": "memory",
+      "partitions": 18147,
+      "intervals": 18296,
+      "disk_bytes": 0
+    },
+    "9081": {
+      "dll_sha256": "db0ef98a0eccceae8a063d98764bd3c4aaafb9aa136ae62a1a75e1593d23ff66",
+      "version": "0.3.1.9081",
+      "R": "R version 4.6.0 (2026-04-24 ucrt)",
+      "exit_code": 0,
+      "process_wall_s": 492.359,
+      "process_peak_MiB": 415.06640625,
+      "call_s": 490.89,
+      "peak_through_call_MiB": 415.06640625,
+      "cpu_s": 952.38,
+      "resident_before_call_MiB": 258.65625,
+      "workers": 4,
+      "storage": "disk",
+      "partitions": 18147,
+      "intervals": 18296,
+      "disk_bytes": 362940000,
+      "tiles": {
+        "count": 17,
+        "splits": 3,
+        "retries": 6,
+        "min_used": 4,
+        "max_used": 4,
+        "min_per_tile_s": 0,
+        "max_per_tile_s": 43.12,
+        "min_headroom_MiB": 598.4296875,
+        "max_headroom_MiB": 609.98046875
+      }
+    }
+  },
+  "scripts_sha256": {
+    "run.py": "ce5528c30ceccc1f3f2d63f4dc463c1c52f22f37639aa13ef28ee0fe3cbd4c33",
+    "trial.R": "d292389ad0a33ace469544f709ba7630ec8be04030a717dea65123c77ccdc690",
+    "check.R": "3b3b35a25c6655dc6af2a51aa61aea61e4084d72d919feea81ca839aa99241f4",
+    "extend.py": "bc708c1db15805a52ee94657ee0ca36527ee20dd99908169dd6297816f8d25e0",
+    "summarize.py": "be41cd9c4e7fba3e7debdcb84174ebf1e9e6229338981d74770931ca9a05c26e"
+  },
+  "timeout_control": {
+    "sha256": "5720ec961c6a0d3ae5172f6536e7b9f8e4a1ec6c0beac7df5883e3114eda312a",
+    "note": "Only the original Python timeout observer may be paused for a handoff after 275 s. R retains its original process identity and resources. An independent reader continues monitoring peak working set, with handback at normal exit or 598 s.",
+    "audit": [
+      {
+        "action": "identify",
+        "age_s": 99.49392175674438,
+        "original_limit_s": 300,
+        "extended_observation_s": 598,
+        "nominal_max_s": 600
+      },
+      {
+        "action": "extend",
+        "age_s": 275.07192175673845,
+        "r_running": true,
+        "observer_state": "stopped"
+      },
+      {
+        "action": "observe",
+        "age_s": 315.18092175674246,
+        "peak_bytes": 435228672,
+        "samples": 888,
+        "cpu_s": 599.609375
+      },
+      {
+        "action": "observe",
+        "age_s": 355.2439217567444,
+        "peak_bytes": 435228672,
+        "samples": 1754,
+        "cpu_s": 703.0625
+      },
+      {
+        "action": "observe",
+        "age_s": 395.3379217567417,
+        "peak_bytes": 435228672,
+        "samples": 2722,
+        "cpu_s": 814.5
+      },
+      {
+        "action": "observe",
+        "age_s": 435.3529217567411,
+        "peak_bytes": 435228672,
+        "samples": 4098,
+        "cpu_s": 869.578125
+      },
+      {
+        "action": "observe",
+        "age_s": 475.5089217567438,
+        "peak_bytes": 435228672,
+        "samples": 5497,
+        "cpu_s": 920.9375
+      },
+      {
+        "action": "resume",
+        "age_s": 492.3529217567411,
+        "sampled_peak_bytes": 435228672,
+        "samples": 5808,
+        "r_still_running": false,
+        "observer_state": "exited"
+      },
+      {
+        "action": "confirm",
+        "age_s": 492.3689217567444,
+        "r_still_running": false,
+        "observer_still_running": false,
+        "receipt": true
+      }
+    ]
+  },
+  "graph_sha256": "af80a759288b9ccee7c81211b3bdd3f076343bd27019bd2951435911bf09cc13",
+  "completed": true,
+  "check": {
+    "identical": {
+      "scores": true,
+      "intervals": true,
+      "recommendation": true,
+      "partitions": true
+    },
+    "sha256": {
+      "scores": "f6c3f2b291b30c94a9423ab0cae22b1065f6c6c6bd37d744d742250e02307199",
+      "intervals": "36eebe1307e6a3a6ed09cf97c492af09b0c9b14b7e9ae727e85a468edbd691fd",
+      "recommendation": "161caa0a80e2a4ebd66b2f87c13567ffcdcb419437cf7a94ea783f83136f3a78",
+      "membership_batches": "b6b1bb40d66b509b4cb9a5659b9b63db14a5368b8b502c0a8bc8bafcf8f9334a"
+    },
+    "names_test": true,
+    "batch": 64,
+    "batches": 284,
+    "assignments": 90735000,
+    "partitions": 18147,
+    "intervals": 18296,
+    "read_seconds": 1.55999999999998,
+    "read_and_compare_seconds": 3.08,
+    "plan": {
+      "n": 5000,
+      "edges": 218949,
+      "workers": 4,
+      "storage": "disk",
+      "budget_mb": 60.7526129150391,
+      "headroom_mb": 630.37890625,
+      "rss_mb": 269.62109375,
+      "estimated_peak_mb": 1783.20906829834,
+      "estimated_columns": 25000,
+      "estimated_output_mb": 484.466552734375,
+      "optional_cache_mb": 50,
+      "worker_mb": 44.3393669128418,
+      "graph_mb": 125.064125061035,
+      "requested_workers": 4,
+      "expected_to_fit": false,
+      "selection": "estimate"
+    }
+  },
+  "process_peak_reduction": 0.4775522044615331
+}

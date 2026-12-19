@@ -1,0 +1,116 @@
+[
+  {
+    "version": "9080",
+    "workers": 1,
+    "membership_storage": "memory",
+    "actual_workers": 1,
+    "call_seconds": 13.22,
+    "peak_through_call_MiB": 269.65234375,
+    "full_read_seconds": 0,
+    "partitions": 2796,
+    "intervals": 2882,
+    "partial_read_checked": false,
+    "identical": {
+      "partitions": true,
+      "scores": true,
+      "intervals": true,
+      "recommendation": true
+    },
+    "assignments": 2796000
+  },
+  {
+    "version": "9080",
+    "workers": 4,
+    "membership_storage": "memory",
+    "actual_workers": 4,
+    "call_seconds": 5.59,
+    "peak_through_call_MiB": 283.17578125,
+    "full_read_seconds": 0,
+    "partitions": 2796,
+    "intervals": 2882,
+    "partial_read_checked": false,
+    "identical": {
+      "partitions": true,
+      "scores": true,
+      "intervals": true,
+      "recommendation": true
+    },
+    "assignments": 2796000
+  },
+  {
+    "version": "9081",
+    "workers": 1,
+    "membership_storage": "memory",
+    "actual_workers": 1,
+    "call_seconds": 12.97,
+    "peak_through_call_MiB": 271.36328125,
+    "full_read_seconds": 0,
+    "partitions": 2796,
+    "intervals": 2882,
+    "partial_read_checked": true,
+    "identical": {
+      "partitions": true,
+      "scores": true,
+      "intervals": true,
+      "recommendation": true
+    },
+    "assignments": 2796000
+  },
+  {
+    "version": "9081",
+    "workers": 1,
+    "membership_storage": "disk",
+    "actual_workers": 1,
+    "call_seconds": 12.79,
+    "peak_through_call_MiB": 269.81640625,
+    "full_read_seconds": 0.11,
+    "partitions": 2796,
+    "intervals": 2882,
+    "partial_read_checked": true,
+    "identical": {
+      "partitions": true,
+      "scores": true,
+      "intervals": true,
+      "recommendation": true
+    },
+    "assignments": 2796000
+  },
+  {
+    "version": "9081",
+    "workers": 4,
+    "membership_storage": "disk",
+    "actual_workers": 4,
+    "call_seconds": 6.48,
+    "peak_through_call_MiB": 282.4921875,
+    "full_read_seconds": 0.11,
+    "partitions": 2796,
+    "intervals": 2882,
+    "partial_read_checked": true,
+    "identical": {
+      "partitions": true,
+      "scores": true,
+      "intervals": true,
+      "recommendation": true
+    },
+    "assignments": 2796000
+  },
+  {
+    "version": "9081",
+    "workers": 4,
+    "membership_storage": "memory",
+    "actual_workers": 4,
+    "call_seconds": 6.24,
+    "peak_through_call_MiB": 285.16015625,
+    "full_read_seconds": 0,
+    "partitions": 2796,
+    "intervals": 2882,
+    "partial_read_checked": true,
+    "identical": {
+      "partitions": true,
+      "scores": true,
+      "intervals": true,
+      "recommendation": true
+    },
+    "assignments": 2796000
+  }
+]

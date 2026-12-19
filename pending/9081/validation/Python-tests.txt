@@ -1,0 +1,17 @@
+test_cgroup_parent_and_cpu_quota (test_disk.Disk.test_cgroup_parent_and_cpu_quota) ... ok
+test_failed_initial_and_split (test_disk.Disk.test_failed_initial_and_split) ... ok
+test_hesc (test_disk.Disk.test_hesc) ... ok
+test_history (test_disk.Disk.test_history) ... ok
+test_planner (test_disk.Disk.test_planner) ... ok
+test_point_gap_cap_storage (test_disk.Disk.test_point_gap_cap_storage) ... ok
+test_anndata_roundtrip (test_public.PublicAPI.test_anndata_roundtrip) ... ok
+test_auto_projection (test_public.PublicAPI.test_auto_projection) ... ok
+test_builtin_references (test_public.PublicAPI.test_builtin_references) ... ok
+test_input_and_boundary_cases (test_public.PublicAPI.test_input_and_boundary_cases) ... ok
+test_manual_and_dynamic_schedules (test_public.PublicAPI.test_manual_and_dynamic_schedules) ... ok
+test_seurat_paths_and_queries (test_public.PublicAPI.test_seurat_paths_and_queries) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 11.753s
+
+OK

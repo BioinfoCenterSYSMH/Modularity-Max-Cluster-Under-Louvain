@@ -1,0 +1,30 @@
+[
+  {
+    "actual_workers": 1,
+    "call_seconds": 12.97,
+    "membership_storage": "memory",
+    "rss_before": 262451200,
+    "peak_through_call": 284545024
+  },
+  {
+    "actual_workers": 1,
+    "call_seconds": 12.79,
+    "membership_storage": "disk",
+    "rss_before": 269717504,
+    "peak_through_call": 282923008
+  },
+  {
+    "actual_workers": 4,
+    "call_seconds": 6.48,
+    "membership_storage": "disk",
+    "rss_before": 262463488,
+    "peak_through_call": 296214528
+  },
+  {
+    "actual_workers": 4,
+    "call_seconds": 6.24,
+    "membership_storage": "memory",
+    "rss_before": 260304896,
+    "peak_through_call": 299012096
+  }
+]

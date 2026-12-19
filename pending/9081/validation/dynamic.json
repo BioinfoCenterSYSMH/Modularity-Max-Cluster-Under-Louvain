@@ -1,0 +1,87 @@
+{
+  "phase": "dynamic",
+  "storage": "disk",
+  "workers": 4,
+  "time": 11.58,
+  "selection": "estimate",
+  "allocation": {
+    "tiles": [
+      {
+        "lower": "0",
+        "upper": "3369812320488744952380717543/379858222162377829000000000",
+        "upper_closed": false,
+        "allowed": 4,
+        "used": 4,
+        "headroom_mb": 600,
+        "budget_mb": 121.448751831055,
+        "partitions": 605,
+        "elapsed": 1.75
+      },
+      {
+        "lower": "3369812320488744952380717543/379858222162377829000000000",
+        "upper": "4435550273536003819010500533/379858222162377829000000000",
+        "upper_closed": false,
+        "allowed": 1,
+        "used": 1,
+        "headroom_mb": 66,
+        "budget_mb": 2.574640197754,
+        "partitions": 374,
+        "elapsed": 1.78
+      },
+      {
+        "lower": "4435550273536003819010500533/379858222162377829000000000",
+        "upper": "239186444634054899375664501/16515574876625123000000000",
+        "upper_closed": false,
+        "allowed": 1,
+        "used": 1,
+        "headroom_mb": 66,
+        "budget_mb": 2.574640197754,
+        "partitions": 344,
+        "elapsed": 1.8
+      },
+      {
+        "lower": "239186444634054899375664501/16515574876625123000000000",
+        "upper": "4238997879461441468055649581/189929111081188914500000000",
+        "upper_closed": false,
+        "allowed": 4,
+        "used": 4,
+        "headroom_mb": 600,
+        "budget_mb": 121.448751831055,
+        "partitions": 584,
+        "elapsed": 1.78
+      },
+      {
+        "lower": "4238997879461441468055649581/189929111081188914500000000",
+        "upper": "425111388895414320429792/1399404645214077020125",
+        "upper_closed": false,
+        "allowed": 4,
+        "used": 4,
+        "headroom_mb": 600,
+        "budget_mb": 121.448751831055,
+        "partitions": 892,
+        "elapsed": 1.38
+      },
+      {
+        "lower": "425111388895414320429792/1399404645214077020125",
+        "upper": "Inf",
+        "upper_closed": false,
+        "allowed": 4,
+        "used": 4,
+        "headroom_mb": 600,
+        "budget_mb": 121.448751831055,
+        "partitions": 1,
+        "elapsed": 0
+      }
+    ],
+    "splits": 1,
+    "retries": 1,
+    "retry_seconds": 2.98,
+    "workers": 4
+  },
+  "match": [
+    true,
+    true,
+    true,
+    true
+  ]
+}

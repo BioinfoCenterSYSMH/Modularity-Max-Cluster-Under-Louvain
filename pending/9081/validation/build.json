@@ -1,0 +1,24 @@
+{
+  "r_package": "f0bb39358a9efe777b14de49cd1e53b1354dfd3c0deacc185cc4fc347d2cbb40",
+  "windows_dll": "b708eb03b43610062faaa343de9fcc62844806a8a5bc91201865fd27fb6efd30",
+  "linux_evidence_sha256": "5551bc6d5101a9268f0bb3cae9cb558430e18a960a33dc8cdf77b8ff1a63d582",
+  "r_source_match": 101,
+  "r_tests": 17,
+  "python_tests": 12,
+  "python_installed_wheel_checked": true,
+  "random_cases": 132,
+  "by_algorithm": {
+    "1": 44,
+    "2": 44,
+    "4": 44
+  },
+  "total": {
+    "queries": 1296,
+    "intervals": 348,
+    "raw_intervals": 372,
+    "filtered": 194,
+    "outside": 362,
+    "points": 30
+  },
+  "linux_completed_matches": 7
+}

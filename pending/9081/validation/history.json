@@ -1,0 +1,14 @@
+{
+  "phase": "history",
+  "storage": "memory",
+  "workers": 4,
+  "time": 6.34,
+  "selection": "measured",
+  "allocation": {},
+  "match": [
+    true,
+    true,
+    true,
+    true
+  ]
+}
