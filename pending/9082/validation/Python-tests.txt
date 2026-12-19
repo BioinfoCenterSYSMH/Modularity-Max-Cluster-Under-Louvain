@@ -1,0 +1,26 @@
+test_cgroup_parent_and_cpu_quota (test_disk.Disk.test_cgroup_parent_and_cpu_quota) ... ok
+test_failed_initial_and_split (test_disk.Disk.test_failed_initial_and_split) ... ok
+test_hesc (test_disk.Disk.test_hesc) ... ok
+test_history (test_disk.Disk.test_history) ... ok
+test_planner (test_disk.Disk.test_planner) ... ok
+test_point_gap_cap_storage (test_disk.Disk.test_point_gap_cap_storage) ... ok
+test_corrupt_tile_history_is_ignored (test_memory_policy.Policy.test_corrupt_tile_history_is_ignored) ... ok
+test_decimal_and_fraction_limits (test_memory_policy.Policy.test_decimal_and_fraction_limits) ... ok
+test_exact_endpoint (test_memory_policy.Policy.test_exact_endpoint) ... ok
+test_finite_scenario (test_memory_policy.Policy.test_finite_scenario) ... ok
+test_forecast_never_truncates (test_memory_policy.Policy.test_forecast_never_truncates) ... ok
+test_history_respects_contract (test_memory_policy.Policy.test_history_respects_contract) ... ok
+test_neighbours_that_round_to_one_double (test_memory_policy.Policy.test_neighbours_that_round_to_one_double) ... ok
+test_tight_estimate_and_feedback (test_memory_policy.Policy.test_tight_estimate_and_feedback) ... ok
+test_tile_memory_pressure (test_memory_policy.Policy.test_tile_memory_pressure) ... ok
+test_anndata_roundtrip (test_public.PublicAPI.test_anndata_roundtrip) ... ok
+test_auto_projection (test_public.PublicAPI.test_auto_projection) ... ok
+test_builtin_references (test_public.PublicAPI.test_builtin_references) ... ok
+test_input_and_boundary_cases (test_public.PublicAPI.test_input_and_boundary_cases) ... ok
+test_manual_and_dynamic_schedules (test_public.PublicAPI.test_manual_and_dynamic_schedules) ... ok
+test_seurat_paths_and_queries (test_public.PublicAPI.test_seurat_paths_and_queries) ... ok
+
+----------------------------------------------------------------------
+Ran 21 tests in 17.876s
+
+OK

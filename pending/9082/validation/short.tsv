@@ -1,0 +1,8 @@
+run	version	budget_MiB	selection	storage	s	peak_MiB	threads	tiles	workers_per_tile	partitions	intervals	all_tables_equal
+A1	0.3.1.9081	2048	estimate	disk	152.67	618.7305	4	316	4	468	513	True
+B1	0.3.1.9082	2048	estimate	memory	86.42	540.5352	4	0		468	513	True
+B2	0.3.1.9082	2048	estimate	memory	78.07	545.4688	4	0		468	513	True
+A2	0.3.1.9081	2048	estimate	disk	143.91	618.3945	4	316	4	468	513	True
+History	0.3.1.9082	2048	measured	memory	82.46	565.9219	4	0		468	513	True
+Dynamic	0.3.1.9082	callback	estimate	disk	65.52	643.9102	4	5	4	468	513	True
+Thin	0.3.1.9082	1536	estimate	disk	107.21	529.1016	3	23	3	468	513	True

@@ -1,0 +1,8 @@
+{
+  "positive_weights": 18,
+  "edges": 773743,
+  "checked_cells": 20000,
+  "checked_scores_exact": 468,
+  "scale": 7030172969820,
+  "degree_sum": 1381338609016114442
+}

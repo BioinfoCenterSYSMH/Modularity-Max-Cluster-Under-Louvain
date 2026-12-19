@@ -1,0 +1,69 @@
+{
+  "graph_sha256": "bd3fd509e98ff624f57fe2d21bb7f919fc6bae4024765c691e58920e6e904ca8",
+  "reference": "Windows 9013 Simple, full path, k=20, exact Jaccard, all cluster counts",
+  "candidate": "9082 Simple, same input and coverage",
+  "old_meta": "8fc939ac01ea7bd4c92bca431fc2c60c1225823975ee3af74088663e7d2892e7",
+  "new_meta": "8fc939ac01ea7bd4c92bca431fc2c60c1225823975ee3af74088663e7d2892e7",
+  "encoding": "Per-column raw little-endian int32 labels, 128 columns per SHA256, last partial batch included.",
+  "columns": 84509,
+  "rows": 20000,
+  "assignments": 1690180000,
+  "intervals": 84811,
+  "batches": 661,
+  "same_bounds": true,
+  "matching_blocks": 661,
+  "mismatched_batches": [],
+  "identical": {
+    "cells": true,
+    "ids": true,
+    "intervals": true,
+    "scores": true,
+    "recommendation": true
+  },
+  "field_checks": {
+    "intervals": {
+      "partition": true,
+      "lower": true,
+      "upper": true,
+      "lower_closed": true,
+      "upper_closed": true,
+      "n_clusters": true
+    },
+    "scores": {
+      "partition": true,
+      "n_clusters": true,
+      "modularity": true,
+      "modularity_exact": true,
+      "is_max": true
+    },
+    "recommendation": {
+      "status": true,
+      "recommended_resolution": true,
+      "recommended_resolution_numeric": true,
+      "partition": true,
+      "infimum": true,
+      "representative_resolution": true,
+      "representative_partition": true
+    }
+  },
+  "coverage": {
+    "from": "0",
+    "to": "Inf",
+    "first_closed": true,
+    "last_open": true,
+    "adjacent": true,
+    "one_owner": true
+  },
+  "recommended": [
+    {
+      "status": "minimum_attained",
+      "recommended_resolution": "402752754215001439510614/665757267998034784830925",
+      "recommended_resolution_numeric": 0.604954348340949,
+      "partition": "P282",
+      "infimum": "402752754215001439510614/665757267998034784830925",
+      "representative_resolution": "402752754215001439510614/665757267998034784830925",
+      "representative_partition": "P282"
+    }
+  ],
+  "all_equal": true
+}

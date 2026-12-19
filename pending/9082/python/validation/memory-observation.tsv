@@ -1,0 +1,6 @@
+requested_storage	budget_mib	requested_workers	actual_max_workers	storage	selection	tiles	wall_seconds	observed_extra_mib	child_peak_mib	partitions	intervals	four_tables_identical
+memory	1024	1	1	memory	estimated	0	12.0	44.85	41.05	2796	2882	True
+memory	1024	2	2	memory	estimated	0	6.797	46.46	42.67	2796	2882	True
+auto	96	2	2	disk	estimated	7	7.406	38.89	33.79	2796	2882	True
+auto	64	2	1	disk	estimated	257	39.891	26.15	21.9	2796	2882	True
+auto	1024	2	2	memory	fastest_measured	0	6.516	46.64	44.82	2796	2882	True

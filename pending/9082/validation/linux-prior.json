@@ -1,0 +1,19 @@
+{
+  "total": 661,
+  "matching": 661,
+  "compared_9081": true,
+  "bounds": true,
+  "first_mismatches": [],
+  "meta": {
+    "checks": {
+      "scores": true,
+      "intervals": true,
+      "recommendation": true,
+      "cells": true,
+      "ids": true
+    },
+    "all_equal": true,
+    "reference": "5457392b281de5f96a1f2ae1c031d1d864289dc68228a3344c662d179320f955",
+    "new_meta": "5457392b281de5f96a1f2ae1c031d1d864289dc68228a3344c662d179320f955"
+  }
+}

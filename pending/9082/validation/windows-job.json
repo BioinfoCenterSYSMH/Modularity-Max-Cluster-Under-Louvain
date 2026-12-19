@@ -1,0 +1,155 @@
+{
+  "low": {
+    "probe": {
+      "graph": "8a2cb38852f3ca3103300c256a6b04b62b1ee31f4d2ac41a7a5979f69849ce03",
+      "dll": "7d7a21e9de44dee5926b936765b0799cd8203721fc660d240b2a17778e4e5e19",
+      "version": "0.3.1.9082",
+      "cap": 896,
+      "available": 559.24609375,
+      "process_free": 559.24609375,
+      "rss": 307.38671875,
+      "cores": 4
+    },
+    "os_job": {
+      "name": "low",
+      "process_limit_MiB": 896,
+      "peak_commit_MiB": 337.91015625,
+      "exit_code": 0,
+      "affinity": [
+        16,
+        17,
+        18,
+        19
+      ]
+    },
+    "call": {
+      "controlled_refusal": true,
+      "reason": "MML memory preflight: insufficient headroom (559.1 MiB available, 735.6 MiB estimated minimum additional space, R vector heap Inf MiB free). Free memory or raise the process/job limit.",
+      "elapsed": 0,
+      "peak_MiB": 309.09765625
+    }
+  },
+  "ref": {
+    "probe": {
+      "graph": "8a2cb38852f3ca3103300c256a6b04b62b1ee31f4d2ac41a7a5979f69849ce03",
+      "dll": "b708eb03b43610062faaa343de9fcc62844806a8a5bc91201865fd27fb6efd30",
+      "version": "0.3.1.9081",
+      "cap": 2048,
+      "available": 1712.1796875,
+      "process_free": 1712.1796875,
+      "rss": 306.3828125,
+      "cores": 4
+    },
+    "os_job": {
+      "name": "ref",
+      "process_limit_MiB": 2048,
+      "peak_commit_MiB": 584.15234375,
+      "exit_code": 0,
+      "affinity": [
+        16,
+        17,
+        18,
+        19
+      ]
+    },
+    "call": {
+      "storage": "memory",
+      "elapsed": 43.57,
+      "peak_MiB": 555.1875,
+      "peak_through_read_MiB": 555.1875,
+      "workers": 4,
+      "columns": 346,
+      "intervals": 381,
+      "tiles": 0,
+      "retries": 0,
+      "fields": {
+        "partitions": true,
+        "intervals": true,
+        "scores": true,
+        "recommendation": true
+      }
+    }
+  },
+  "auto": {
+    "probe": {
+      "graph": "8a2cb38852f3ca3103300c256a6b04b62b1ee31f4d2ac41a7a5979f69849ce03",
+      "dll": "7d7a21e9de44dee5926b936765b0799cd8203721fc660d240b2a17778e4e5e19",
+      "version": "0.3.1.9082",
+      "cap": 2048,
+      "available": 1711.7890625,
+      "process_free": 1711.7890625,
+      "rss": 306.69140625,
+      "cores": 4
+    },
+    "os_job": {
+      "name": "auto",
+      "process_limit_MiB": 2048,
+      "peak_commit_MiB": 563.625,
+      "exit_code": 0,
+      "affinity": [
+        16,
+        17,
+        18,
+        19
+      ]
+    },
+    "call": {
+      "storage": "memory",
+      "elapsed": 48.3,
+      "peak_MiB": 534.21875,
+      "peak_through_read_MiB": 534.21875,
+      "workers": 4,
+      "columns": 346,
+      "intervals": 381,
+      "tiles": 0,
+      "retries": 0,
+      "fields": {
+        "partitions": true,
+        "intervals": true,
+        "scores": true,
+        "recommendation": true
+      }
+    }
+  },
+  "tight": {
+    "probe": {
+      "graph": "8a2cb38852f3ca3103300c256a6b04b62b1ee31f4d2ac41a7a5979f69849ce03",
+      "dll": "7d7a21e9de44dee5926b936765b0799cd8203721fc660d240b2a17778e4e5e19",
+      "version": "0.3.1.9082",
+      "cap": 1536,
+      "available": 1200.125,
+      "process_free": 1200.125,
+      "rss": 306.41796875,
+      "cores": 4
+    },
+    "os_job": {
+      "name": "tight",
+      "process_limit_MiB": 1536,
+      "peak_commit_MiB": 528.71484375,
+      "exit_code": 0,
+      "affinity": [
+        16,
+        17,
+        18,
+        19
+      ]
+    },
+    "call": {
+      "storage": "disk",
+      "elapsed": 69.08,
+      "peak_MiB": 499.77734375,
+      "peak_through_read_MiB": 499.77734375,
+      "workers": 3,
+      "columns": 346,
+      "intervals": 381,
+      "tiles": 29,
+      "retries": 0,
+      "fields": {
+        "partitions": true,
+        "intervals": true,
+        "scores": true,
+        "recommendation": true
+      }
+    }
+  }
+}

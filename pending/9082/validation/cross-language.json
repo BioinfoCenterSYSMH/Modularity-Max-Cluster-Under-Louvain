@@ -1,0 +1,136 @@
+{
+  "reference": "R 9080, [0,1], all cluster counts",
+  "n": 20000,
+  "assignments": 9360000,
+  "labels_sha256": "5d591a8cc3528e204bae46c76e4e97188f75b66db8424afc9c4bdf5a2192acc7",
+  "windows": {
+    "A1": {
+      "partitions": true,
+      "scores": true,
+      "intervals": true,
+      "recommendation": true
+    },
+    "A2": {
+      "partitions": true,
+      "scores": true,
+      "intervals": true,
+      "recommendation": true
+    },
+    "B1": {
+      "partitions": true,
+      "scores": true,
+      "intervals": true,
+      "recommendation": true
+    },
+    "B2": {
+      "partitions": true,
+      "scores": true,
+      "intervals": true,
+      "recommendation": true
+    },
+    "Dynamic": {
+      "partitions": true,
+      "scores": true,
+      "intervals": true,
+      "recommendation": true
+    },
+    "History": {
+      "partitions": true,
+      "scores": true,
+      "intervals": true,
+      "recommendation": true
+    },
+    "Thin": {
+      "partitions": true,
+      "scores": true,
+      "intervals": true,
+      "recommendation": true
+    }
+  },
+  "python": {
+    "final_cold": {
+      "labels": true,
+      "all_columns": true,
+      "scores": {
+        "partition": true,
+        "n_clusters": true,
+        "modularity": true,
+        "modularity_exact": true,
+        "is_max": true
+      },
+      "intervals": {
+        "partition": true,
+        "lower": true,
+        "upper": true,
+        "lower_closed": true,
+        "upper_closed": true,
+        "n_clusters": true
+      },
+      "recommendation": {
+        "status": true,
+        "recommended_resolution": true,
+        "recommended_resolution_numeric": true,
+        "partition": true,
+        "infimum": true,
+        "representative_resolution": true,
+        "representative_partition": true
+      }
+    },
+    "final_disk": {
+      "labels": true,
+      "all_columns": true,
+      "scores": {
+        "partition": true,
+        "n_clusters": true,
+        "modularity": true,
+        "modularity_exact": true,
+        "is_max": true
+      },
+      "intervals": {
+        "partition": true,
+        "lower": true,
+        "upper": true,
+        "lower_closed": true,
+        "upper_closed": true,
+        "n_clusters": true
+      },
+      "recommendation": {
+        "status": true,
+        "recommended_resolution": true,
+        "recommended_resolution_numeric": true,
+        "partition": true,
+        "infimum": true,
+        "representative_resolution": true,
+        "representative_partition": true
+      }
+    },
+    "final_history": {
+      "labels": true,
+      "all_columns": true,
+      "scores": {
+        "partition": true,
+        "n_clusters": true,
+        "modularity": true,
+        "modularity_exact": true,
+        "is_max": true
+      },
+      "intervals": {
+        "partition": true,
+        "lower": true,
+        "upper": true,
+        "lower_closed": true,
+        "upper_closed": true,
+        "n_clusters": true
+      },
+      "recommendation": {
+        "status": true,
+        "recommended_resolution": true,
+        "recommended_resolution_numeric": true,
+        "partition": true,
+        "infimum": true,
+        "representative_resolution": true,
+        "representative_partition": true
+      }
+    }
+  }
+}

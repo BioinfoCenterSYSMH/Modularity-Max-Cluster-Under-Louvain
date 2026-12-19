@@ -1,0 +1,266 @@
+{
+  "library": {
+    "dll": "7d7a21e9de44dee5926b936765b0799cd8203721fc660d240b2a17778e4e5e19",
+    "R_rdb": "e37398db170bed29d46a06ed57abf9950338116b8d68f0a421a4c17c1a2e8a24",
+    "description": "c84c7890bd51aedbee16d088a7a08feb5b49bfb77f722b512a62c61d56690f26"
+  },
+  "small": {
+    "exact": 50,
+    "safe_refusal": 3
+  },
+  "same_original_driver_hashes": true,
+  "same_9081_oracle_hashes": true,
+  "extra_audit": "Separate R check of stored indexes and simulated loss of headroom with a pre-existing neighboring file.",
+  "reopened_small_disk_indexes": 49,
+  "reopened_20k_indexes": 3,
+  "low_headroom_cleanup": {
+    "case0": {
+      "algorithm": 0,
+      "calls": 4,
+      "observed": "membership.bin",
+      "surviving_new_files": 0,
+      "neighbor_unchanged": true
+    },
+    "case1": {
+      "algorithm": 1,
+      "calls": 4,
+      "observed": [
+        "membership.bin",
+        "raw.bin"
+      ],
+      "surviving_new_files": 0,
+      "neighbor_unchanged": true
+    },
+    "case2": {
+      "algorithm": 2,
+      "calls": 4,
+      "observed": [
+        "membership.bin",
+        "raw.bin"
+      ],
+      "surviving_new_files": 0,
+      "neighbor_unchanged": true
+    },
+    "case4": {
+      "algorithm": 4,
+      "calls": 4,
+      "observed": [
+        "membership.bin",
+        "raw.bin"
+      ],
+      "surviving_new_files": 0,
+      "neighbor_unchanged": true
+    }
+  },
+  "declined_run_file_counts": {
+    "no_capacity": 0,
+    "drop": 0,
+    "tiny_tile": 0
+  },
+  "cases": {
+    "448": {
+      "process": {
+        "logical_cpu": [
+          16
+        ],
+        "exit_code": 0,
+        "process_wall_s": 4.641,
+        "psutil_peak_MiB": 301.1953125,
+        "sampled_private_MiB": 330.13671875,
+        "samples": 275
+      },
+      "call": {
+        "call_s": 1.54,
+        "cpu_s": 1.38,
+        "peak_through_call_MiB": 301.1953125,
+        "resident_before_MiB": 294.41796875,
+        "resident_after_MiB": 294.70703125,
+        "actual_workers": 1,
+        "mode": "disk",
+        "bytes": 800080000,
+        "partitions": 10001,
+        "intervals": 10001,
+        "tile_count": 131,
+        "max_cluster_count": 20000
+      },
+      "allocation": {
+        "splits": 0,
+        "retries": 0,
+        "retry_seconds": 0,
+        "workers": 1,
+        "initial_tiles": 131,
+        "n_tiles": 131,
+        "max_partitions_per_tile": 77
+      },
+      "mode": {
+        "planned": "disk",
+        "mode": "disk",
+        "actual": "disk",
+        "fallback_reason": null
+      },
+      "validation": {
+        "exact_Q": 10001,
+        "finite_breakpoints": 10000,
+        "optimal_Q": "49998333/50005000",
+        "minimum_resolution": "0",
+        "best_partition": "P1",
+        "all_lower_closed_upper_open": true,
+        "assignments": 200020000,
+        "table_comparison": true,
+        "closed_form": true,
+        "read_s": 3.51,
+        "read_and_verify_s": 11.31,
+        "batches": 313,
+        "batch_size": 32,
+        "sha256": {
+          "scores": "36cf4d7fa5a777f442858d0002cb27e4bf9c8631e8e1ecc311f15ddca9d192e1",
+          "intervals": "b1de1837582c44ac89d249e6c0b4a3179c11bac7ae0e9ff7131227678964969c",
+          "recommendation": "13f53fb54a59ddec289cc4ad43770ccca3f4e404285603b24f39cd8f72cc6dba",
+          "member_batches": "333c68f1ddd8fdd2dca3771815a6c29158ae82e7666899354839f1c774710af9"
+        }
+      }
+    },
+    "512": {
+      "process": {
+        "logical_cpu": [
+          16
+        ],
+        "exit_code": 0,
+        "process_wall_s": 4.563,
+        "psutil_peak_MiB": 307.40234375,
+        "sampled_private_MiB": 336.4296875,
+        "samples": 262
+      },
+      "call": {
+        "call_s": 1.47,
+        "cpu_s": 1.32,
+        "peak_through_call_MiB": 307.40234375,
+        "resident_before_MiB": 293.9609375,
+        "resident_after_MiB": 302.2734375,
+        "actual_workers": 1,
+        "mode": "disk",
+        "bytes": 800080000,
+        "partitions": 10001,
+        "intervals": 10001,
+        "tile_count": 57,
+        "max_cluster_count": 20000
+      },
+      "allocation": {
+        "splits": 0,
+        "retries": 0,
+        "retry_seconds": 0,
+        "workers": 1,
+        "initial_tiles": 57,
+        "n_tiles": 57,
+        "max_partitions_per_tile": 179
+      },
+      "mode": {
+        "planned": "disk",
+        "mode": "disk",
+        "actual": "disk",
+        "fallback_reason": null
+      },
+      "validation": {
+        "exact_Q": 10001,
+        "finite_breakpoints": 10000,
+        "optimal_Q": "49998333/50005000",
+        "minimum_resolution": "0",
+        "best_partition": "P1",
+        "all_lower_closed_upper_open": true,
+        "assignments": 200020000,
+        "table_comparison": true,
+        "closed_form": true,
+        "read_s": 3.29,
+        "read_and_verify_s": 11.65,
+        "batches": 313,
+        "batch_size": 32,
+        "sha256": {
+          "scores": "36cf4d7fa5a777f442858d0002cb27e4bf9c8631e8e1ecc311f15ddca9d192e1",
+          "intervals": "b1de1837582c44ac89d249e6c0b4a3179c11bac7ae0e9ff7131227678964969c",
+          "recommendation": "13f53fb54a59ddec289cc4ad43770ccca3f4e404285603b24f39cd8f72cc6dba",
+          "member_batches": "333c68f1ddd8fdd2dca3771815a6c29158ae82e7666899354839f1c774710af9"
+        }
+      }
+    },
+    "misled": {
+      "process": {
+        "logical_cpu": [
+          16
+        ],
+        "exit_code": 0,
+        "process_wall_s": 4.687,
+        "psutil_peak_MiB": 321.3671875,
+        "sampled_private_MiB": 343.015625,
+        "samples": 274
+      },
+      "call": {
+        "call_s": 1.64,
+        "cpu_s": 1.57,
+        "peak_through_call_MiB": 321.3671875,
+        "resident_before_MiB": 294.5390625,
+        "resident_after_MiB": 299.01953125,
+        "actual_workers": 1,
+        "mode": "disk",
+        "bytes": 800080000,
+        "partitions": 10001,
+        "intervals": 10001,
+        "tile_count": 58,
+        "max_cluster_count": 20000
+      },
+      "allocation": {
+        "splits": 0,
+        "retries": 0,
+        "retry_seconds": 0,
+        "workers": 1,
+        "initial_tiles": 58,
+        "n_tiles": 58,
+        "max_partitions_per_tile": 176
+      },
+      "mode": {
+        "planned": "memory",
+        "mode": "disk",
+        "actual": "disk",
+        "fallback_reason": "MML_TILE_LIMIT"
+      },
+      "validation": {
+        "exact_Q": 10001,
+        "finite_breakpoints": 10000,
+        "optimal_Q": "49998333/50005000",
+        "minimum_resolution": "0",
+        "best_partition": "P1",
+        "all_lower_closed_upper_open": true,
+        "assignments": 200020000,
+        "table_comparison": true,
+        "closed_form": true,
+        "read_s": 4.29,
+        "read_and_verify_s": 12.45,
+        "batches": 313,
+        "batch_size": 32,
+        "sha256": {
+          "scores": "36cf4d7fa5a777f442858d0002cb27e4bf9c8631e8e1ecc311f15ddca9d192e1",
+          "intervals": "b1de1837582c44ac89d249e6c0b4a3179c11bac7ae0e9ff7131227678964969c",
+          "recommendation": "13f53fb54a59ddec289cc4ad43770ccca3f4e404285603b24f39cd8f72cc6dba",
+          "member_batches": "333c68f1ddd8fdd2dca3771815a6c29158ae82e7666899354839f1c774710af9"
+        }
+      }
+    }
+  },
+  "hashes": {
+    "checked-final.json": "2157ef1bfee9e29b8e5c26a3076b870bab3d687e96841c51bffb9fe7435ec62d",
+    "postfinal/postflight.json": "c3ef66daac8307412e364f41d2fb2b2877003a34639f4a7245e4753ccd1eee66",
+    "postfinal/audit-process.json": "fd8120041fbdc94ee1a0b6aa55f235cfbaf8291e4bea34338b55a7237d9fb524",
+    "largefinal/summary.json": "8c0183ef0cbd7202a2e48bb98d06b928bd8c523992fe0d70cb645eaea3eeef7e",
+    "cfinal/audit.json": "4eb61fdb076732405e50257a32c50f142262445bc4e1de4f86548446a3ff8e69",
+    "genfinal/generated.json": "3af65a59a343fee7269a44e329004b478e0a8ce945748246a16f12cd2f39df5e",
+    "localtest.py": "cfd25d7dda54816ef3af2ffb69256241ce67ba1da4703a7d3cc82cdce40412b5",
+    "small.R": "77e65121c0cfbadbe7e658fec85de1ab3be601a13e12ec8148c4df657864bde9",
+    "other.R": "17d2b8204e51944adf9ec28c522b9b7ec61da3130119f3de358560c2840801a4",
+    "other.py": "faa0af12b73c8e0dabf21d254ad4baf55135f56f50a37a372888484b1b1f157c",
+    "cases20.py": "fb45ff4203a382bb4e021ec7d42c99af5143f3e75c5188ddd29e5325514808a7",
+    "big.R": "1d78b8eec65e285c95ce3b69c893d103eaa84ed5586b4c3c04559450692b6a51",
+    "check20.R": "fa97f7d0265886c7a454dd402528f66f7a28ecd31dcfd899feb9ef1e94010de0",
+    "collect.py": "5662a2870500bc65436192a3314364fde58644108a97e54bc5434e11d90434ff",
+    "postflight.R": "2f8f971df14824d1c93af16bd7819fec214191fc6eb419053055354a9355d826",
+    "final_receipt.py": "8d00f5ad6bc8eb2e0ca8dabb1b92b9051a8a6feaa38827bd977db34df4c59e95"
+  }
+}

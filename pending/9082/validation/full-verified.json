@@ -1,0 +1,13 @@
+{
+  "fields": {
+    "cells": true,
+    "ids": true,
+    "intervals": true,
+    "scores": true,
+    "recommendation": true
+  },
+  "verified": true,
+  "batches": 661,
+  "assignments": 1690180000,
+  "total_with_readback": 2351.44
+}

@@ -2,6 +2,10 @@
 
 **English** · [简体中文](README.zh-CN.md)
 
+## MML plans for the search range · R 0.3.1.9082 and Python 0.3.1b15
+
+MML uses the requested resolution range to estimate result size. This preview improves disk scheduling and checks for incomplete files. [Downloads and 20,000-cell stress tests](9082/README.md)
+
 ## MML adjusts to available memory · R 0.3.1.9081 and Python 0.3.1b14
 
 Preview memory demand, set a worker ceiling and read large membership tables from disk. The tests compare individual cell labels, exact intervals, scores and recommendations under different memory budgets. [Downloads, usage and results](9081/README.md)

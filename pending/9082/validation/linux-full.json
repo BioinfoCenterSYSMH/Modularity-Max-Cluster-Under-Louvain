@@ -1,0 +1,97 @@
+{
+  "reference": {
+    "version": "9081",
+    "partitions": 84509,
+    "intervals": 84811,
+    "assignments": 1690180000,
+    "isolated_points": 8,
+    "process_budget_MiB": 4096,
+    "cgroup_cap_GiB": 12,
+    "wall_call_s": 4078.425,
+    "process_s": 4082.613120795926,
+    "cpu_process_s": 31275.474044,
+    "busy_mean": 7.660650940616849,
+    "peak_process_MiB": 1317.44140625,
+    "peak_container_GiB": 7.576709747314453,
+    "cgroup_failcnt": 0,
+    "initial_tiles": 79,
+    "accepted_tiles": 91,
+    "elapsed_max_tile_s": 113.623,
+    "median_tile_s": 27.569,
+    "max_local_partitions": 3379,
+    "accepted_tile_seconds": 3031.133999999999,
+    "retries": 12,
+    "retry_s": 1043.112,
+    "retry_fraction": 0.2557634380919105,
+    "wall_with_checks": 4195.347958856029,
+    "independent_points": 24,
+    "historical_cases": {
+      "r1": {
+        "matched": true,
+        "P": 468,
+        "segments": 513
+      },
+      "r5": {
+        "matched": true,
+        "P": 2450,
+        "segments": 2593
+      },
+      "le101": {
+        "matched": true,
+        "P": 4978,
+        "segments": 5170
+      }
+    },
+    "verified_file_sha256": "e77b2ec4787c5802a6f7a92f4e5863ab7056020840fb19f37b93f5222301d3d3"
+  },
+  "candidate": {
+    "version": "9082",
+    "partitions": 84509,
+    "intervals": 84811,
+    "assignments": 1690180000,
+    "isolated_points": 8,
+    "process_budget_MiB": 4096,
+    "cgroup_cap_GiB": 12,
+    "wall_call_s": 3448.49,
+    "process_s": 3452.997889951919,
+    "cpu_process_s": 26947.954999999998,
+    "busy_mean": 7.804219944187464,
+    "peak_process_MiB": 1170.53125,
+    "peak_container_GiB": 7.100093841552734,
+    "cgroup_failcnt": 0,
+    "initial_tiles": 79,
+    "accepted_tiles": 79,
+    "elapsed_max_tile_s": 73.8099999999999,
+    "median_tile_s": 44.5439999999999,
+    "max_local_partitions": 1418,
+    "accepted_tile_seconds": 3446.4940000000006,
+    "retries": 0,
+    "retry_s": 0,
+    "retry_fraction": 0.0,
+    "wall_with_checks": 3598.53523436503,
+    "independent_points": 24,
+    "historical_cases": {
+      "r1": {
+        "matched": true,
+        "P": 468,
+        "segments": 513
+      },
+      "r5": {
+        "matched": true,
+        "P": 2450,
+        "segments": 2593
+      },
+      "le101": {
+        "matched": true,
+        "P": 4978,
+        "segments": 5170
+      }
+    },
+    "verified_file_sha256": "b3c6ecbbb1b9115d25e61167e8123d8697f56d47f3ca1b6a6baed383919c1f53"
+  },
+  "wall_savings": 0.15445545768280655,
+  "cpu_savings": 0.1383678161971843,
+  "memory_savings": 0.11151171927119619,
+  "container_savings": 0.06290539319269217,
+  "workload": "Same physical CPU set, graph, Simple, strict k=20 Jaccard, [0,Inf), uncapped, automatic storage, one run per version. Separate time periods and scheduling priority. Timings are observations."
+}

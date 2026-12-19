@@ -1,0 +1,3 @@
+version	scope	limit_mib	workers	estimated_columns	mode	tiles	partitions	intervals	elapsed_s	cpu_s	mean_busy	peak_RSS_mib	enumeration_peak_mib	process_s	cgroup_peak_mib	readback_s	identical_partitions	identical_intervals	identical_scores	identical_recommendation
+9082	[0,1]	3072	8	1100	memory	0	468	513	45.752	328.161	7.1726	778.60546875	778.60546875	51.22011703602038	771.453125	0	True	True	True	True
+9081	[0,1]	3072	8	100000	disk	177	468	513	122.33	657.728	5.3767	894.4375	894.4375	128.693456248031	924.91796875	0.451	True	True	True	True
