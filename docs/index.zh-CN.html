@@ -161,7 +161,7 @@
           <figure>
             <h3>参考注释</h3>
             <p>原研究中的九类注释</p>
-            <div class="map" id="map-ref"></div>
+            <div class="map" id="map-ref"><a href="hesc/winning-memberships.csv">在细胞归属 CSV 的 reference_class 列查看参考注释。</a></div>
             <figcaption>第 9 群的 20 个细胞都标注为 MPS3。</figcaption>
           </figure>
         </div>
@@ -246,6 +246,7 @@
         </div>
       </div>
       <div class="sources">
+        <a href="https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/main/docs/cross-domain/README.zh-CN.md">Digits 与 UCI HAR 中文指南</a>
         <a href="https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/experiments/cross-domain-digits-har/experiments/cross_domain/README.md">跨领域实验设计与结果（英文）</a>
       </div>
     </section>
@@ -317,40 +318,76 @@
     <section id="code">
       <p class="eyebrow">05　/　实验复现</p>
       <h2>复现 498 个细胞的示例</h2>
-      <p class="intro-text">安装 MML 后，任选一种语言验证内置图及其参考结果。预期得到 975 种分群和 992 个区间。使用自己的数据时，若需保留所有群数，请取消默认的 101 群上限。</p>
-      <div class="toolbar live">
-        <div class="options" id="languages" role="group" aria-label="编程语言">
-          <button data-code="python" aria-pressed="true">Python · Scanpy</button>
-          <button data-code="r">R · Seurat</button>
-        </div>
-        <button class="copy" id="copy">复制代码</button>
+      <p class="intro-text">Python 和 R 任选一种。只需安装 MML 及其运行依赖，就能用内置图算出分群方案，并与包内的参考结果核对。</p>
+      <div class="options live" id="languages" role="group" aria-label="编程语言">
+        <button data-code="python" aria-pressed="true">Python</button>
+        <button data-code="r">R</button>
       </div>
       <div id="python">
-        <pre><code>from mml_clustering import verify_example
+        <p class="setup">先<a href="https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/main/docs/examples/python.zh-CN.md#install">安装 Python 包 mml-clustering 0.3.1b13</a>，再在同一环境中打开 Python，运行以下代码。</p>
+        <pre><code>import mml_clustering as mml
 
-fit = verify_example("hesc", workers=1)
-print(len(fit.scores), len(fit.intervals))
-print(fit.intervals[fit.intervals["partition"].isin(["P7", "P8"])])</code></pre>
+fit = mml.verify_example(
+    "hesc", workers=1
+)
+n = len(fit.scores)
+intervals = fit.intervals
+print(n, len(intervals))
+
+ids = intervals["partition"]
+keep = ids.isin(["P7", "P8"])
+rows = intervals[keep]
+print(*rows["partition"])</code></pre>
+      </div>
+      <div id="r">
+        <p class="setup">先<a href="https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/main/docs/examples/r.zh-CN.md#install">安装 R 包 MML 0.3.1.9080</a>，再在 R 控制台运行以下代码。</p>
+        <pre><code>library(MML)
+
+fit &lt;- MMLResults(
+  VerifyLouvainExample("hesc")
+)
+n &lt;- nrow(fit$scores)
+intervals &lt;- fit$intervals
+print(c(n, nrow(intervals)))
+
+ids &lt;- intervals$partition
+keep &lt;- ids %in% c("P7", "P8")
+rows &lt;- intervals[keep, ]
+print(rows$partition)</code></pre>
+      </div>
+      <div class="toolbar live">
+        <button class="copy" id="copy">复制代码</button>
+        <p id="copy-status" role="status"></p>
+      </div>
+      <p class="expected">预期得到 <strong>975 种分群和 992 个区间</strong>。筛出 P7 和 P8 的区间，按分辨率从低到高依次是 <strong>P7 → P8 → P7</strong>。P7 出现两次，只算一种分群。</p>
+      <div id="python-more">
+        <details>
+          <summary>查看精确的区间端点</summary>
+          <p>在同一 Python 会话中运行 <code>print(rows.to_string(index=False))</code>，即可查看完整分数。<code>lower_closed</code> 和 <code>upper_closed</code> 分别表示区间是否包含左、右端点。</p>
+        </details>
+        <h3>用 Scanpy 画出 P6 和 P8</h3>
+        <p>另装 Scanpy 和 scikit-learn 后，运行完整脚本。脚本会保存 <code>mml-P6.png</code> 和 <code>mml-P8.png</code>，并输出从第 7 群分到第 9 群的细胞数，预期为 20 个。</p>
         <div class="sources">
-          <a href="https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/main/docs/examples/python.zh-CN.md">安装 Python 包 mml-clustering 0.3.1b13</a>
+          <a href="https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/main/docs/examples/python.zh-CN.md#run">运行完整 Python 示例</a>
           <a href="https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/main/docs/examples/first-run.py">完整 Scanpy 脚本</a>
           <a href="https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/main/python/README.zh-CN.md">十细胞示例</a>
         </div>
       </div>
-      <div id="r">
-        <pre><code>library(MML)
-
-hesc &lt;- VerifyLouvainExample("hesc")
-fit &lt;- MMLResults(hesc)
-print(c(nrow(fit$scores), nrow(fit$intervals)))
-subset(fit$intervals, partition %in% c("P7", "P8"))</code></pre>
+      <div id="r-more">
+        <p class="note">R 包 MML 0.3.1.9080 输出的 ARI <strong>0.93096</strong> 对应经典模块度（Q）最高的 P6。与参考注释最吻合的是 P8，ARI 最高，为 <strong>0.97390</strong>。</p>
+        <details>
+          <summary>查看精确的区间端点</summary>
+          <p>在同一 R 会话中运行 <code>print(rows, row.names = FALSE)</code>，即可查看完整分数。<code>lower_closed</code> 和 <code>upper_closed</code> 分别表示区间是否包含左、右端点。</p>
+        </details>
+        <h3>用 Seurat 画出 P6 和 P8</h3>
+        <p>另装 Seurat、clusterCrit 和 cluster 后，运行完整脚本。脚本会保存 <code>mml-P6.png</code> 和 <code>mml-P8.png</code>，并输出从第 7 群分到第 9 群的细胞数，预期为 20 个。</p>
         <div class="sources">
-          <a href="https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/main/docs/examples/r.zh-CN.md">安装 R 包 MML 0.3.1.9080</a>
+          <a href="https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/main/docs/examples/r.zh-CN.md#run">运行完整 R 示例</a>
           <a href="https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/main/docs/examples/first-run.R">完整 Seurat 脚本</a>
           <a href="https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/main/MML/README.md">R 包指南</a>
         </div>
       </div>
-      <p id="copy-status" role="status"></p>
+      <p class="note">示例已取消默认的 101 群上限。使用自己的数据时，若需保留所有群数，也请取消这一上限。</p>
       <details>
         <summary>数据来源与软件版本</summary>
         <p>HESC 的分群数量和 P6、P8 的评分来自 <a href="https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/132050c/docs/hesc/methods.md">Beta 13（132050c）</a>，当前内置参考数据保留了这些结果。图中使用教程的 UMAP 坐标。成纤维细胞性能测试采用新版八线程方案。安装指南跟随当前 main 分支。</p>

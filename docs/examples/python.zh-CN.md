@@ -4,22 +4,42 @@
 
 给这 498 个细胞分群时，模块度最高的方案把它们分成了 8 群。可要说哪种分法最接近原研究的细胞分类，答案却是 9 群。多出来的那一群，原来和哪些细胞在一起？我们先用 MML 找出各种分法，再把这两种结果画出来比较。
 
-[画出分群结果](#plot) · [换个指标选方案](#geometry) · [减少计算量](#limits) · [Seurat Louvain 和 Leiden](#seurat) · [换成自己的数据](#own)
+[安装](#install) · [运行脚本](#run) · [画图](#plot) · [换个指标](#geometry) · [减少计算量](#limits) · [Seurat Louvain 和 Leiden](#seurat) · [换成自己的数据](#own)
 
 <a id="先安装-python-包只需一次"></a>
+<a id="install"></a>
 
-## 安装 MML、Scanpy 和 scikit-learn
+## 安装 Python 版 MML
 
-这份教程用的是 Python 3.10 或更高版本，支持 Windows x64 和 Linux x86-64（glibc 2.28 及以上）。只用 Python 就能做完整个例子，无需安装 R。
+需要 Python 3.10 或更高版本，支持 Windows x64 和 Linux x86-64（glibc 2.28 及以上），无需安装 R。完整示例已在 Windows 11 x64 上测试，使用 CPython 3.12.7、mml-clustering 0.3.1b13、Scanpy 1.12.6 和 scikit-learn 1.10.0。
 
-先打开终端，Windows 用户可以打开 PowerShell。下面两行命令会安装 `mml-clustering` 0.3.1b13、画图用的 Scanpy 和评分用的 scikit-learn。[其他安装方式](../../python/README.zh-CN.md)
+在空文件夹里打开终端。建议先运行 `python -m venv .venv` 创建独立环境。Linux 上如果用 `python3` 启动 Python，请用 `python3 -m venv .venv`。在 PowerShell 里输入 `.\.venv\Scripts\Activate.ps1` 激活，用 Bash 时输入 `source .venv/bin/activate`。如果 PowerShell 禁止运行激活脚本，可以把后面命令里的 `python` 换成 `.\.venv\Scripts\python.exe`。
+
+**只想运行[主页的内置核验](https://bioinfocentersysmh.github.io/Modularity-Max-Cluster-Under-Louvain/index.zh-CN.html#code)**，下面这条命令就能装好 MML 及其运行依赖。`v0.3.1.9080` 指定安装清单的版本，Python 包本身的版本号是 `0.3.1b13`。[其他安装方式](../../python/README.zh-CN.md)
 
 ```sh
 python -m pip install -r https://raw.githubusercontent.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/v0.3.1.9080/python/wheels.txt
+```
+
+**要跟着教程画图和评分**，还需要在同一环境里安装 Scanpy 和 scikit-learn。
+
+```sh
 python -m pip install scanpy scikit-learn
 ```
 
-接下来可以打开 Jupyter 笔记本，也可以直接在终端输入 `python`。在同一个窗口里依次运行下面的代码。每次遇到 `print()`，都可以拿屏幕上的结果和代码下方的示例对照一下。
+<a id="run"></a>
+
+## 运行完整示例
+
+请先按[安装步骤](#install)装好 MML、Scanpy 和 scikit-learn。打开 [first-run.py](first-run.py)，用 GitHub 的 **Download raw file** 按钮把脚本保存到安装时准备的文件夹或新的空文件夹。如需试用 R 版，请另建文件夹。在脚本所在的目录打开终端，用装好 MML 的 Python 环境运行以下命令。
+
+```sh
+python first-run.py
+```
+
+首次运行需要能访问 GitHub。预期得到 **975 种分群、992 个区间**和两张图（`mml-P6.png`、`mml-P8.png`），并看到 **20 个细胞**从第 7 群转入第 9 群。脚本把图片保存到当前文件夹后，会继续评分并运行其他算法。已有的同名图片会保留。需要重新出图时，请换一个新文件夹。
+
+**如果想逐步运行**，可以选择同一 Python 环境的 Jupyter 内核，也可以在终端输入 `python`。在同一个会话里按顺序运行下文代码。使用 `>>>` 交互终端时，请保留缩进代码块后的空行。如果仍看到 `...`，在空行按一次回车。每段代码后的输出供核对。
 
 <a id="1-读入示例看看图在哪里"></a>
 
@@ -41,7 +61,8 @@ url = "https://raw.githubusercontent.com/BioinfoCenterSYSMH/Modularity-Max-Clust
 # path 是 Path 对象，指定示例文件在本地的保存位置。
 path = Path("mml-hesc-9b553c2.h5ad")
 if not path.exists():
-    urlretrieve(url, path)
+    _ = urlretrieve(url, path)
+
 # expected 是字符串，存着原文件的 SHA-256 校验值。用它检查下载的文件是否完整。
 expected = "b0ff80fbf54fa72fe4878a9a22a51c1d8d46946cd0282e14fa0cbc5ed36e324d"
 if sha256(path.read_bytes()).hexdigest() != expected:
@@ -123,8 +144,8 @@ print(scores.head(6))
 这次正好在前六行就看到了 P6。换成自己的数据，最高分可能排在很后面。用 `scores[scores["is_max"]]` 就能把得分最高的方案都找出来，有并列的也会一起列出。
 
 ```python
-# chosen 是字符串，记下我们想看的方案编号。
-chosen = "P6"
+# 取经典模块度 Q 最高的第一个方案，示例中为 P6。
+chosen = scores.loc[scores["is_max"], "partition"].iloc[0]
 # fit.partitions 是数据框，每行一个细胞。看 P6 这一列，就知道各个细胞分到了哪一群。
 print(fit.partitions[[chosen]].head())
 ```
@@ -140,7 +161,7 @@ DLL1PXM.p8c11r8           1
 
 左边是细胞名，右边是这个细胞在 P6 里的群号。比如第一个细胞和第五个细胞都标着 1，说明它们分在了同一群。
 
-有了这列群号，就可以直接画图了。如果还想知道分辨率取哪些值会得到 P6，可以运行 `print(fit.intervals[fit.intervals["partition"] == chosen])`。
+有了这列群号，就可以直接画图了。如果还想知道分辨率取哪些值会得到 P6，可以运行 `print(fit.intervals[fit.intervals["partition"] == chosen].to_string(index=False))`。
 
 <a id="plot"></a>
 
@@ -162,19 +183,53 @@ colors = ["#33A02C", "#6A3D9A", "#A6CEE3", "#E31A1C", "#B2DF8A",
           "#FB9A99", "#1F78B4", "#B15928", "#FF7F00"]
 if labels.nunique() > len(colors):
     colors = None
-# ax 是 Matplotlib 的 Axes 对象。想改标题或坐标轴时会用到它。
-ax = sc.pl.umap(adata, color="mml_group", palette=colors, size=14,
-                title=chosen, show=False)
-plt.show()
+
+# 直接保存 PNG，无需关闭绘图窗口。返回 Matplotlib 的 Axes 对象。
+def save_umap(column, title):
+    ax = sc.pl.umap(adata, color=column, palette=colors, size=14,
+                    title=title, show=False)
+    output = Path(f"mml-{title}.png")
+    if output.exists():
+        print("Kept existing", output)
+    else:
+        ax.figure.savefig(output, dpi=180, bbox_inches="tight", facecolor="white")
+        print("Saved", output)
+    plt.close(ax.figure)
+    return ax
+
+ax = save_umap("mml_group", chosen)
 ```
 
 ```text
 [68, 51, 75, 62, 68, 55, 83, 36]
+Saved mml-P6.png
 ```
 
-这 8 个数字依次是各群的细胞数。留意一下倒数第二个数，第 7 群有 **83 个细胞**。
+第 7 群有 **83 个细胞**。这些细胞在 P8 里去了哪里？保留原来的图和 UMAP 坐标，再加一列 P8 的群号，逐个细胞对照。
 
-再看看 P8。它和原研究的[九类参考标签](../hesc/methods.zh-CN.md)最吻合。回到第 3 步最后一段，把 `chosen` 改成 `"P8"`，重新运行那一段和第 4 步就能画出右图，不用再跑一遍 MML。
+**为什么选 P8 来比较？** 经典模块度（Q）衡量群内的连接比随机情况下强多少，得分最高的是 P6。调整兰德指数（ARI）衡量分群与原研究九类参考标签的吻合程度。[评分表](../hesc/partition-scores.csv)的 `ARI_reference` 列中，P8 的分数最高（0.973899），P6 为 0.930963。脚本根据这份排名画出 P8，统计细胞的去向，未重新计算 ARI。[评分方法与数据来源](../hesc/methods.zh-CN.md)
+
+```python
+# 评分表中 P8 的参考标签 ARI 最高，见 docs/hesc/methods.zh-CN.md。本脚本未重算 ARI。
+pair = fit.partitions.set_index("cell")[["P6", "P8"]]
+adata.obs["mml_P8"] = pair["P8"].reindex(adata.obs_names).astype("category")
+ax8 = save_umap("mml_P8", "P8")
+
+# 查看 P6 第 7 群的细胞在 P8 中分到了哪一群。
+in7 = pair["P6"] == 7
+stayed = (in7 & (pair["P8"] == 7)).sum()
+moved = (in7 & (pair["P8"] == 9)).sum()
+print(f"Highest Q: {chosen} ({scores['modularity'].max():.6f})")
+print(f"P6 group 7 ({in7.sum()} cells) -> P8 group 7: {stayed}, group 9: {moved}")
+print(f"Changed labels: {(pair['P6'] != pair['P8']).sum()} of {len(pair)}")
+```
+
+```text
+Saved mml-P8.png
+Highest Q: P6 (0.863349)
+P6 group 7 (83 cells) -> P8 group 7: 63, group 9: 20
+Changed labels: 20 of 498
+```
 
 | P6 · 8 群 | P8 · 9 群 |
 | --- | --- |
@@ -273,6 +328,7 @@ metric = "CH"
 valid = geometry[np.isfinite(geometry[metric])]
 if valid.empty:
     raise ValueError("No finite scores for this metric")
+
 # best 是数值。这三个指标中，只有 DB 取最小值。
 best = valid[metric].min() if metric == "DB" else valid[metric].max()
 # winners 是数据框，列出按这个指标选出的所有最优方案，包括并列的情况。
@@ -287,7 +343,7 @@ if len(winners) == 1:
 ['P6']
 ```
 
-结果还是 **P6**。它的编号已经存进 `chosen`，回到[第 4 步](#plot)就能画图。如果有好几种方案并列第一，代码会把它们都列出来。把 `chosen` 依次改成这些方案的编号，就能一张一张地画出来比较。
+结果还是 **P6**。它的编号已经存进 `chosen`，重跑[第 4 步](#plot)的第一段代码就能画图。如果有好几种方案并列第一，代码会把它们都列出来。把 `chosen` 依次改成这些方案的编号，就能一张一张地画出来比较。
 
 **如果只看分成 9 群的方案呢？** 把 `.between(2, 12)` 改成 `.eq(9)`，再做一遍第 5 步。同样是 9 群，也有 6 种分法。P11 的 CH 最高，P7 的 DB 最低。可以把这两列群号放在一起，看看哪些细胞分得不一样，再回头看看它们的标志基因。
 
@@ -370,7 +426,7 @@ print(lei.scores.loc[lei.scores["is_max"], ["partition", "n_clusters", "modulari
 6        P7           8    0.863349
 ```
 
-在这个范围内，Louvain 找到了 6 种分法，Leiden 找到了 7 种。按模块度选，前者选中 P6，后者选中 P7。想把 Leiden 的结果画出来，先运行 `fit = lei` 和 `chosen = "P7"`，再做一遍[第 4 步](#plot)。
+在这个范围内，Louvain 找到了 6 种分法，Leiden 找到了 7 种。按模块度选，前者选中 P6，后者选中 P7。想把 Leiden 的结果画出来，先运行 `fit = lei` 和 `chosen = "P7"`，再运行[第 4 步](#plot)的第一段代码。
 
 <details>
 <summary>想和 Seurat 的结果做比较，哪些设置要保持一致？</summary>
@@ -385,6 +441,8 @@ MML 用精确算术，Seurat 用浮点数计算。两个候选群的得分非常
 <a id="own"></a>
 
 ## 换成自己的数据
+
+每次运行都会重新给方案编号。画图时只需运行[第 4 步](#plot)的第一段代码。第二段专门比较本例的 P6 和 P8，可以跳过。
 
 把 `adata` 换成自己的 AnnData 对象。先看看 `adata.obsp` 里哪一张是 Jaccard SNN 图，再把建图时用的近邻数填到 `k` 里。Scanpy 的 `connectivities` 有时用的是另一种权重，使用前记得核实。
 

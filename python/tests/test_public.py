@@ -1,8 +1,12 @@
+import ast
+import codeop
 import gzip
 import csv
 import hashlib
 import json
 import math
+import re
+from importlib.metadata import version
 from pathlib import Path
 import tempfile
 import unittest
@@ -11,7 +15,7 @@ import warnings
 import numpy as np
 import pandas as pd
 from scipy import sparse
-from mml_clustering import enumerate_louvain, load_example, verify_example
+from mml_clustering import __version__, enumerate_louvain, load_example, verify_example
 
 
 def reference(name):
@@ -19,7 +23,36 @@ def reference(name):
         return json.load(f)
 
 
+class Tutorial(unittest.TestCase):
+    def test_interactive_blocks(self):
+        examples = Path(__file__).resolve().parents[2] / "docs" / "examples"
+        if not examples.is_dir():
+            self.skipTest("The standalone Python distribution omits the repository tutorials")
+        script = (examples / "first-run.py").read_text(encoding="utf-8")
+        for name in ("python.md", "python.zh-CN.md"):
+            with self.subTest(tutorial=name):
+                text = (examples / name).read_text(encoding="utf-8")
+                blocks = re.findall(r"^```python\n(.*?)^```$", text, re.MULTILINE | re.DOTALL)
+                self.assertEqual(ast.dump(ast.parse("\n".join(blocks))), ast.dump(ast.parse(script)))
+                # A script can parse even if a pasted block is missing a blank line after an if.
+                for i, block in enumerate(blocks, 1):
+                    pending = []
+                    for line in block.splitlines() + [""]:
+                        pending.append(line)
+                        if codeop.compile_command("\n".join(pending), f"{name} block {i}") is not None:
+                            pending.clear()
+                    self.assertFalse(pending, f"Incomplete input in {name} block {i}")
+
+
 class PublicAPI(unittest.TestCase):
+    def test_package_version(self):
+        self.assertEqual(__version__, version("mml-clustering"))
+        graph, cells, k = load_example()
+        for engine in ("simple", "seurat"):
+            with self.subTest(engine=engine):
+                result = enumerate_louvain(graph, cell_names=cells, k=k, louvain_engine=engine)
+                self.assertEqual(result.settings["package_version"], __version__)
+
     def test_builtin_references(self):
         with Path(__file__).with_name("planner-from-r.tsv").open(encoding="utf-8-sig") as file:
             expected = list(csv.DictReader(file, delimiter="\t"))
@@ -143,7 +176,9 @@ class PublicAPI(unittest.TestCase):
             self.assertEqual(list(restored["intervals"]["lower"]),r.intervals["lower"].tolist())
             np.testing.assert_array_equal(restored["partitions"].iloc[:,1:],r.partitions.iloc[:,1:])
             self.assertEqual(list(restored["scores"]["modularity_exact"]),r.scores["modularity_exact"].tolist())
-            self.assertEqual(json.loads(restored["settings_json"])["k_used"],k)
+            settings = json.loads(restored["settings_json"])
+            self.assertEqual(settings["k_used"], k)
+            self.assertEqual(settings["package_version"], __version__)
 
 
 if __name__=="__main__":

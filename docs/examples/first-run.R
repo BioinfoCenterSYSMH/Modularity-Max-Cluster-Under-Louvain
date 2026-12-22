@@ -1,5 +1,7 @@
 # Install MML, Seurat, clusterCrit and cluster first. See r.md or r.zh-CN.md.
 # 请先按同一文件夹里的教程装好要用的包。
+# Run Rscript first-run.R in a fresh folder. Existing PNG files are kept.
+# 在新文件夹里运行 Rscript first-run.R，已有的同名 PNG 文件会保留。
 
 # 1. Open the graph. 读入教学数据。
 library(Seurat)
@@ -47,9 +49,9 @@ scores <- fit$scores[c("partition", "n_clusters", "modularity", "is_max")]
 print(head(scores))
 
 # 4. Choose an ID. 选择方案编号。
-# chosen is a character string identifying one clustering.
-# chosen 是字符串，记下我们想看的方案编号。
-chosen <- "P6"
+# Select the first maximum of classical modularity Q, here P6.
+# 取经典模块度 Q 最高的第一个方案，示例中为 P6。
+chosen <- scores$partition[scores$is_max][1]
 # fit$partitions is a data frame. Each row is a cell, each P column a clustering.
 # fit$partitions 是数据框，每行一个细胞。看 P6 这一列，就知道各个细胞分到了哪一群。
 print(head(fit$partitions[chosen], 5))
@@ -68,14 +70,39 @@ print(table(clustered$mml_group))
 colors <- c("#33A02C", "#6A3D9A", "#A6CEE3", "#E31A1C", "#B2DF8A",
           "#FB9A99", "#1F78B4", "#B15928", "#FF7F00")
 if (nlevels(clustered$mml_group) > length(colors)) colors <- NULL
-# p is a patchwork plot object. print() displays it.
-# p 是 patchwork 绘图对象，用 print() 显示。
-p <- DimPlot(clustered, reduction = "umap", group.by = "mml_group",
-             cols = colors, pt.size = 0.9, stroke.size = 0) + ggplot2::ggtitle(chosen)
-print(p)
 
-# To compare P8, change P6 to P8 in step 4 and repeat steps 4 and 5.
-# 想看看 P8 的结果，把第 4 步的 P6 改成 P8，再运行第 4、5 步。
+# Save a PNG and return the plot. Use print(p) to view it in RStudio.
+# 保存 PNG 并返回绘图对象。在 RStudio 里可以用 print(p) 查看。
+save_umap <- function(column, title) {
+  p <- DimPlot(clustered, reduction = "umap", group.by = column,
+               cols = colors, pt.size = 0.9, stroke.size = 0) + ggplot2::ggtitle(title)
+  output <- paste0("mml-", title, ".png")
+  if (file.exists(output)) {
+    cat("Kept existing", output, "\n")
+  } else {
+    ggplot2::ggsave(output, plot = p, width = 7, height = 6, dpi = 180, bg = "white")
+    cat("Saved", output, "\n")
+  }
+  invisible(p)
+}
+
+p <- save_umap("mml_group", chosen)
+
+# P8 has the highest reference ARI in docs/hesc/methods.md. This script does not compute ARI.
+# 评分表中 P8 的参考标签 ARI 最高，见 docs/hesc/methods.zh-CN.md。本脚本未重算 ARI。
+pair <- fit$partitions[c("cell", "P6", "P8")]
+labels8 <- setNames(pair$P8, pair$cell)
+clustered$mml_P8 <- factor(labels8[colnames(clustered)])
+p8 <- save_umap("mml_P8", "P8")
+
+# Count cells in P6 group 7 by their group in P8.
+# 查看 P6 第 7 群的细胞在 P8 中分到了哪一群。
+in7 <- pair$P6 == 7
+stayed <- sum(in7 & pair$P8 == 7)
+moved <- sum(in7 & pair$P8 == 9)
+cat(sprintf("Highest Q: %s (%.6f)\n", chosen, max(scores$modularity)))
+cat(sprintf("P6 group 7 (%d cells) -> P8 group 7: %d, group 9: %d\n", sum(in7), stayed, moved))
+cat(sprintf("Changed labels: %d of %d\n", sum(pair$P6 != pair$P8), nrow(pair)))
 
 # 6. Compare 2 to 12 clusters. 比较两群到十二群的方案。
 # x is a numeric matrix of 10 PC coordinates per cell, in membership table order.
@@ -133,8 +160,8 @@ print(winners$partition)
 # 如果只有一种方案得分最好，就把它的编号存到 chosen 里，方便画图。
 if (nrow(winners) == 1) chosen <- winners$partition[1]
 
-# Rerun step 5 for the winner. If tied, set chosen to each ID in turn.
-# 再运行第 5 步就能画图。遇到并列时，给 chosen 换上不同的方案编号，分别画图。
+# Repeat step 5 through the first save_umap call for each winner.
+# 把 chosen 设为要看的方案编号，重跑第 5 步至第一次调用 save_umap 即可。
 
 # Optional. Limit the search. 可选，缩小搜索范围。
 # small is a Seurat object containing the limited search.

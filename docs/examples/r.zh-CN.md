@@ -4,15 +4,16 @@
 
 给这 498 个细胞分群时，模块度最高的方案把它们分成了 8 群。可要说哪种分法最接近原研究的细胞分类，答案却是 9 群。多出来的那一群，原来和哪些细胞在一起？我们先用 MML 找出各种分法，再把这两种结果画出来比较。
 
-[画出分群结果](#plot) · [换个指标选方案](#geometry) · [减少计算量](#limits) · [Seurat Louvain 和 Leiden](#seurat) · [换成自己的数据](#own)
+[安装](#install) · [运行脚本](#run) · [画图](#plot) · [换个指标](#geometry) · [减少计算量](#limits) · [Seurat Louvain 和 Leiden](#seurat) · [换成自己的数据](#own)
 
 <a id="先安装-mml-和所需的-r-包"></a>
+<a id="install"></a>
 
-## 安装 MML 和用来画图、评分的 R 包
+## 安装 R 版 MML
 
-根据你的电脑和 R 版本，从下面两种安装方法里**选一种**。点开后，把代码复制到 RStudio 或 R 的控制台运行，就能安装 MML 0.3.1.9080。
+完整示例已在 Windows 11 x64 上测试，使用 R 4.6.2、MML 0.3.1.9080、SeuratObject 5.4.0、Seurat 6.0.1、clusterCrit 1.3.0 和 cluster 2.1.8.3。Windows 免编译包无需 Rtools，RStudio 可选。
 
-装好以后，接着在同一个窗口往下做。每段代码下面都附了运行结果，方便你对照。只复制代码就行。输出里有时会看到 `[1]`，这是 R 在告诉你，这一行从第 1 个元素开始。
+展开下面**一种**安装方法，在 R 控制台里运行其中的命令。如有提示，请选择一个 CRAN 镜像。只想运行[主页的内置核验](https://bioinfocentersysmh.github.io/Modularity-Max-Cluster-Under-Louvain/index.zh-CN.html?code=r#code)，装好 MML 及其运行依赖（包括 SeuratObject）就够了。安装后用 `library(MML)` 确认能够加载。
 
 <details>
 <summary>Windows x64，R 4.6.x · 安装免编译包</summary>
@@ -43,11 +44,35 @@ remotes::install_github(
 
 </details>
 
-接下来装这几个包。画图要用 Seurat，给分群方案打分要用 clusterCrit 和 cluster。已经装过的可以跳过。
+**要跟着教程画图和评分**，请继续安装下面的包。即使安装命令执行完毕，也要检查这些包能否加载。
 
 ```r
 install.packages(c("Seurat", "clusterCrit", "cluster"))
+packages <- c("MML", "Seurat", "clusterCrit", "cluster")
+loaded <- vapply(packages, requireNamespace, logical(1), quietly = TRUE)
+print(loaded)
+stopifnot(all(loaded))
 ```
+
+四项都应为 `TRUE`。如果出现 `FALSE`，把 `library(Seurat)` 里的包名换成加载失败的包名，运行后查看报错。
+
+即使四项均为 `TRUE`，也请检查安装警告，单独补装下载失败的间接依赖。例如，若 `utf8` 下载超时，在 R 里依次运行 `options(timeout = 300)` 和 `install.packages("utf8")` 单独重试。若有其他包因此未能安装，再补装这些包，然后从 `packages <-` 那行重新检查。若需重装 MML，请沿用上面选定的安装方法。
+
+<a id="run"></a>
+
+## 运行完整示例
+
+请先按[安装步骤](#install)装好 MML、Seurat、clusterCrit 和 cluster。新建一个空文件夹，与 Python 版分开存放。打开 [first-run.R](first-run.R)，用 GitHub 的 **Download raw file** 按钮把脚本下载到这里。在这个文件夹里打开终端，用刚才安装包的同一版本 R 运行以下命令。
+
+```sh
+Rscript first-run.R
+```
+
+如果终端找不到 `Rscript`，可以打开 R 或 RStudio，把工作目录设为脚本所在的文件夹，用 `getwd()` 确认，再运行 `source("first-run.R", encoding = "UTF-8")`。
+
+每次运行都需要从 GitHub 下载数据。预期得到 **975 种分群、992 个区间**和两张图（`mml-P6.png`、`mml-P8.png`），并看到 **20 个细胞**从第 7 群转入第 9 群。脚本把图片保存到当前文件夹后，会继续评分并运行其他算法。已有的同名图片会保留。需要重新出图时，请换一个新文件夹。
+
+**如果想逐步运行**，请在同一个 R 会话里依次执行下文的代码。每段代码后的输出供核对。行首的 `[1]` 表示这一行从第 1 个元素开始。
 
 <a id="1-读入示例看看图在哪里"></a>
 
@@ -149,8 +174,8 @@ print(head(scores))
 这次正好在前六行就看到了 P6。换成自己的数据，最高分可能排在很后面。用 `subset(scores, is_max)` 就能把得分最高的方案都找出来，有并列的也会一起列出。
 
 ```r
-# chosen 是字符串，记下我们想看的方案编号。
-chosen <- "P6"
+# 取经典模块度 Q 最高的第一个方案，示例中为 P6。
+chosen <- scores$partition[scores$is_max][1]
 # fit$partitions 是数据框，每行一个细胞。看 P6 这一列，就知道各个细胞分到了哪一群。
 print(head(fit$partitions[chosen], 5))
 ```
@@ -187,20 +212,56 @@ print(table(clustered$mml_group))
 colors <- c("#33A02C", "#6A3D9A", "#A6CEE3", "#E31A1C", "#B2DF8A",
           "#FB9A99", "#1F78B4", "#B15928", "#FF7F00")
 if (nlevels(clustered$mml_group) > length(colors)) colors <- NULL
-# p 是 patchwork 绘图对象，用 print() 显示。
-p <- DimPlot(clustered, reduction = "umap", group.by = "mml_group",
-             cols = colors, pt.size = 0.9, stroke.size = 0) + ggplot2::ggtitle(chosen)
-print(p)
+
+# 保存 PNG 并返回绘图对象。在 RStudio 里可以用 print(p) 查看。
+save_umap <- function(column, title) {
+  p <- DimPlot(clustered, reduction = "umap", group.by = column,
+               cols = colors, pt.size = 0.9, stroke.size = 0) + ggplot2::ggtitle(title)
+  output <- paste0("mml-", title, ".png")
+  if (file.exists(output)) {
+    cat("Kept existing", output, "\n")
+  } else {
+    ggplot2::ggsave(output, plot = p, width = 7, height = 6, dpi = 180, bg = "white")
+    cat("Saved", output, "\n")
+  }
+  invisible(p)
+}
+
+p <- save_umap("mml_group", chosen)
 ```
 
 ```text
  1  2  3  4  5  6  7  8
 68 51 75 62 68 55 83 36
+Saved mml-P6.png
 ```
 
-第一行是群号，第二行是各群的细胞数。留意一下倒数第二列，第 7 群有 **83 个细胞**。
+第 7 群有 **83 个细胞**。这些细胞在 P8 里去了哪里？保留原来的图和 UMAP 坐标，再加一列 P8 的群号，逐个细胞对照。
 
-再看看 P8。它和原研究的[九类参考标签](../hesc/methods.zh-CN.md)最吻合。回到第 3 步最后一段，把 `chosen` 改成 `"P8"`，重新运行那一段和第 4 步就能画出右图，不用再跑一遍 MML。
+**为什么选 P8 来比较？** 经典模块度（Q）衡量群内的连接比随机情况下强多少，得分最高的是 P6。调整兰德指数（ARI）衡量分群与原研究九类参考标签的吻合程度。[评分表](../hesc/partition-scores.csv)的 `ARI_reference` 列中，P8 的分数最高（0.973899），P6 为 0.930963。脚本根据这份排名画出 P8，统计细胞的去向，未重新计算 ARI。[评分方法与数据来源](../hesc/methods.zh-CN.md)
+
+```r
+# 评分表中 P8 的参考标签 ARI 最高，见 docs/hesc/methods.zh-CN.md。本脚本未重算 ARI。
+pair <- fit$partitions[c("cell", "P6", "P8")]
+labels8 <- setNames(pair$P8, pair$cell)
+clustered$mml_P8 <- factor(labels8[colnames(clustered)])
+p8 <- save_umap("mml_P8", "P8")
+
+# 查看 P6 第 7 群的细胞在 P8 中分到了哪一群。
+in7 <- pair$P6 == 7
+stayed <- sum(in7 & pair$P8 == 7)
+moved <- sum(in7 & pair$P8 == 9)
+cat(sprintf("Highest Q: %s (%.6f)\n", chosen, max(scores$modularity)))
+cat(sprintf("P6 group 7 (%d cells) -> P8 group 7: %d, group 9: %d\n", sum(in7), stayed, moved))
+cat(sprintf("Changed labels: %d of %d\n", sum(pair$P6 != pair$P8), nrow(pair)))
+```
+
+```text
+Saved mml-P8.png
+Highest Q: P6 (0.863349)
+P6 group 7 (83 cells) -> P8 group 7: 63, group 9: 20
+Changed labels: 20 of 498
+```
 
 | P6 · 8 群 | P8 · 9 群 |
 | --- | --- |
@@ -310,7 +371,7 @@ if (nrow(winners) == 1) chosen <- winners$partition[1]
 [1] "P6"
 ```
 
-结果还是 **P6**。它的编号已经存进 `chosen`，回到[第 4 步](#plot)就能画图。你也可以把 `metric` 改成 `"Dunn"` 试试。这时会看到 P1 和 P2 并列第一。代码会保留这两个结果。把 `chosen` 分别改成 `"P1"` 和 `"P2"`，就能对照着看两张图。
+结果还是 **P6**。它的编号已经存进 `chosen`，重跑[第 4 步](#plot)的第一段代码就能画图。你也可以把 `metric` 改成 `"Dunn"` 试试。这时会看到 P1 和 P2 并列第一。代码会保留这两个结果。把 `chosen` 分别改成 `"P1"` 和 `"P2"`，就能对照着看两张图。
 
 **如果只看分成 9 群的方案呢？** 把 `n_clusters >= 2 & n_clusters <= 12` 改成 `n_clusters == 9`，再做一遍第 5 步。同样是 9 群，也有 6 种分法。P11 的 CH 最高，P7 的 DB 最低。可以把这两列群号放在一起，看看哪些细胞分得不一样，再回头看看它们的标志基因。
 
@@ -347,7 +408,7 @@ print(nrow(MMLResults(small)$scores))
 
 ## 7. 怎么沿用 Seurat 的 Louvain 或 Leiden 算法？
 
-算法编号和 Seurat 5.5 一样。**这里不用填 `resolution`。** 例子里的 `r_max = 1` 是为了让你快些看到结果。MML 会把 0 到 1 之间的分辨率都考虑进去，并不只算分辨率等于 1 的情形。
+这里的算法编号沿用 Seurat 5.5。分群由 MML 执行，本次测试用 Seurat 6.0.1 画图。**这里不用填 `resolution`。** 例子里的 `r_max = 1` 是为了让你快些看到结果。MML 会把 0 到 1 之间的分辨率都考虑进去，并不只算分辨率等于 1 的情形。
 
 要搜索所有非负分辨率，删去 `r_max = 1` 即可。如果连群数也不想限制，就把 `max_clusters` 设为 `Inf`。
 
@@ -397,7 +458,7 @@ print(subset(lei$scores, is_max, select = c(partition, n_clusters, modularity)))
 7        P7          8  0.8633487
 ```
 
-在这个范围内，Louvain 找到了 6 种分法，Leiden 找到了 7 种。按模块度选，前者选中 P6，后者选中 P7。想把 Leiden 的结果画出来，先运行 `fit <- lei` 和 `chosen <- "P7"`，再做一遍[第 4 步](#plot)。
+在这个范围内，Louvain 找到了 6 种分法，Leiden 找到了 7 种。按模块度选，前者选中 P6，后者选中 P7。想把 Leiden 的结果画出来，先运行 `fit <- lei` 和 `chosen <- "P7"`，再运行[第 4 步](#plot)的第一段代码。
 
 <details>
 <summary>想和 Seurat 的结果做比较，哪些设置要保持一致？</summary>
@@ -412,6 +473,8 @@ MML 用精确算术，Seurat 用浮点数计算。两个候选群的得分非常
 <a id="own"></a>
 
 ## 换成自己的数据
+
+每次运行都会重新给方案编号。画图时只需运行[第 4 步](#plot)的第一段代码。第二段专门比较本例的 P6 和 P8，可以跳过。
 
 在自己的数据上做完 `FindNeighbors()`，就可以用得到的 Seurat 对象替换示例里的 `hesc`。先用 `Graphs()` 看看图叫什么，再把建图时用的 `k.param` 填到 `k` 里。
 

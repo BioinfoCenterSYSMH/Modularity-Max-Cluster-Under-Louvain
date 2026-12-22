@@ -161,7 +161,7 @@
           <figure>
             <h3>Reference labels</h3>
             <p>Nine annotated classes</p>
-            <div class="map" id="map-ref"></div>
+            <div class="map" id="map-ref"><a href="hesc/winning-memberships.csv">See the reference_class column in the cell memberships CSV.</a></div>
             <figcaption>All 20 cells in cluster 9 carry the MPS3 label.</figcaption>
           </figure>
         </div>
@@ -246,6 +246,7 @@
         </div>
       </div>
       <div class="sources">
+        <a href="https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/main/docs/cross-domain/README.md">Digits and UCI HAR guide</a>
         <a href="https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/experiments/cross-domain-digits-har/experiments/cross_domain/README.md">Cross-domain study design and results</a>
       </div>
     </section>
@@ -317,40 +318,76 @@
     <section id="code">
       <p class="eyebrow">05　/　Reproducibility</p>
       <h2>Run the 498-cell example</h2>
-      <p class="intro-text">After installing MML, run either example to check the bundled graph against its reference. Expect 975 clusterings and 992 intervals. For your own data, remove the default 101-cluster cap if you want every cluster count.</p>
-      <div class="toolbar live">
-        <div class="options" id="languages" role="group" aria-label="Programming language">
-          <button data-code="python" aria-pressed="true">Python · Scanpy</button>
-          <button data-code="r">R · Seurat</button>
-        </div>
-        <button class="copy" id="copy">Copy code</button>
+      <p class="intro-text">Choose Python or R. To check the bundled graph against its reference results, you only need MML and its runtime dependencies.</p>
+      <div class="options live" id="languages" role="group" aria-label="Programming language">
+        <button data-code="python" aria-pressed="true">Python</button>
+        <button data-code="r">R</button>
       </div>
       <div id="python">
-        <pre><code>from mml_clustering import verify_example
+        <p class="setup"><a href="https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/main/docs/examples/python.md#install">Install mml-clustering 0.3.1b13</a>, then run this in Python in the same environment.</p>
+        <pre><code>import mml_clustering as mml
 
-fit = verify_example("hesc", workers=1)
-print(len(fit.scores), len(fit.intervals))
-print(fit.intervals[fit.intervals["partition"].isin(["P7", "P8"])])</code></pre>
+fit = mml.verify_example(
+    "hesc", workers=1
+)
+n = len(fit.scores)
+intervals = fit.intervals
+print(n, len(intervals))
+
+ids = intervals["partition"]
+keep = ids.isin(["P7", "P8"])
+rows = intervals[keep]
+print(*rows["partition"])</code></pre>
+      </div>
+      <div id="r">
+        <p class="setup"><a href="https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/main/docs/examples/r.md#install">Install MML 0.3.1.9080</a>, then run this in the R console.</p>
+        <pre><code>library(MML)
+
+fit &lt;- MMLResults(
+  VerifyLouvainExample("hesc")
+)
+n &lt;- nrow(fit$scores)
+intervals &lt;- fit$intervals
+print(c(n, nrow(intervals)))
+
+ids &lt;- intervals$partition
+keep &lt;- ids %in% c("P7", "P8")
+rows &lt;- intervals[keep, ]
+print(rows$partition)</code></pre>
+      </div>
+      <div class="toolbar live">
+        <button class="copy" id="copy">Copy code</button>
+        <p id="copy-status" role="status"></p>
+      </div>
+      <p class="expected">Expect <strong>975 clusterings and 992 intervals</strong>. The three intervals for P7 and P8 read <strong>P7 → P8 → P7</strong> in increasing resolution order. P7 occurs twice but counts as one clustering.</p>
+      <div id="python-more">
+        <details>
+          <summary>Show the exact interval endpoints</summary>
+          <p>In the same Python session, run <code>print(rows.to_string(index=False))</code> to display the full fractions. A true value in <code>lower_closed</code> or <code>upper_closed</code> includes that endpoint.</p>
+        </details>
+        <h3>Plot P6 and P8 with Scanpy</h3>
+        <p>Also install Scanpy and scikit-learn. The full script saves <code>mml-P6.png</code> and <code>mml-P8.png</code> and reports that 20 cells move from cluster 7 to cluster 9.</p>
         <div class="sources">
-          <a href="https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/main/docs/examples/python.md">Install mml-clustering 0.3.1b13</a>
+          <a href="https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/main/docs/examples/python.md#run">Run the full Python example</a>
           <a href="https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/main/docs/examples/first-run.py">Complete Scanpy script</a>
           <a href="https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/main/python/README.md">Ten-cell example</a>
         </div>
       </div>
-      <div id="r">
-        <pre><code>library(MML)
-
-hesc &lt;- VerifyLouvainExample("hesc")
-fit &lt;- MMLResults(hesc)
-print(c(nrow(fit$scores), nrow(fit$intervals)))
-subset(fit$intervals, partition %in% c("P7", "P8"))</code></pre>
+      <div id="r-more">
+        <p class="note">The ARI of <strong>0.93096</strong> reported by MML 0.3.1.9080 belongs to P6, the clustering with the highest classical modularity (Q). P8 has the highest ARI, <strong>0.97390</strong>.</p>
+        <details>
+          <summary>Show the exact interval endpoints</summary>
+          <p>In the same R session, run <code>print(rows, row.names = FALSE)</code> to display the full fractions. A true value in <code>lower_closed</code> or <code>upper_closed</code> includes that endpoint.</p>
+        </details>
+        <h3>Plot P6 and P8 with Seurat</h3>
+        <p>Also install Seurat, clusterCrit and cluster. The full script saves <code>mml-P6.png</code> and <code>mml-P8.png</code> and reports that 20 cells move from cluster 7 to cluster 9.</p>
         <div class="sources">
-          <a href="https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/main/docs/examples/r.md">Install MML 0.3.1.9080</a>
+          <a href="https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/main/docs/examples/r.md#run">Run the full R example</a>
           <a href="https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/main/docs/examples/first-run.R">Complete Seurat script</a>
           <a href="https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/main/MML/README.md">R package guide</a>
         </div>
       </div>
-      <p id="copy-status" role="status"></p>
+      <p class="note">The example removes the default 101-cluster cap. Remove it for your own data if you want every cluster count.</p>
       <details>
         <summary>Data provenance and software versions</summary>
         <p>The HESC counts and P6/P8 scores were reported in <a href="https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/blob/132050c/docs/hesc/methods.md">Beta 13 (132050c)</a> and are retained in the bundled reference. The plots use the tutorial UMAP coordinates. The fibroblast benchmarks use the newer eight-worker protocol. Installation links follow the current main branch.</p>

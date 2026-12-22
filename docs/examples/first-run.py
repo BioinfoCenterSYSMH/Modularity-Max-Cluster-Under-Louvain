@@ -1,5 +1,7 @@
 # Install mml-clustering, scanpy and scikit-learn first. See python.md or python.zh-CN.md.
 # 请先按同一文件夹里的教程装好要用的包。
+# Run python first-run.py in a fresh folder. Existing PNG files are kept.
+# 在新文件夹里运行 python first-run.py，已有的同名 PNG 文件会保留。
 
 # 1. Open the graph. 读入教学数据。
 from hashlib import sha256
@@ -17,7 +19,8 @@ url = "https://raw.githubusercontent.com/BioinfoCenterSYSMH/Modularity-Max-Clust
 # path 是 Path 对象，指定示例文件在本地的保存位置。
 path = Path("mml-hesc-9b553c2.h5ad")
 if not path.exists():
-    urlretrieve(url, path)
+    _ = urlretrieve(url, path)
+
 # expected is the SHA-256 string for this file. Check it before loading.
 # expected 是字符串，存着原文件的 SHA-256 校验值。用它检查下载的文件是否完整。
 expected = "b0ff80fbf54fa72fe4878a9a22a51c1d8d46946cd0282e14fa0cbc5ed36e324d"
@@ -50,9 +53,9 @@ scores = fit.scores[["partition", "n_clusters", "modularity", "is_max"]]
 print(scores.head(6))
 
 # 4. Choose an ID. 选择方案编号。
-# chosen is a string identifying one clustering.
-# chosen 是字符串，记下我们想看的方案编号。
-chosen = "P6"
+# Select the first maximum of classical modularity Q, here P6.
+# 取经典模块度 Q 最高的第一个方案，示例中为 P6。
+chosen = scores.loc[scores["is_max"], "partition"].iloc[0]
 # fit.partitions is a DataFrame. Each row is a cell, each P column a clustering.
 # fit.partitions 是数据框，每行一个细胞。看 P6 这一列，就知道各个细胞分到了哪一群。
 print(fit.partitions[[chosen]].head())
@@ -72,14 +75,37 @@ colors = ["#33A02C", "#6A3D9A", "#A6CEE3", "#E31A1C", "#B2DF8A",
           "#FB9A99", "#1F78B4", "#B15928", "#FF7F00"]
 if labels.nunique() > len(colors):
     colors = None
-# ax is the Matplotlib Axes containing the plot.
-# ax 是 Matplotlib 的 Axes 对象。想改标题或坐标轴时会用到它。
-ax = sc.pl.umap(adata, color="mml_group", palette=colors, size=14,
-                title=chosen, show=False)
-plt.show()
 
-# To compare P8, change P6 to P8 in step 4 and repeat steps 4 and 5.
-# 想看看 P8 的结果，把第 4 步的 P6 改成 P8，再运行第 4、5 步。
+# Save a PNG without waiting for a plot window to close. Return the Matplotlib Axes.
+# 直接保存 PNG，无需关闭绘图窗口。返回 Matplotlib 的 Axes 对象。
+def save_umap(column, title):
+    ax = sc.pl.umap(adata, color=column, palette=colors, size=14,
+                    title=title, show=False)
+    output = Path(f"mml-{title}.png")
+    if output.exists():
+        print("Kept existing", output)
+    else:
+        ax.figure.savefig(output, dpi=180, bbox_inches="tight", facecolor="white")
+        print("Saved", output)
+    plt.close(ax.figure)
+    return ax
+
+ax = save_umap("mml_group", chosen)
+
+# P8 has the highest reference ARI in docs/hesc/methods.md. This script does not compute ARI.
+# 评分表中 P8 的参考标签 ARI 最高，见 docs/hesc/methods.zh-CN.md。本脚本未重算 ARI。
+pair = fit.partitions.set_index("cell")[["P6", "P8"]]
+adata.obs["mml_P8"] = pair["P8"].reindex(adata.obs_names).astype("category")
+ax8 = save_umap("mml_P8", "P8")
+
+# Count cells in P6 group 7 by their group in P8.
+# 查看 P6 第 7 群的细胞在 P8 中分到了哪一群。
+in7 = pair["P6"] == 7
+stayed = (in7 & (pair["P8"] == 7)).sum()
+moved = (in7 & (pair["P8"] == 9)).sum()
+print(f"Highest Q: {chosen} ({scores['modularity'].max():.6f})")
+print(f"P6 group 7 ({in7.sum()} cells) -> P8 group 7: {stayed}, group 9: {moved}")
+print(f"Changed labels: {(pair['P6'] != pair['P8']).sum()} of {len(pair)}")
 
 # 6. Compare 2 to 12 clusters. 比较两群到十二群的方案。
 import numpy as np
@@ -128,6 +154,7 @@ metric = "CH"
 valid = geometry[np.isfinite(geometry[metric])]
 if valid.empty:
     raise ValueError("No finite scores for this metric")
+
 # best is a number. Only DB is minimized among these three metrics.
 # best 是数值。这三个指标中，只有 DB 取最小值。
 best = valid[metric].min() if metric == "DB" else valid[metric].max()
@@ -140,8 +167,8 @@ print(winners["partition"].tolist())
 if len(winners) == 1:
     chosen = winners["partition"].iloc[0]
 
-# Rerun step 5 for the winner. If tied, set chosen to each ID in turn.
-# 再运行第 5 步就能画图。遇到并列时，给 chosen 换上不同的方案编号，分别画图。
+# Repeat step 5 through the first save_umap call for each winner.
+# 把 chosen 设为要看的方案编号，重跑第 5 步至第一次调用 save_umap 即可。
 
 # Optional. Limit the search. 可选，缩小搜索范围。
 # small is an MMLResult object containing the limited search.

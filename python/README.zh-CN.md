@@ -16,6 +16,8 @@ python -m pip install -r https://raw.githubusercontent.com/BioinfoCenterSYSMH/Mo
 
 这里安装的是 Python 版 `mml-clustering`，它有自己的版本号 **0.3.1b13**。不用装 R，所需的 NumPy、SciPy 和 pandas 也会由 pip 一并装好。
 
+记录运行环境时，请在同一终端运行 `python -m pip show mml-clustering`。安装命令中的 `v0.3.1.9080` 指定了安装清单所在的版本，也对应 R 包的发布版本。已发布的 Python 安装包在 `fit.settings["package_version"]` 中保留了旧编号 `0.3.1.9013`。记录这类结果时，请以 pip 显示的 Python 包版本 `0.3.1b13` 为准。用更新后的源码构建的包会直接记录 Python 包的发行版本，保存到 AnnData 时也会保留该版本号。
+
 <details>
 <summary>按系统直接安装，或从源码编译</summary>
 

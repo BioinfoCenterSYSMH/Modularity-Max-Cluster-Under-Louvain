@@ -4,11 +4,15 @@
 
 Which cells split apart when you go from eight to nine clusters? Start with a shared nearest neighbor (SNN) graph, let MML list the possible clusterings, choose one by modularity and compare the two on a plot.
 
-[Plot your choice](#plot) · [Choose a metric](#geometry) · [Save time](#limits) · [Seurat Louvain and Leiden](#seurat) · [Use your data](#own)
+[Install](#install) · [Run the script](#run) · [Plot](#plot) · [Choose a metric](#geometry) · [Save time](#limits) · [Seurat Louvain and Leiden](#seurat) · [Use your data](#own)
 
-## Install MML and the R packages
+<a id="install"></a>
 
-Click to expand **one** installation method for MML 0.3.1.9080. Paste the commands into the R console in RStudio or R. Run the numbered steps below in the same session. Copy just the code, then compare what appears in your console with the output shown below it. The `[1]` at the start of an output line marks the position of the first item on that line.
+## Install MML for R
+
+We tested the full example on Windows 11 x64 with R 4.6.2, MML 0.3.1.9080, SeuratObject 5.4.0, Seurat 6.0.1, clusterCrit 1.3.0 and cluster 2.1.8.3. The prebuilt Windows package works without Rtools. RStudio is optional.
+
+Expand **one** method and run its commands in the R console. Choose a CRAN mirror if prompted. For the [homepage check](https://bioinfocentersysmh.github.io/Modularity-Max-Cluster-Under-Louvain/?code=r#code), MML and its runtime dependencies, including SeuratObject, are sufficient. After installation, run `library(MML)` to confirm that the package loads.
 
 <details>
 <summary>Windows x64 with R 4.6.x · Install the prebuilt package</summary>
@@ -39,11 +43,35 @@ remotes::install_github(
 
 </details>
 
-Install the packages for plotting and geometric scores once. Skip any you already have.
+**For the plots and scores in this tutorial**, add these packages. Check that R can load them, even if the installation command finished without an error.
 
 ```r
 install.packages(c("Seurat", "clusterCrit", "cluster"))
+packages <- c("MML", "Seurat", "clusterCrit", "cluster")
+loaded <- vapply(packages, requireNamespace, logical(1), quietly = TRUE)
+print(loaded)
+stopifnot(all(loaded))
 ```
+
+Expect `TRUE` for all four packages. If one fails, try `library(Seurat)` with the affected package name to see the error.
+
+Even if all four checks pass, read the installation warnings for failed dependency downloads. For example, if the download of `utf8` timed out, run `options(timeout = 300)` and `install.packages("utf8")` in R. Retry any package that failed because of it, then rerun the check starting at `packages <-`. For MML itself, repeat the selected installation method above.
+
+<a id="run"></a>
+
+## Run the full example
+
+First [install MML, Seurat, clusterCrit and cluster](#install). Create an empty folder separate from any Python run. Open [first-run.R](first-run.R), choose **Download raw file** on GitHub and save the script there. Open a terminal in that folder and use the same R installation as above.
+
+```sh
+Rscript first-run.R
+```
+
+If `Rscript` is unavailable in your terminal, open R or RStudio, set the working directory to the script folder, check `getwd()` and run `source("first-run.R", encoding = "UTF-8")`.
+
+The script downloads the data from GitHub on each run. Expect **975 clusterings in 992 intervals**, two plots (`mml-P6.png` and `mml-P8.png`) and a count of **20 cells** moving from group 7 to group 9. The script saves the images in the current folder and continues through the scoring and algorithm examples. It keeps any existing PNGs with those names. Use a new folder for fresh plots.
+
+**To work step by step**, run the numbered sections in one R session. The `text` blocks show the expected output. A leading `[1]` marks the position of the first item on that line.
 
 ## 1. Open the example and check the graph
 
@@ -135,8 +163,8 @@ print(head(scores))
 **P6 is the sixth solution and contains eight clusters.** Its `is_max` flag means that its classical modularity is highest across all 975 solutions. Use `subset(scores, is_max)` to see every winner, including ties, even when the winner falls outside the preview.
 
 ```r
-# chosen is a character string identifying one clustering.
-chosen <- "P6"
+# Select the first maximum of classical modularity Q, here P6.
+chosen <- scores$partition[scores$is_max][1]
 # fit$partitions is a data frame. Each row is a cell, each P column a clustering.
 print(head(fit$partitions[chosen], 5))
 ```
@@ -169,18 +197,56 @@ print(table(clustered$mml_group))
 colors <- c("#33A02C", "#6A3D9A", "#A6CEE3", "#E31A1C", "#B2DF8A",
           "#FB9A99", "#1F78B4", "#B15928", "#FF7F00")
 if (nlevels(clustered$mml_group) > length(colors)) colors <- NULL
-# p is a patchwork plot object. print() displays it.
-p <- DimPlot(clustered, reduction = "umap", group.by = "mml_group",
-             cols = colors, pt.size = 0.9, stroke.size = 0) + ggplot2::ggtitle(chosen)
-print(p)
+
+# Save a PNG and return the plot. Use print(p) to view it in RStudio.
+save_umap <- function(column, title) {
+  p <- DimPlot(clustered, reduction = "umap", group.by = column,
+               cols = colors, pt.size = 0.9, stroke.size = 0) + ggplot2::ggtitle(title)
+  output <- paste0("mml-", title, ".png")
+  if (file.exists(output)) {
+    cat("Kept existing", output, "\n")
+  } else {
+    ggplot2::ggsave(output, plot = p, width = 7, height = 6, dpi = 180, bg = "white")
+    cat("Saved", output, "\n")
+  }
+  invisible(p)
+}
+
+p <- save_umap("mml_group", chosen)
 ```
 
 ```text
  1  2  3  4  5  6  7  8
 68 51 75 62 68 55 83 36
+Saved mml-P6.png
 ```
 
-To draw the second panel, change `chosen` to `"P8"` in step 3 and rerun just the label preview and step 4. The graph and UMAP stay fixed. P8 is the solution that best matches the [nine reference classes](../hesc/methods.md).
+Group 7 contains **83 cells**. To see where they go in P8, keep the graph and UMAP fixed and use a second column of labels.
+
+**Why P8?** Classical modularity (Q) measures how much stronger the connections within groups are than expected by chance. It selects P6. The adjusted Rand index (ARI) measures agreement with the nine reference classes. In the `ARI_reference` column of the [score table](../hesc/partition-scores.csv), P8 ranks first (0.973899). P6 scores 0.930963. The script plots P8 based on this ranking and counts the cells that change groups. It does not recalculate ARI. [Scoring methods and data sources](../hesc/methods.md)
+
+```r
+# P8 has the highest reference ARI in docs/hesc/methods.md. This script does not compute ARI.
+pair <- fit$partitions[c("cell", "P6", "P8")]
+labels8 <- setNames(pair$P8, pair$cell)
+clustered$mml_P8 <- factor(labels8[colnames(clustered)])
+p8 <- save_umap("mml_P8", "P8")
+
+# Count cells in P6 group 7 by their group in P8.
+in7 <- pair$P6 == 7
+stayed <- sum(in7 & pair$P8 == 7)
+moved <- sum(in7 & pair$P8 == 9)
+cat(sprintf("Highest Q: %s (%.6f)\n", chosen, max(scores$modularity)))
+cat(sprintf("P6 group 7 (%d cells) -> P8 group 7: %d, group 9: %d\n", sum(in7), stayed, moved))
+cat(sprintf("Changed labels: %d of %d\n", sum(pair$P6 != pair$P8), nrow(pair)))
+```
+
+```text
+Saved mml-P8.png
+Highest Q: P6 (0.863349)
+P6 group 7 (83 cells) -> P8 group 7: 63, group 9: 20
+Changed labels: 20 of 498
+```
 
 | P6 · 8 clusters | P8 · 9 clusters |
 | --- | --- |
@@ -280,7 +346,7 @@ if (nrow(winners) == 1) chosen <- winners$partition[1]
 [1] "P6"
 ```
 
-CH selects **P6**. Run [step 4](#plot) again with the updated `chosen`. If there is a tie, set `chosen` to each winning ID in turn to compare them. Try `"Dunn"` to see P1 and P2 tie.
+CH selects **P6**. Run only the first code block of [step 4](#plot) with the updated `chosen`. If there is a tie, set `chosen` to each winning ID in turn to compare them. Try `"Dunn"` to see P1 and P2 tie.
 
 **Try a different question.** If you expect exactly nine clusters, replace `n_clusters >= 2 & n_clusters <= 12` with `n_clusters == 9` and repeat step 5. Six clusterings qualify. CH chooses P11 and DB chooses P7. Check the cells and markers where they disagree.
 
@@ -311,7 +377,7 @@ Six solutions remain, including P6. You lose P8 because it requires a higher res
 
 ## 7. Use Seurat Louvain or Leiden
 
-Choose the algorithm you use in Seurat 5.5. **You can leave `resolution` out.** Here `r_max = 1` searches the entire range from 0 through 1 to keep the example short. Omit `r_max` to search all nonnegative resolutions with these settings. Set `max_clusters` to `Inf` to remove the default cap.
+The algorithm numbers here follow Seurat 5.5. MML runs the algorithms. Seurat 6.0.1 was used for plotting in our test. **You can leave `resolution` out.** Here `r_max = 1` searches the entire range from 0 through 1 to keep the example short. Omit `r_max` to search all nonnegative resolutions with these settings. Set `max_clusters` to `Inf` to remove the default cap.
 
 ### Louvain
 
@@ -359,7 +425,7 @@ print(subset(lei$scores, is_max, select = c(partition, n_clusters, modularity)))
 7        P7          8  0.8633487
 ```
 
-Louvain found six solutions and Leiden found seven. Their modularity winners are P6 and P7 respectively. Each run numbers its own results. To plot the Leiden winner, set `fit <- lei` and `chosen <- "P7"` and repeat [step 4](#plot).
+Louvain found six solutions and Leiden found seven. Their modularity winners are P6 and P7 respectively. Each run numbers its own results. To plot the Leiden winner, set `fit <- lei` and `chosen <- "P7"` and repeat only the first code block of [step 4](#plot).
 
 <details>
 <summary>Which Seurat settings should I match?</summary>
@@ -374,6 +440,8 @@ MML uses exact arithmetic. Near a tie, Seurat's floating-point calculation can c
 <a id="own"></a>
 
 ## Use your own data
+
+Use the first code block of [step 4](#plot) to save your chosen partition. Skip the second block, which compares P6 and P8 on this specific example. Each run assigns its own IDs.
 
 Replace `hesc` with the Seurat object returned by `FindNeighbors()`. Check `Graphs()` and use your own `k.param` as `k`. The plot needs a saved `umap` reduction. For scoring, select the PCs you actually used to build your graph. Remove `cols = colors` to let Seurat choose a palette for a different number of groups.
 

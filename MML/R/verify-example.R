@@ -50,15 +50,26 @@ VerifyLouvainExample <- function(dataset = c("ten_cells", "hesc")) {
                     dataset, n, ncol(labels), nrow(observed$intervals), classic_q,
                     observed$scores$n_clusters[best_row]))
     if (!is.null(input$annotation)) {
-        agreement <- table(input$annotation, groups)
+        reference <- factor(input$annotation)
+        stopifnot(nlevels(reference) == 9L, !anyNA(reference))
         pairs <- function(x) sum(x * (x - 1) / 2)
-        by_type <- pairs(rowSums(agreement))
-        by_group <- pairs(colSums(agreement))
-        chance <- by_type * by_group / choose(n, 2)
-        ari <- (pairs(agreement) - chance) / ((by_type + by_group) / 2 - chance)
-        stopifnot(nrow(agreement) == 9L, abs(ari - 0.930962584338794) < 1e-12)
-        message(sprintf("Reference annotation: %d classes; adjusted Rand index = %.9f.",
-                        nrow(agreement), ari))
+        by_type <- pairs(table(reference))
+        ari <- vapply(observed$partitions[-1L], function(membership) {
+            agreement <- table(reference, membership)
+            by_group <- pairs(colSums(agreement))
+            chance <- by_type * by_group / choose(n, 2)
+            (pairs(agreement) - chance) / ((by_type + by_group) / 2 - chance)
+        }, numeric(1))
+        highest <- max(ari)
+        # Check the two reference scores independently of the displayed rounding.
+        stopifnot(all(is.finite(ari)),
+                  abs(ari[[best]] - 0.930962584338794) < 1e-12,
+                  abs(highest - 0.973898765008338) < 1e-12)
+        message(sprintf(paste("The modularity winner %s has an adjusted Rand index (ARI)",
+                              "of %.9f against the %d reference classes."),
+                        best, ari[[best]], nlevels(reference)))
+        message(sprintf("Highest reference ARI = %.9f (%s).",
+                        highest, paste(names(ari)[ari == highest], collapse = ", ")))
     }
     invisible(object)
 }

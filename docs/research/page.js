@@ -37,6 +37,7 @@
     if (String(value) === String(fallback)) url.searchParams.delete(key);
     else url.searchParams.set(key, value);
     url.hash = location.hash;
+    if (key === "code" && ["#python", "#r"].includes(url.hash)) url.hash = "#" + value;
     if (location.protocol !== "file:") history.replaceState(null, "", url);
     syncLinks();
   }
@@ -302,7 +303,10 @@
   }
 
   function code() {
-    for (const key of ["python","r"]) id(key).hidden = state.code !== key;
+    for (const key of ["python","r"]) {
+      id(key).hidden = state.code !== key;
+      id(key + "-more").hidden = state.code !== key;
+    }
     id("copy-status").textContent = "";
   }
   async function copyText(source, status, message) {
@@ -345,6 +349,11 @@
   choices("methods","method","grid",crossDomain);
   choices("budgets","budget","601",crossDomain);
   choices("gain-picks","gain","1",gains);
+  if (location.hash === "#r" && !initial.has("code")) {
+    initial.set("code", "r");
+    url.searchParams.set("code", "r");
+    syncLinks();
+  }
   choices("languages","code","python",code);
   runtime();
   path();

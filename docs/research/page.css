@@ -147,10 +147,15 @@ th, td { text-align: left; font-weight: 400; padding: 9px 0; border-bottom: 1px 
 th { font-weight: 600 }
 th:last-child, td:last-child { text-align: right; font-variant-numeric: tabular-nums; padding-left: 8px }
 #time-data i { margin-right: 8px }
-#code .toolbar { margin-top: 28px }
+#languages { margin-top: 24px }
+#languages button { min-width: 80px }
+#code .setup, #code .expected, #code .note { margin-top: 16px }
+#code .toolbar { justify-content: flex-start; margin-top: 12px }
+#code h3 { margin-top: 24px }
+#code p code { overflow-wrap: anywhere }
 pre { overflow-x: auto; border: 1px solid #ddd; background: #f8f9fb; padding: 22px; margin-top: 16px; color: #182841 }
 code { font-family: "Cascadia Code", Consolas, monospace; font-size: 15px }
-#copy-status { font-size: 14px; margin-top: 8px }
+#copy-status { font-size: 14px }
 #code details { margin-top: 24px }
 footer { padding: 46px 0 64px; border-top: 1px solid black }
 footer h2 { font-size: 32px; margin-bottom: 14px }

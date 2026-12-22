@@ -4,18 +4,41 @@
 
 Which cells split apart when you go from eight to nine clusters? Start with a shared nearest neighbor (SNN) graph, let MML list the possible clusterings, choose one by modularity and compare the two on a plot.
 
-[Plot your choice](#plot) · [Choose a metric](#geometry) · [Save time](#limits) · [Seurat Louvain and Leiden](#seurat) · [Use your data](#own)
+[Install](#install) · [Run the script](#run) · [Plot](#plot) · [Choose a metric](#geometry) · [Save time](#limits) · [Seurat Louvain and Leiden](#seurat) · [Use your data](#own)
 
-## Install the Python package once
+<a id="install"></a>
 
-Use Python 3.10+ on Windows x64 or Linux x86-64 (glibc 2.28+). Run this in a **terminal** such as PowerShell. It installs `mml-clustering` 0.3.1b13, which runs independently of R. [Other installation options](../../python/README.md)
+## Install MML for Python
+
+Use Python 3.10+ on Windows x64 or Linux x86-64 (glibc 2.28+). No R installation is needed. We tested the full example on Windows 11 x64 with CPython 3.12.7, mml-clustering 0.3.1b13, Scanpy 1.12.6 and scikit-learn 1.10.0.
+
+Open a terminal in an empty folder. To keep the packages separate, run `python -m venv .venv`. If you start Python with `python3` on Linux, use `python3 -m venv .venv`. Activate the environment with `.\.venv\Scripts\Activate.ps1` in PowerShell or `source .venv/bin/activate` in Bash. If PowerShell blocks activation, replace `python` in the following commands with `.\.venv\Scripts\python.exe`.
+
+**For the [homepage check](https://bioinfocentersysmh.github.io/Modularity-Max-Cluster-Under-Louvain/#code)**, install MML and its runtime dependencies with this command. The release tag `v0.3.1.9080` pins the wheel list. The Python package has its own version, `0.3.1b13`. [Other installation options](../../python/README.md)
 
 ```sh
 python -m pip install -r https://raw.githubusercontent.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/v0.3.1.9080/python/wheels.txt
+```
+
+**For the plots and scores in this tutorial**, also install Scanpy and scikit-learn in the same environment.
+
+```sh
 python -m pip install scanpy scikit-learn
 ```
 
-Open a Python notebook or type `python` in the terminal. Run the blocks in order in the same session. Compare what `print()` displays with the output below each block.
+<a id="run"></a>
+
+## Run the full example
+
+First [install MML, Scanpy and scikit-learn](#install). Download [first-run.py](first-run.py) using GitHub’s **Download raw file** button. Save it in the folder you prepared for Python or a new empty folder, separate from any R run. Open a terminal there and use the Python environment with MML installed.
+
+```sh
+python first-run.py
+```
+
+The first run needs access to GitHub. Expect **975 clusterings in 992 intervals**, two plots (`mml-P6.png` and `mml-P8.png`) and a count of **20 cells** moving from group 7 to group 9. The script saves the images in the current folder and continues through the scoring and algorithm examples. It keeps any existing PNGs with those names. Use a new folder for fresh plots.
+
+**To work step by step**, open a notebook with the same Python environment or enter `python` in the terminal. Run the following blocks in one session. At the `>>>` prompt, keep the blank lines after indented blocks and press Enter on an empty line if you still see `...`. The `text` blocks show the expected output.
 
 ## 1. Open the example and check the graph
 
@@ -35,7 +58,8 @@ url = "https://raw.githubusercontent.com/BioinfoCenterSYSMH/Modularity-Max-Clust
 # path is a Path object. Keep a separate copy for this data version.
 path = Path("mml-hesc-9b553c2.h5ad")
 if not path.exists():
-    urlretrieve(url, path)
+    _ = urlretrieve(url, path)
+
 # expected is the SHA-256 string for this file. Check it before loading.
 expected = "b0ff80fbf54fa72fe4878a9a22a51c1d8d46946cd0282e14fa0cbc5ed36e324d"
 if sha256(path.read_bytes()).hexdigest() != expected:
@@ -109,8 +133,8 @@ print(scores.head(6))
 **P6 is the sixth solution and contains eight clusters.** Its `is_max` flag means that its classical modularity is highest across all 975 solutions. Use `scores[scores["is_max"]]` to see every winner, including ties, even when the winner falls outside the preview.
 
 ```python
-# chosen is a string identifying one clustering.
-chosen = "P6"
+# Select the first maximum of classical modularity Q, here P6.
+chosen = scores.loc[scores["is_max"], "partition"].iloc[0]
 # fit.partitions is a DataFrame. Each row is a cell, each P column a clustering.
 print(fit.partitions[[chosen]].head())
 ```
@@ -124,7 +148,7 @@ Sclerotome.p2c2r2         4
 DLL1PXM.p8c11r8           1
 ```
 
-Each name identifies one cell. The first two cells belong to clusters 1 and 2 in P6. You can use these labels directly. To check the exact resolution intervals for P6, run `print(fit.intervals[fit.intervals["partition"] == chosen])`.
+Each name identifies one cell. The first two cells belong to clusters 1 and 2 in P6. You can use these labels directly. To check the exact resolution intervals for P6, run `print(fit.intervals[fit.intervals["partition"] == chosen].to_string(index=False))`.
 
 <a id="plot"></a>
 
@@ -144,17 +168,53 @@ colors = ["#33A02C", "#6A3D9A", "#A6CEE3", "#E31A1C", "#B2DF8A",
           "#FB9A99", "#1F78B4", "#B15928", "#FF7F00"]
 if labels.nunique() > len(colors):
     colors = None
-# ax is the Matplotlib Axes containing the plot.
-ax = sc.pl.umap(adata, color="mml_group", palette=colors, size=14,
-                title=chosen, show=False)
-plt.show()
+
+# Save a PNG without waiting for a plot window to close. Return the Matplotlib Axes.
+def save_umap(column, title):
+    ax = sc.pl.umap(adata, color=column, palette=colors, size=14,
+                    title=title, show=False)
+    output = Path(f"mml-{title}.png")
+    if output.exists():
+        print("Kept existing", output)
+    else:
+        ax.figure.savefig(output, dpi=180, bbox_inches="tight", facecolor="white")
+        print("Saved", output)
+    plt.close(ax.figure)
+    return ax
+
+ax = save_umap("mml_group", chosen)
 ```
 
 ```text
 [68, 51, 75, 62, 68, 55, 83, 36]
+Saved mml-P6.png
 ```
 
-To draw the second panel, change `chosen` to `"P8"` in step 3 and rerun just the label preview and step 4. The graph and UMAP stay fixed. P8 is the solution that best matches the [nine reference classes](../hesc/methods.md).
+Group 7 contains **83 cells**. To see where they go in P8, keep the graph and UMAP fixed and use a second column of labels.
+
+**Why P8?** Classical modularity (Q) measures how much stronger the connections within groups are than expected by chance. It selects P6. The adjusted Rand index (ARI) measures agreement with the nine reference classes. In the `ARI_reference` column of the [score table](../hesc/partition-scores.csv), P8 ranks first (0.973899). P6 scores 0.930963. The script plots P8 based on this ranking and counts the cells that change groups. It does not recalculate ARI. [Scoring methods and data sources](../hesc/methods.md)
+
+```python
+# P8 has the highest reference ARI in docs/hesc/methods.md. This script does not compute ARI.
+pair = fit.partitions.set_index("cell")[["P6", "P8"]]
+adata.obs["mml_P8"] = pair["P8"].reindex(adata.obs_names).astype("category")
+ax8 = save_umap("mml_P8", "P8")
+
+# Count cells in P6 group 7 by their group in P8.
+in7 = pair["P6"] == 7
+stayed = (in7 & (pair["P8"] == 7)).sum()
+moved = (in7 & (pair["P8"] == 9)).sum()
+print(f"Highest Q: {chosen} ({scores['modularity'].max():.6f})")
+print(f"P6 group 7 ({in7.sum()} cells) -> P8 group 7: {stayed}, group 9: {moved}")
+print(f"Changed labels: {(pair['P6'] != pair['P8']).sum()} of {len(pair)}")
+```
+
+```text
+Saved mml-P8.png
+Highest Q: P6 (0.863349)
+P6 group 7 (83 cells) -> P8 group 7: 63, group 9: 20
+Changed labels: 20 of 498
+```
 
 | P6 · 8 clusters | P8 · 9 clusters |
 | --- | --- |
@@ -243,6 +303,7 @@ metric = "CH"
 valid = geometry[np.isfinite(geometry[metric])]
 if valid.empty:
     raise ValueError("No finite scores for this metric")
+
 # best is a number. Only DB is minimized among these three metrics.
 best = valid[metric].min() if metric == "DB" else valid[metric].max()
 # winners is a DataFrame that includes all ties.
@@ -257,7 +318,7 @@ if len(winners) == 1:
 ['P6']
 ```
 
-CH selects **P6**. Run [step 4](#plot) again with the updated `chosen`. If there is a tie, set `chosen` to each winning ID in turn to compare them.
+CH selects **P6**. Run only the first code block of [step 4](#plot) with the updated `chosen`. If there is a tie, set `chosen` to each winning ID in turn to compare them.
 
 **Try a different question.** If you expect exactly nine clusters, replace `.between(2, 12)` with `.eq(9)` and repeat step 5. Six clusterings qualify. CH chooses P11 and DB chooses P7. Check the cells and markers where they disagree.
 
@@ -332,7 +393,7 @@ print(lei.scores.loc[lei.scores["is_max"], ["partition", "n_clusters", "modulari
 6        P7           8    0.863349
 ```
 
-Louvain found six solutions and Leiden found seven. Their modularity winners are P6 and P7 respectively. Each run numbers its own results. To plot the Leiden winner, set `fit = lei` and `chosen = "P7"` and repeat [step 4](#plot).
+Louvain found six solutions and Leiden found seven. Their modularity winners are P6 and P7 respectively. Each run numbers its own results. To plot the Leiden winner, set `fit = lei` and `chosen = "P7"` and repeat only the first code block of [step 4](#plot).
 
 <details>
 <summary>Which Seurat settings should I match?</summary>
@@ -347,6 +408,8 @@ MML uses exact arithmetic. Near a tie, Seurat's floating-point calculation can c
 <a id="own"></a>
 
 ## Use your own data
+
+Use the first code block of [step 4](#plot) to save your chosen partition. Skip the second block, which compares P6 and P8 on this specific example. Each run assigns its own IDs.
 
 Replace `adata` with your AnnData object. Check `adata.obsp` for a Jaccard SNN and supply its neighbor count. Scanpy's `connectivities` can use different weights. The plot needs `adata.obsm["X_umap"]`. For scoring, use the PCs you used to build your graph. Remove `palette=colors` to let Scanpy choose a palette for a different number of groups.
 

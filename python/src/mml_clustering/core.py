@@ -7,12 +7,15 @@ from pathlib import Path
 import subprocess
 import tempfile
 import warnings
+from importlib.metadata import version
 
 import numpy as np
 from scipy import sparse
 
 from ._inputs import default_workers, graph_arrays, integer, limit, sequence, seurat_parameters
 from .result import result_tables
+
+__version__ = version("mml-clustering")
 
 
 def enumerate_louvain(data, *, graph=None, cell_names=None, k=None, weights="auto",
@@ -97,7 +100,7 @@ def enumerate_louvain(data, *, graph=None, cell_names=None, k=None, weights="aut
                         k_used=out["k"] or None,k_supplied=None if k is None else int(k),
                         vertex_order=names.tolist(), split_points=out["splits"],r_max=out["requested"],
                         effective_r_max=out["limit"],max_clusters="Inf" if max_clusters==math.inf else int(max_clusters),
-                        workers=plan["effective_workers"],search_plan=plan,package_version="0.3.1.9013",
+                        workers=plan["effective_workers"],search_plan=plan,package_version=__version__,
                         algorithm=request.get("algorithm","SUNLouvainPath-0.1"),diagonal="ignored")
         if louvain_engine=="seurat":
             settings["seurat_control"] = {**{a:request[a] for a in ("algorithm","queries","group")},

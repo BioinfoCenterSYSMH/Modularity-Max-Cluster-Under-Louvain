@@ -16,6 +16,8 @@ python -m pip install -r https://raw.githubusercontent.com/BioinfoCenterSYSMH/Mo
 
 The Python package `mml-clustering` has its own version, **0.3.1b13**. It runs independently of R. pip installs NumPy, SciPy and pandas.
 
+To record your environment, run `python -m pip show mml-clustering` in the same terminal. The tag `v0.3.1.9080` above pins the installation list and matches the R release. The published Python wheel reports the older identifier `0.3.1.9013` in `fit.settings["package_version"]`. For those results, record the Python version shown by pip (`0.3.1b13`). Builds from the updated source record the Python distribution version directly, including when you save to AnnData.
+
 <details>
 <summary>Direct downloads and source installation</summary>
 

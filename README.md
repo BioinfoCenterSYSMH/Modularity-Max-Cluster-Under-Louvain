@@ -6,6 +6,10 @@
 
 **English** · [简体中文](README.zh-CN.md)　|　[Start with R](docs/examples/r.md) · [Start with Python](docs/examples/python.md) · [Proofs and runtime](#proofs-and-runtime) · [Downloads](https://github.com/BioinfoCenterSYSMH/Modularity-Max-Cluster-Under-Louvain/releases/latest)
 
+**Check your installation.** Install MML and its dependencies in [R](docs/examples/r.md#install) or [Python](docs/examples/python.md#install). Run the [built-in check](https://bioinfocentersysmh.github.io/Modularity-Max-Cluster-Under-Louvain/#code) in that language. Expect **975 clusterings and 992 intervals**. The check works offline without Scanpy or the full Seurat package.
+
+**Reproduce the figures.** Follow the [R instructions](docs/examples/r.md#run) for Seurat or the [Python instructions](docs/examples/python.md#run) for Scanpy. Each script saves `mml-P6.png` and `mml-P8.png` and counts the 20 cells that change groups.
+
 ## Tired of tuning the clustering resolution in single-cell RNA-seq?
 
 Your markers suggest a small subtype. You try `resolution = 0.1, 0.2, …, 1` in Seurat. At one setting the cells merge into a larger group. At the next, they split across several clusters. Did you miss a useful grouping in between?
@@ -27,11 +31,11 @@ Both grids miss a five-cluster solution that appears near `0.012`. The clusterin
 
 **MML lists every distinct clustering the selected algorithm can return as the resolution changes.** Start with the SNN graph that Seurat passes to `FindClusters()`. Keep the graph, cell order, algorithm settings and random seed fixed. MML gives you the assignment of each cell and the exact resolution ranges that produce it, including results that occur at a single point.
 
-On a Jaccard SNN graph with a fixed neighbor count, **MML can enumerate every distinct Simple Louvain result across all nonnegative resolutions in polynomial time** under the [conditions below](#proofs-and-runtime). The example above removes the default limit of 101 clusters to find all 975 solutions. Both tutorials show how to do this.
+On a Jaccard SNN graph with a fixed neighbor count, **MML can enumerate every distinct Simple Louvain result across all nonnegative resolutions in polynomial time** under the [conditions below](#proofs-and-runtime). On this graph, the default cap of 101 clusters retains 303 solutions. The built-in check and both tutorials remove the cap to find all 975.
 
 Choose a score that reflects your question. MML computes **classical modularity** for each candidate. You can also use the memberships to calculate silhouette width or the Dunn index in a chosen embedding, apply CDI to expression counts, or score how well a set of markers separates the groups. Check the preferred direction of each score and inspect the leading candidates.
 
-In the 498-cell example, modularity favors **8 clusters**. Agreement with the reference labels favors **9**. [Compare the scores and cell assignments](docs/hesc/methods.md)
+In the 498-cell example, classical modularity (Q) favors **P6, with 8 clusters**. Its adjusted Rand index (ARI) against the nine reference classes is 0.93096. Ranking by ARI gives **P8, with 9 clusters** and an ARI of 0.97390. [Compare the scores and cell assignments](docs/hesc/methods.md)
 
 | P6 · 8 clusters | P8 · 9 clusters |
 | --- | --- |
@@ -44,7 +48,7 @@ In the 498-cell example, modularity favors **8 clusters**. Agreement with the re
 
 ## Try it on the same 498 cells
 
-Choose one language. Both tutorials start with installation and reproduce the comparison above using the same graph.
+Choose one language. Run its script in a fresh folder with internet access for the example data. The scripts select P6 by Q and use P8 from the [published ARI scores](docs/hesc/methods.md). They count the changes directly from the cell labels.
 
 | Environment | From data to plot | Choose a metric | Full script |
 | --- | --- | --- | --- |
