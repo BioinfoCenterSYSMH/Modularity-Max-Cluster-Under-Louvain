@@ -20,10 +20,15 @@ lean -DwarningAsError=true proofs/RationalStay.lean
 
 ## Simple Louvain
 
+**Theorem 1 · Exact resolution sets.** For a partition $P$, let $R(P)$ be the union of the [table rows](../lean/SimpleIntervals.lean#L32) labelled $P$. This set can include disjoint intervals and isolated points. For every $r \ge 0$, [`simpleResolutionExact`](../lean/SimpleIntervals.lean#L50) proves that $r \in R(P)$ if and only if a direct run on the original Jaccard weights returns $P$. [Exactly one output covers each nonnegative resolution](../lean/SimpleIntervals.lean#L79). For fixed $k$, [`simpleCountsBound`](../lean/SimpleIntervals.lean#L114) bounds both the number of distinct partitions and the total number of interval and point records by $O_k(n^6)$.
+
+**定理 1 · 每种分群对应哪些分辨率？** 在[区间表](../lean/SimpleIntervals.lean#L32)中找出标为 $P$ 的所有行，把它们表示的范围取并集，就得到 $R(P)$。同一种分群可以出现在几个互不相连的区间里，也可能只在某个点出现。[集合相等的证明](../lean/SimpleIntervals.lean#L67)说明，对任意非负分辨率 $r$，$r \in R(P)$ 当且仅当用原始 Jaccard 权重在 $r$ 处单独运行 Simple Louvain 得到 $P$。每个非负分辨率都[恰好对应一种分群](../lean/SimpleIntervals.lean#L79)。固定近邻数 $k$ 后，不同分群的数量和区间、单点的记录总数[均为 $O_k(n^6)$](../lean/SimpleIntervals.lean#L114)。
+
 Build the original project and run its two-cell scoring example. The project pins its own Lean and mathlib versions. 在独立目录编译原始工程，并运行两个细胞的评分示例。
 
 ```sh
 (cd lean && lake update && lake exe cache get && lake build && lake env lean --run ScoredExample.lean)
+(cd lean && lake env lean -DwarningAsError=true SimpleIntervals.lean)
 ```
 
 The projection checker takes two arguments, the Lean executable and a standalone mathlib checkout with its compiled library and dependencies. It rebuilds the 22 required reference modules in a fresh temporary directory. `upper_scores_exact` establishes full coverage and exact classical scores on a bounded Jaccard-encoded graph. `upper_arithmetic_n14` bounds arithmetic operations in the deterministic reference algorithm by `C(K)n^14` for fixed dictionary cap `K` and `n > 0`. [Encoded graph](AutoProjection.lean) · [Projection theorem](ProjectionDomain.lean)

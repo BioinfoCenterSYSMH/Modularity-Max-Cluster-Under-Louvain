@@ -16,5 +16,6 @@ roots = ["Path", "Enumeration", "Graph", "Jaccard", "LocalGain", "Completeness",
   "SeuratSingleton", "SeuratRaw", "SeuratIntervals", "SeuratSimplify",
   "MassPotential", "Amortized", "LevelsMeter", "SeuratActual",
   "SeuratComplete", "SeuratSelection", "SeuratOperational", "SeuratSparse",
-  "SeuratAudit"
+  "SeuratAudit",
+  "SimpleIntervals"
 ]
