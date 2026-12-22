@@ -1,0 +1,11 @@
+*.npy
+*.npz
+*.dll
+*.exe
+*.whl
+*.tmp
+*.partial
+results/paths/*/candidates.csv
+results/blind/*/pools.csv
+results/posthoc/
+results/figures/

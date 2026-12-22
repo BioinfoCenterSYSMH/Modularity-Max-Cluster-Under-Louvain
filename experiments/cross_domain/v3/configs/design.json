@@ -1,0 +1,56 @@
+{
+  "version": 3,
+  "cohorts": [
+    "digits",
+    "har"
+  ],
+  "k": [
+    10,
+    20,
+    30
+  ],
+  "workers": 4,
+  "point_workers": 1,
+  "initial_resolutions": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "adaptive_budgets": [
+    61,
+    601
+  ],
+  "minimum_width": "1/100000000",
+  "priority": "largest width then smallest left endpoint; split unequal endpoints only",
+  "eligibility": [
+    2,
+    101
+  ],
+  "seeds": [
+    20261213,
+    20261214
+  ],
+  "validation_seed": 87123,
+  "threads": 1,
+  "ram_limit_gib": 65,
+  "ties": "exact fractions for Q and width, equal float64 scores for geometry, digest-ascending display",
+  "db": "Euclidean centroid scatter; identical centroids, all-zero scatter and invalid cluster counts flagged and excluded",
+  "reference": "fd5785f388fa3a618cfd72321fe0d2d4fdeb34e2",
+  "source_commit": "2483410daa53d1ca23625c5baee610152559d36a",
+  "engine": "simple",
+  "weights": "jaccard",
+  "max_clusters": "Inf",
+  "r_max": [
+    "Inf",
+    "6"
+  ],
+  "split_points": "auto",
+  "parallel_paths": 2,
+  "non_mml_threads": 1,
+  "unrestricted": "Recompute all valid k=20 original-order silhouettes for Digits, HAR and HAR stride 2.",
+  "precision": "Exact endpoints, Q, ties and rational ARI. Geometry <1e-12, ARI <1e-14, exported gap identity <=5e-16, sklearn DB <1e-7."
+}

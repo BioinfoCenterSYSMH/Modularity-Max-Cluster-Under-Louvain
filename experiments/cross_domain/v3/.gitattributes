@@ -1,0 +1,9 @@
+*.csv text eol=lf
+*.py text eol=lf
+*.json text eol=lf
+*.log text eol=lf
+*.cpp text eol=lf
+*.ps1 text eol=lf
+*.md text eol=lf
+requirements.txt text eol=lf
+results/** -text whitespace=trailing-space,cr-at-eol
