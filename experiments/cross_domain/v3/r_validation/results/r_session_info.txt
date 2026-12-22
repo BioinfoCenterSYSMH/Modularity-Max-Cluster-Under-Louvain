@@ -1,0 +1,31 @@
+R version 4.6.2 (2026-10-29 ucrt)
+Platform: x86_64-w64-mingw32/x64
+Running under: Windows 11 x64 (build 26300)
+
+Matrix products: default
+  LAPACK version 3.12.1
+
+locale:
+[1] LC_COLLATE=Chinese (Simplified)_China.utf8 
+[2] LC_CTYPE=Chinese (Simplified)_China.utf8   
+[3] LC_MONETARY=Chinese (Simplified)_China.utf8
+[4] LC_NUMERIC=C                               
+[5] LC_TIME=Chinese (Simplified)_China.utf8    
+
+time zone: Asia/Shanghai
+tzcode source: internal
+
+attached base packages:
+[1] stats     graphics  grDevices utils     datasets  methods   base     
+
+other attached packages:
+[1] MML_0.3.1.9080     SeuratObject_5.4.0 sp_2.2-4           Matrix_1.7-8      
+
+loaded via a namespace (and not attached):
+ [1] digest_0.6.39       progressr_1.1.0     dotCall64_1.2      
+ [4] codetools_0.2-20    lattice_0.23-1      parallel_4.6.2     
+ [7] generics_0.1.4      lifecycle_1.0.5     cli_3.6.6          
+[10] parallelly_1.50.0   future_1.83.0       grid_4.6.2         
+[13] compiler_4.6.2      globals_0.21.0      tools_4.6.2        
+[16] listenv_1.2.0       future.apply_1.21.0 Rcpp_1.1.2         
+[19] rlang_1.3.0         spam_2.11-4        

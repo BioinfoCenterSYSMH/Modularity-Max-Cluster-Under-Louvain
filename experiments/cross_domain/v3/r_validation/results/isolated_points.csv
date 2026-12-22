@@ -1,0 +1,2 @@
+key,domain,partition,membership_sha256,resolution,lower_closed,upper_closed
+har_k20,halfline,P550,1de49bb0eb81b5032c0dbc9fbe583671691d686a0389045befa5ddc511645283,18423862126907399723883102232/2351477507898687865539265475,True,True

@@ -1,0 +1,4 @@
+2026-12-22T13:53:17.998+00:00 start enumerate
+Requested resolution range: [0, 6] (r_max = 6).
+394 partitions, 427 intervals, 2.23 s
+2026-12-22T13:53:21.695+00:00 exit 0

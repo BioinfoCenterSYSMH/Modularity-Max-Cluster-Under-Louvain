@@ -1,0 +1,5 @@
+key,domain,r_elapsed_s,python_elapsed_s,byte_identity,members_equal,intervals_equal,candidates_equal,csr_equal,dll_equal,worker_equal,python_matrix_equal,python_intervals_equal
+digits_k20,halfline,9.69,9.907924200058915,PASS,True,True,True,True,True,True,True,True
+digits_k20,window,0.41,0.625251799938269,PASS,True,True,True,True,True,True,True,True
+har_k20,halfline,40.29,48.228327599936165,PASS,True,True,True,True,True,True,True,True
+har_k20,window,2.17,2.7966656000353396,PASS,True,True,True,True,True,True,True,True

@@ -1,0 +1,7 @@
+*.R text eol=lf
+results/** -text whitespace=trailing-space,cr-at-eol
+# Preserve the whitespace emitted by R in these checksummed transcripts.
+results/r_session_info.txt -whitespace
+results/logs/*.log -whitespace
+.gitattributes text eol=lf
+.gitignore text eol=lf

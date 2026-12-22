@@ -1,0 +1,77 @@
+{
+  "settings": {
+    "graph": "RNA_snn",
+    "weight_model": "jaccard",
+    "k_used": 20,
+    "k_supplied": 20,
+    "diagonal": "ignored",
+    "louvain_engine": "simple",
+    "algorithm": "SUNLouvainPath-0.1",
+    "split_points": ["5556965704281139127212896/1148591028715343206646855", "14337084158242047349678066536/1417616021384195916176592697", "861156028985317779120273477/41037020708415250349614370"],
+    "r_max": "Inf",
+    "max_clusters": "Inf",
+    "workers": 4,
+    "search_plan": {
+      "mode": "connected",
+      "integer_mode": "uint64",
+      "optional_memory": {
+        "limit_mib": 512,
+        "limit_bytes": 536870912,
+        "peak_bytes": 83183209,
+        "requests": 20191,
+        "denials": 0
+      },
+      "reverse_edge_layout": {
+        "budget_bytes": 100663296,
+        "roots": 0,
+        "retained_bytes": 0
+      },
+      "root_builds": 1,
+      "root_reuses": 3,
+      "reduced_root_rows": 0,
+      "n_components": 1,
+      "component_sizes": 1797,
+      "n_edges": 106936,
+      "singleton_tail_start": "1267555827610408009410008272/4334085003734930932299215",
+      "contraction_inheritance": true,
+      "inheritance_candidates": 258262,
+      "inherited_stays": 258262,
+      "root_threshold_stays": 8223255,
+      "root_multicell_stays": 16529141,
+      "cluster_bound": "Inf",
+      "scan_r_max": "Inf",
+      "scan_upper_closed": false,
+      "scan_split_points": ["5556965704281139127212896/1148591028715343206646855", "14337084158242047349678066536/1417616021384195916176592697", "861156028985317779120273477/41037020708415250349614370"],
+      "initial_plan": {
+        "requested": "auto",
+        "strategy": "edge_threshold_quantiles",
+        "split_points": ["5556965704281139127212896/1148591028715343206646855", "14337084158242047349678066536/1417616021384195916176592697", "861156028985317779120273477/41037020708415250349614370"],
+        "target_intervals": 4,
+        "sampled_edges": 4096,
+        "eligible_events": 4096,
+        "events_per_interval": [1024, 1024, 1024, 1024]
+      },
+      "effective_workers": 4,
+      "scheduler": {
+        "mode": "dynamic_branches",
+        "pool_wall_seconds": 9.6653892,
+        "worker_busy_seconds": [9.6498744, 9.6461693, 9.658726, 9.6487837],
+        "root_jobs": [1, 1, 1, 1],
+        "branch_jobs": [6, 5, 13, 16],
+        "prefix_jobs_received": [0, 0, 0, 0]
+      }
+    },
+    "package_version": "0.3.1.9080",
+    "simple.control": {
+      "branch_continuation": true,
+      "reuse_moves": true,
+      "contraction_inheritance": true
+    }
+  },
+  "dll_sha256": "4e81ffc795952d39917ec2a1eab161c3a5318abd75f3f40b02bfce80033bd49d",
+  "partitions": 4096,
+  "intervals": 4129,
+  "elapsed_s": 9.7,
+  "user_s": 38.27,
+  "system_s": 0.18
+}

@@ -1,0 +1,5 @@
+key,domain,status,unique,min_clusters,max_clusters,raw_intervals,normalized_intervals,disjoint_partitions,unbounded,isolated_points,supported_partitions,duplicate_memberships,gaps,conflicting_owners,problems
+digits_k20,halfline,PASS,4096,1,1797,4129,4129,31,1,0,4096,0,0,0,
+digits_k20,window,PASS,102,1,27,110,110,6,0,0,102,0,0,0,
+har_k20,halfline,PASS,7612,1,2947,7703,7703,88,1,1,7612,0,0,0,
+har_k20,window,PASS,394,1,52,427,427,31,0,0,394,0,0,0,

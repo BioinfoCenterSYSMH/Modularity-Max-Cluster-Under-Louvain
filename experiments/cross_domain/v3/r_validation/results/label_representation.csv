@@ -1,0 +1,5 @@
+key,domain,cells,partitions,r_min,b_min,exact_plus_one
+digits_k20,halfline,1797,4096,1,0,True
+digits_k20,window,1797,102,1,0,True
+har_k20,halfline,2947,7612,1,0,True
+har_k20,window,2947,394,1,0,True
