@@ -1,0 +1,12 @@
+key,paths_verified,oracle_optima,criterion_directions,sklearn_db_winner_max_error,sklearn_silhouette_winner_max_error
+digits_k10,True,True,True,1.7763568394002505e-15,0.0
+digits_k20,True,True,True,1.1102230246251565e-15,0.0
+digits_k20_seed20261213,True,True,True,,
+digits_k20_seed20261214,True,True,True,,
+digits_k30,True,True,True,8.881784197001252e-16,0.0
+har_k10,True,True,True,6.217248937900877e-15,0.0
+har_k20,True,True,True,1.3766765505351941e-14,0.0
+har_k20_seed20261213,True,True,True,,
+har_k20_seed20261214,True,True,True,,
+har_k30,True,True,True,1.0880185641326534e-14,0.0
+har_stride2_k20,True,True,True,3.565173933850474e-09,0.0

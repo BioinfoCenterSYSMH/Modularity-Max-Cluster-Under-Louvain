@@ -1,0 +1,13 @@
+{
+  "fingerprint": "f5754e6b15d05de011a659c5aa233ec12846c4dc7b776cf58e8de37c5233f3fa",
+  "dataset": "digits",
+  "k": 20,
+  "method": "r1",
+  "budget": 1,
+  "workers": 1,
+  "wall_s": 0.13131530000828207,
+  "peak_rss_mib": 159.0546875,
+  "queries": 1,
+  "termination": "budget exhausted",
+  "trace_sha256": "cad6e7cb77fd503cc3b0f7c262bf8013c710411fa40d41110e8ec0a1bd39ede0"
+}

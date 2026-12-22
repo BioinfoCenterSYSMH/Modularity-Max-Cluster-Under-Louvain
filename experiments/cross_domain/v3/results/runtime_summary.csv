@@ -1,0 +1,59 @@
+dataset,k,seed,key,stage,workers,wall_s,peak_rss_mib
+digits,20,0,digits_k20,full path,4,7.771598200080916,243.33984375
+digits,20,0,digits_k20,graph and features,1,0.2455405000364408,
+digits,20,0,digits_k20,internal rescoring,1,23.23260639992077,
+digits,20,0,digits_k20,post hoc checks and ARI,1,0.21380039991345257,
+digits,20,0,digits_k20,window,4,0.5442635000217706,240.5
+digits,20,0,digits_k20,adaptive_601,1,92.56519210000988,162.75
+digits,20,0,digits_k20,adaptive_61,1,8.646641399944201,162.48828125
+digits,20,0,digits_k20,grid_0.01,1,99.23550579999574,162.34375
+digits,20,0,digits_k20,grid_0.1,1,7.218534699990414,160.9375
+digits,20,0,digits_k20,grid_1,1,1.2261413000524044,156.6875
+digits,20,0,digits_k20,r1,1,0.13131530000828207,159.0546875
+har,20,0,har_k20,full path,4,48.98009940003976,455.98046875
+har,20,0,har_k20,graph and features,1,1.9953578999266028,
+har,20,0,har_k20,internal rescoring,1,110.97848350007553,
+har,20,0,har_k20,post hoc checks and ARI,1,0.4190141001017764,
+har,20,0,har_k20,window,4,2.8779697000281885,403.98046875
+har,20,0,har_k20,adaptive_601,1,282.8750466000056,210.5859375
+har,20,0,har_k20,adaptive_61,1,33.29418279998936,210.2265625
+har,20,0,har_k20,grid_0.01,1,275.9379137000069,209.96875
+har,20,0,har_k20,grid_0.1,1,28.189236299949698,208.71484375
+har,20,0,har_k20,grid_1,1,3.2148947999812663,206.5546875
+har,20,0,har_k20,r1,1,0.4985362000297755,197.59375
+digits,10,0,digits_k10,full path,4,5.940882799914107,198.6640625
+digits,10,0,digits_k10,graph and features,1,0.25133829994592816,
+digits,10,0,digits_k10,internal rescoring,1,0.9355386999668553,
+digits,10,0,digits_k10,post hoc checks and ARI,1,0.1977123999968171,
+har,10,0,har_k10,full path,4,19.580634200014174,353.828125
+har,10,0,har_k10,graph and features,1,2.0637887000339106,
+har,10,0,har_k10,internal rescoring,1,11.893449099967256,
+har,10,0,har_k10,post hoc checks and ARI,1,0.33250200003385544,
+digits,30,0,digits_k30,full path,4,329.0494833000703,387.93359375
+digits,30,0,digits_k30,graph and features,1,0.3487656000070274,
+digits,30,0,digits_k30,internal rescoring,1,1.4858463999116793,
+digits,30,0,digits_k30,post hoc checks and ARI,1,0.20662020007148385,
+har,30,0,har_k30,full path,4,1623.6520011000102,737.18359375
+har,30,0,har_k30,graph and features,1,1.8891447000205517,
+har,30,0,har_k30,internal rescoring,1,12.370716799981892,
+har,30,0,har_k30,post hoc checks and ARI,1,0.42515759996604174,
+har_stride2,20,0,har_stride2_k20,full path,4,8.388008399982937,244.76953125
+har_stride2,20,0,har_stride2_k20,graph and features,1,0.6377601999556646,
+har_stride2,20,0,har_stride2_k20,internal rescoring,1,11.75552499992773,
+har_stride2,20,0,har_stride2_k20,post hoc checks and ARI,1,0.16962299996521324,
+digits,20,20261213,digits_k20_seed20261213,full path,4,9.432641999912448,236.171875
+digits,20,20261213,digits_k20_seed20261213,graph and features,1,0.31503920000977814,
+digits,20,20261213,digits_k20_seed20261213,internal rescoring,1,0.010487899999134243,
+digits,20,20261213,digits_k20_seed20261213,post hoc checks and ARI,1,0.19932440004777163,
+har,20,20261213,har_k20_seed20261213,full path,4,43.04396529996302,448.93359375
+har,20,20261213,har_k20_seed20261213,graph and features,1,1.78969129989855,
+har,20,20261213,har_k20_seed20261213,internal rescoring,1,0.01563689997419715,
+har,20,20261213,har_k20_seed20261213,post hoc checks and ARI,1,0.409790400066413,
+digits,20,20261214,digits_k20_seed20261214,full path,4,9.24996339995414,231.546875
+digits,20,20261214,digits_k20_seed20261214,graph and features,1,0.3171907999785617,
+digits,20,20261214,digits_k20_seed20261214,internal rescoring,1,0.008783800061792135,
+digits,20,20261214,digits_k20_seed20261214,post hoc checks and ARI,1,0.1936322000110522,
+har,20,20261214,har_k20_seed20261214,full path,4,47.21472240006551,447.5
+har,20,20261214,har_k20_seed20261214,graph and features,1,1.7798266999889165,
+har,20,20261214,har_k20_seed20261214,internal rescoring,1,0.025218000053428113,
+har,20,20261214,har_k20_seed20261214,post hoc checks and ARI,1,0.3938124000560492,

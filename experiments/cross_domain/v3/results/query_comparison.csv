@@ -1,0 +1,13 @@
+method,v2_queries,v3_queries,metadata_differences,differing_queries,first_mismatch,status
+digits_adaptive_601,601,601,,0,,PASS
+digits_adaptive_61,61,61,,0,,PASS
+digits_grid_0.01,601,601,,0,,PASS
+digits_grid_0.1,61,61,,0,,PASS
+digits_grid_1,7,7,,0,,PASS
+digits_r1,1,1,,0,,PASS
+har_adaptive_601,601,601,,0,,PASS
+har_adaptive_61,61,61,,0,,PASS
+har_grid_0.01,601,601,,0,,PASS
+har_grid_0.1,61,61,,0,,PASS
+har_grid_1,7,7,,0,,PASS
+har_r1,1,1,,0,,PASS

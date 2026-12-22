@@ -9,3 +9,11 @@ results/paths/*/candidates.csv
 results/blind/*/pools.csv
 results/posthoc/
 results/figures/
+
+# Local notes, intermediate exports and process logs
+/REPORT_*.md
+/MANUSCRIPT_*.md
+/results/primary/
+/results/logs/*
+!/results/logs/delivery_checks.csv
+!/results/logs/pilot.csv
